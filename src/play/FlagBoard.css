@@ -142,6 +142,20 @@
   }
 }
 
+.flag-tile.is-wrong .flag-image {
+  animation: flag-wrong 500ms var(--ease-out);
+}
+
+@keyframes flag-wrong {
+  from {
+    box-shadow: 0 0 0 4px var(--behind);
+    transform: translateX(-4px);
+  }
+  40% {
+    transform: translateX(4px);
+  }
+}
+
 @media (max-width: 52rem) {
   .flag-board {
     grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
