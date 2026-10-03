@@ -104,15 +104,8 @@
   box-shadow: 0 0 0 2px var(--text-dim);
 }
 
-.flag-tile.is-current .flag-image,
-.flag-tile.is-current .flag-button:hover .flag-image {
-  box-shadow:
-    0 0 0 3px var(--ground),
-    0 0 0 5px var(--text);
-}
-
+/* The head of the board shows the asked flag; its tile only marks where it sits in the wall. */
 .flag-tile.is-current .flag-name {
-  color: var(--text);
   border-top-color: var(--text);
 }
 
@@ -157,13 +150,16 @@
 
   .flag-asked {
     position: static;
-    margin: 0 0 var(--space-4);
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-5);
     padding: 0;
     background: none;
   }
 
   .flag-asked-image {
-    width: 55%;
+    width: 100%;
   }
 
   .flag-asked-caption {

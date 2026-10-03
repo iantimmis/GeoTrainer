@@ -45,7 +45,7 @@ export function FlagBoard({ order, flagUrl, found, current, latest, revealMissed
             >
               <img className="flag-image" src={flagUrl(p.id)} alt="" loading="lazy" decoding="async" />
             </button>
-            <span className="flag-name">{state === 'is-open' ? (isCurrent ? 'Name this flag' : '') : p.name}</span>
+            <span className="flag-name">{state === 'is-open' ? '' : p.name}</span>
           </li>
         )
       })}
