@@ -22,6 +22,7 @@ interface Props {
 export function MapBoard({ map, places, found, latest, missed, wrong, highlight, borders, onPick }: Props) {
   const names = new Map(places.map((p) => [p.id, p.hint ? `${p.name} (${p.hint})` : p.name]))
   const markerRadius = map.markerRadius ?? map.width / 140
+  const mapWidth = map.mapWidth ?? map.width
   const stateOf = (id: string) => (found.has(id) ? 'is-found' : missed.has(id) ? 'is-missed' : 'is-open')
   const classFor = (id: string) =>
     `shape ${stateOf(id)}${id === latest ? ' is-latest' : ''}${id === wrong ? ' is-wrong' : ''}${id === highlight ? ' is-highlight' : ''}`
@@ -86,8 +87,29 @@ export function MapBoard({ map, places, found, latest, missed, wrong, highlight,
           <rect width="6" height="6" className="hatch-ground" />
           <line x1="0" y1="0" x2="0" y2="6" className="hatch-line" />
         </pattern>
+        {/* Land cut off at the main map's edge fades into the sea instead of ending in a hard line. */}
+        <linearGradient id="fade-x">
+          <stop offset="0" stopColor="#000" />
+          <stop offset="0.03" stopColor="#fff" />
+          <stop offset="0.97" stopColor="#fff" />
+          <stop offset="1" stopColor="#000" />
+        </linearGradient>
+        <linearGradient id="fade-y" x2="0" y2="1">
+          <stop offset="0" stopColor="#000" />
+          <stop offset="0.03" stopColor="#fff" />
+          <stop offset="0.97" stopColor="#fff" />
+          <stop offset="1" stopColor="#000" />
+        </linearGradient>
+        <mask id="map-fade-x" maskUnits="userSpaceOnUse">
+          <rect width={mapWidth} height={map.height} fill="url(#fade-x)" />
+        </mask>
+        <mask id="map-fade-y" maskUnits="userSpaceOnUse">
+          <rect width={mapWidth} height={map.height} fill="url(#fade-y)" />
+        </mask>
       </defs>
-      {layer(map.shapes, map.context)}
+      <g mask="url(#map-fade-x)">
+        <g mask="url(#map-fade-y)">{layer(map.shapes, map.context)}</g>
+      </g>
       {map.insets?.map(({ source, label }) => source && <path key={label} className="inset-source" d={source} />)}
       {map.insets?.map(({ label, box: [x, y, w, h], shapes, context }) => (
         <g key={label} className="map-inset">

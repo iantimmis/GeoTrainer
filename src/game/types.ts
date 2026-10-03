@@ -18,6 +18,8 @@ export interface MapData {
   shapes: { id: string; d?: string; marker?: [number, number]; ring?: [number, number, number] }[]
   /** Radius of marker dots in frame units; defaults to a 160th of the width. */
   markerRadius?: number
+  /** Width of the main map when insets take a column to its right; defaults to the full width. */
+  mapWidth?: number
   /** Magnified boxes for crowded areas, with their own findable shapes. */
   insets?: Inset[]
   /** Land that is drawn for context but is not part of the set. */
