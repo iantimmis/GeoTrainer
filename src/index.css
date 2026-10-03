@@ -1,0 +1,138 @@
+@import '@fontsource/barlow-condensed/500.css';
+@import '@fontsource/barlow-condensed/600.css';
+@import '@fontsource/barlow-condensed/700.css';
+@import '@fontsource/barlow-semi-condensed/400.css';
+@import '@fontsource/barlow-semi-condensed/500.css';
+@import '@fontsource/barlow-semi-condensed/600.css';
+
+:root {
+  /* Ground: a broadcast-overlay navy, sea one step lighter than the page. */
+  --ground: #080e1c;
+  --sea: #0e1830;
+  --panel: #0b1325;
+  --rule: #1c2943;
+  --rule-strong: #2a3b5e;
+
+  /* Terrain never changes hue; only the state layer does. */
+  --land: #33425f;
+  --land-hover: #3f5073;
+  --border-line: #0a1122;
+
+  --text: #e7edf8;
+  --text-dim: #9aa9c4;
+  --text-faint: #7e8eac;
+
+  /* State colors, one job each. */
+  --ahead: #3ad47c;
+  --ahead-deep: #1f8f50;
+  --behind: #ff5b61;
+  --behind-deep: #a8323a;
+  --gold: #f6c544;
+
+  --focus: #8fb6ff;
+
+  --font-ui: 'Barlow Semi Condensed', system-ui, sans-serif;
+  --font-clock: 'Barlow Condensed', 'Barlow Semi Condensed', system-ui, sans-serif;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  color-scheme: dark;
+  font-family: var(--font-ui);
+  font-size: 100%;
+  line-height: 1.45;
+  color: var(--text);
+  background: var(--ground);
+  -webkit-font-smoothing: antialiased;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  accent-color: var(--ahead);
+  caret-color: var(--ahead);
+  scrollbar-color: var(--rule-strong) transparent;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  min-height: 100dvh;
+  background: var(--ground);
+}
+
+#root {
+  min-height: 100dvh;
+}
+
+::selection {
+  background: var(--ahead);
+  color: var(--ground);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--font-clock);
+  font-weight: 600;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
