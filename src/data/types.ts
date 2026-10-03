@@ -10,6 +10,9 @@ export interface Country extends Place {
   numeric?: string
   /** ISO 3166-1 alpha-2, used for flag images. */
   alpha2: string
+  capital: string
+  /** Other spellings or second capitals that also count. */
+  capitalAliases?: string[]
   /** Rough center, used to place a marker when a country has no drawable shape. */
   latlng: [number, number]
 }
