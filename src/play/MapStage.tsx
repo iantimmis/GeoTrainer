@@ -9,6 +9,7 @@ interface Props {
   latest?: string
   missed: ReadonlySet<string>
   wrong?: string
+  highlight?: string
   borders: boolean
   onPick?: (id: string) => void
 }

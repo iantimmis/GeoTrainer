@@ -11,13 +11,15 @@ interface Props {
   latest?: string
   missed: ReadonlySet<string>
   wrong?: string
+  /** The flag under a dragged name. */
+  highlight?: string
   /** Click mode: the click is an answer, not a choice of which flag to name. */
   picking: boolean
   onSelect: (id: string) => void
 }
 
 /** Every flag in the set, in a random order; the player names the highlighted one. */
-export function FlagBoard({ order, flagUrl, found, current, latest, missed, wrong, picking, onSelect }: Props) {
+export function FlagBoard({ order, flagUrl, found, current, latest, missed, wrong, highlight, picking, onSelect }: Props) {
   useEffect(() => {
     if (current) document.getElementById(`flag-${current}`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
   }, [current])
@@ -41,6 +43,7 @@ export function FlagBoard({ order, flagUrl, found, current, latest, missed, wron
           isCurrent && 'is-current',
           p.id === latest && 'is-latest',
           p.id === wrong && 'is-wrong',
+          p.id === highlight && 'is-highlight',
         ]
         return (
           <li key={p.id} id={`flag-${p.id}`} className={classes.filter(Boolean).join(' ')}>

@@ -92,6 +92,10 @@
   fill: color-mix(in oklab, var(--land), var(--text) 18%);
 }
 
+.shape.is-open.is-highlight {
+  fill: color-mix(in oklab, var(--land), var(--text) 30%);
+}
+
 .shape.is-wrong {
   animation: wrong-flash 600ms var(--ease-out);
 }

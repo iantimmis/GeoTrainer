@@ -11,18 +11,20 @@ interface Props {
   missed: ReadonlySet<string>
   /** A place just clicked or dropped on wrongly, which flashes. */
   wrong?: string
+  /** The place under a dragged name. */
+  highlight?: string
   /** Hard mode hides the lines between places. */
   borders: boolean
   /** When set, open places can be clicked. */
   onPick?: (id: string) => void
 }
 
-export function MapBoard({ map, places, found, latest, missed, wrong, borders, onPick }: Props) {
+export function MapBoard({ map, places, found, latest, missed, wrong, highlight, borders, onPick }: Props) {
   const names = new Map(places.map((p) => [p.id, p.name]))
   const markerRadius = map.markerRadius ?? map.width / 140
   const stateOf = (id: string) => (found.has(id) ? 'is-found' : missed.has(id) ? 'is-missed' : 'is-open')
   const classFor = (id: string) =>
-    `shape ${stateOf(id)}${id === latest ? ' is-latest' : ''}${id === wrong ? ' is-wrong' : ''}`
+    `shape ${stateOf(id)}${id === latest ? ' is-latest' : ''}${id === wrong ? ' is-wrong' : ''}${id === highlight ? ' is-highlight' : ''}`
   const pick = (id: string) => (onPick && stateOf(id) === 'is-open' ? () => onPick(id) : undefined)
   const titleFor = (id: string) => stateOf(id) !== 'is-open' && <title>{names.get(id)}</title>
   return (
