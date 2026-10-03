@@ -11,7 +11,7 @@ export const modes: { id: Mode; label: string; blurb: string }[] = [
 ]
 
 /** Modes that are playable today; the rest are still being built. */
-export const playableModes: Mode[] = ['type']
+export const playableModes: Mode[] = ['type', 'click']
 
 export const levels: { id: Level; label: string }[] = [
   { id: 'easy', label: 'Easy' },
