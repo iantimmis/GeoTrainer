@@ -5,6 +5,7 @@ import { levels, modes } from '../game/modes'
 import type { GameDefinition } from '../game/types'
 import { useClock, useRun } from '../game/useRun'
 import { BackLink } from './BackLink'
+import { DragTray } from './DragTray'
 import { FlagBoard } from './FlagBoard'
 import { nextOpen, shuffled } from './flagCursor'
 import { MapStage } from './MapStage'
@@ -14,6 +15,10 @@ import './GameScreen.css'
 export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: Mode; level: Level }) {
   const isFlags = game.board.kind === 'flags'
   const isClick = mode === 'click'
+  const isDrag = mode === 'drag'
+  // Drag mode: the chip picked up by a tap, and the place under a dragged chip.
+  const [held, setHeld] = useState<string>()
+  const [hover, setHover] = useState<string>()
   // Flags (and click prompts) come one at a time, in a shuffled order so position gives nothing away.
   const [order] = useState(() => shuffled(game.places))
   const [cursor, setCursor] = useState<string>()
@@ -60,14 +65,24 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
   // Mid-run only the places given away show as missed; at the end, everything unnamed does.
   const shownMissed = new Set(finished ? missed.map((p) => p.id) : run.forfeited)
 
-  /** Click mode: the clicked place is the answer to the current prompt. */
+  /** Put the name `expected` on the place `id`, flashing the place when it's wrong. */
+  const place = (expected: string, id: string) => {
+    if (attempt(expected, id)) return
+    setWrong(id)
+    window.setTimeout(() => setWrong((w) => (w === id ? undefined : w)), 600)
+  }
+
+  /** A click on a place answers the click prompt, or drops the chip picked up by a tap. */
   const pick = (id: string) => {
-    if (!target) return
-    if (!attempt(target, id)) {
-      setWrong(id)
-      window.setTimeout(() => setWrong((w) => (w === id ? undefined : w)), 600)
+    if (isClick && target) place(target, id)
+    if (isDrag && held) {
+      place(held, id)
+      setHeld(undefined)
     }
   }
+
+  // Drag mode offers a handful of names at a time, refilling as they are placed.
+  const chips = isDrag ? order.filter((p) => !found.has(p.id) && !run.forfeited.includes(p.id)).slice(0, 6) : []
 
   return (
     <div className={`game game-${run.status}`}>
@@ -80,8 +95,9 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
             latest={latest}
             missed={shownMissed}
             wrong={wrong}
+            highlight={hover}
             borders={rules.borders}
-            onPick={isClick && !finished ? pick : undefined}
+            onPick={(isClick || isDrag) && !finished ? pick : undefined}
           />
         )}
         {game.board.kind === 'flags' && (
@@ -93,9 +109,10 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
             latest={latest}
             missed={shownMissed}
             wrong={wrong}
-            picking={isClick}
+            highlight={hover}
+            picking={isClick || isDrag}
             onSelect={(id) => {
-              if (isClick) return pick(id)
+              if (isClick || isDrag) return pick(id)
               setCursor(id)
               input.current?.focus()
             }}
@@ -136,6 +153,21 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
                 <span className="run-tries">
                   {Number.isFinite(rules.triesPerPlace)
                     ? `${rules.triesPerPlace - tries} ${rules.triesPerPlace - tries === 1 ? 'try' : 'tries'} left`
+                    : 'Unlimited tries'}
+                </span>
+                <button type="button" className="run-button" onClick={giveUp} disabled={run.status !== 'running'}>
+                  Give up
+                </button>
+              </div>
+            </div>
+          ) : !finished && isDrag ? (
+            <div className="run-prompt">
+              <p className="run-prompt-label">Drag each name onto its {isFlags ? 'flag' : game.noun}</p>
+              <DragTray chips={chips} held={held} onHold={setHeld} onDrop={place} onHover={setHover} />
+              <div className="run-prompt-foot">
+                <span className="run-tries">
+                  {Number.isFinite(rules.triesPerPlace)
+                    ? `${rules.triesPerPlace} ${rules.triesPerPlace === 1 ? 'try' : 'tries'} per name`
                     : 'Unlimited tries'}
                 </span>
                 <button type="button" className="run-button" onClick={giveUp} disabled={run.status !== 'running'}>
