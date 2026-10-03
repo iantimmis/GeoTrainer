@@ -3,7 +3,8 @@ import type { Continent } from '../../data/types'
 import type { GameDefinition } from '../../game/types'
 import { loadCountriesMap, type Frame } from './map'
 
-const regions: { id: string; continent: Continent; title: string; frame: Frame }[] = [
+/** Continents with the map frame each is drawn in. */
+export const regions: { id: string; continent: Continent; title: string; frame: Frame }[] = [
   {
     id: 'africa',
     continent: 'Africa',
