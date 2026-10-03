@@ -6,7 +6,7 @@
   background: var(--sea);
 }
 
-.game-map {
+.game-board {
   grid-area: map;
   display: grid;
   place-items: center;
@@ -323,7 +323,7 @@
     font-size: 3.25rem;
   }
 
-  .game-map {
+  .game-board {
     padding: var(--space-4);
   }
 

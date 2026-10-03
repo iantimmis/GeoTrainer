@@ -8,5 +8,5 @@ export const usStatesGame: GameDefinition = {
   group: 'United States',
   noun: 'state',
   places: usStates,
-  loadMap: loadUsStatesMap,
+  board: { kind: 'map', load: loadUsStatesMap },
 }

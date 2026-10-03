@@ -51,7 +51,7 @@ export const countryGames: GameDefinition[] = [
       group: 'Countries',
       noun: 'country',
       places,
-      loadMap: () => loadCountriesMap(places, frame),
+      board: { kind: 'map' as const, load: () => loadCountriesMap(places, frame) },
     }
   }),
   {
@@ -60,6 +60,6 @@ export const countryGames: GameDefinition[] = [
     group: 'Countries',
     noun: 'country',
     places: countries,
-    loadMap: () => loadCountriesMap(countries, 'world'),
+    board: { kind: 'map', load: () => loadCountriesMap(countries, 'world') },
   },
 ]

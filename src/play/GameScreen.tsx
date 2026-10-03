@@ -1,29 +1,16 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { hrefFor } from '../app/router'
 import { formatTime } from '../game/time'
-import type { GameDefinition, MapData } from '../game/types'
+import type { GameDefinition } from '../game/types'
 import { useClock, useRun } from '../game/useRun'
-import { MapBoard } from './MapBoard'
+import { MapStage } from './MapStage'
 import { SplitName } from './SplitName'
 import './GameScreen.css'
 
 export function GameScreen({ game }: { game: GameDefinition }) {
-  const [map, setMap] = useState<MapData>()
-  const [mapError, setMapError] = useState(false)
   const { run, typed, found, finished, best, newBest, type, submit, giveUp, restart } = useRun(game)
   const clock = useClock(run)
   const input = useRef<HTMLInputElement>(null)
-
-  useEffect(() => {
-    let live = true
-    game.loadMap().then(
-      (m) => live && setMap(m),
-      () => live && setMapError(true),
-    )
-    return () => {
-      live = false
-    }
-  }, [game])
 
   useEffect(() => {
     if (!finished) input.current?.focus()
@@ -35,11 +22,16 @@ export function GameScreen({ game }: { game: GameDefinition }) {
 
   return (
     <div className={`game game-${run.status}`}>
-      <section className="game-map" aria-label="Map">
-        {map && (
-          <MapBoard map={map} places={game.places} found={found} latest={latest} revealMissed={run.status === 'gaveUp'} />
+      <section className="game-board" aria-label="Board">
+        {game.board.kind === 'map' && (
+          <MapStage
+            load={game.board.load}
+            places={game.places}
+            found={found}
+            latest={latest}
+            revealMissed={run.status === 'gaveUp'}
+          />
         )}
-        {mapError && <p className="map-status">The map didn’t load. Check your connection and reload the page.</p>}
       </section>
 
       <aside className="run-panel">

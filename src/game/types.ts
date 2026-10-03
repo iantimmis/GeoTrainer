@@ -29,5 +29,8 @@ export interface GameDefinition {
   /** What the input asks for, e.g. "state" → "Type a state". */
   noun: string
   places: Place[]
-  loadMap: () => Promise<MapData>
+  board: Board
 }
+
+/** What the player watches fill in: a map, or a wall of flags. */
+export type Board = { kind: 'map'; load: () => Promise<MapData> } | { kind: 'flags'; flagUrl: (id: string) => string }
