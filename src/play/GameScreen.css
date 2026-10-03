@@ -192,7 +192,7 @@
 
 .run-button.is-primary:hover {
   color: var(--ground);
-  background: #fff;
+  background: var(--text-strong);
 }
 
 .run-result {

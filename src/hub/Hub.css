@@ -64,7 +64,7 @@
 }
 
 .shelf-row:hover .shelf-name {
-  color: #fff;
+  color: var(--text-strong);
 }
 
 .shelf-name {
