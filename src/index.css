@@ -54,8 +54,8 @@
   -webkit-font-smoothing: antialiased;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
-  accent-color: var(--ahead);
-  caret-color: var(--ahead);
+  accent-color: var(--focus);
+  caret-color: var(--text);
   scrollbar-color: var(--rule-strong) transparent;
 }
 
@@ -81,7 +81,7 @@ body {
 }
 
 ::selection {
-  background: var(--ahead);
+  background: var(--focus);
   color: var(--ground);
 }
 
