@@ -1,0 +1,53 @@
+.drag-tray {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.drag-chip {
+  padding: var(--space-2) var(--space-3);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--rule-strong);
+  border-radius: 3px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  transition:
+    border-color 180ms var(--ease-out),
+    opacity 180ms var(--ease-out);
+}
+
+.drag-chip:hover {
+  border-color: var(--text-dim);
+}
+
+.drag-chip.is-held {
+  color: var(--ground);
+  background: var(--text);
+  border-color: var(--text);
+}
+
+.drag-chip.is-lifted {
+  opacity: 0.35;
+}
+
+.drag-ghost {
+  position: fixed;
+  z-index: 10;
+  translate: -50% -130%;
+  padding: var(--space-2) var(--space-3);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--ground);
+  background: var(--text);
+  border-radius: 3px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.45);
+  pointer-events: none;
+  white-space: nowrap;
+}
