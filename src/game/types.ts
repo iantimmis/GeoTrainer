@@ -38,8 +38,17 @@ export interface GameDefinition {
   board: Board
 }
 
-/** What the player watches fill in: a map, or a wall of flags. */
-export type Board = { kind: 'map'; load: () => Promise<MapData> } | { kind: 'flags'; flagUrl: (id: string) => string }
+/** What the player watches fill in: a map, a wall of flags, or a numbered gallery of pictures. */
+export type Board =
+  | { kind: 'map'; load: () => Promise<MapData> }
+  | { kind: 'flags'; flagUrl: (id: string) => string }
+  | {
+      kind: 'gallery'
+      /** Picture for a place, shown as a silhouette until it is named. */
+      imageUrl: (id: string) => string
+      /** Short label on each slot, e.g. "#025". */
+      label: (id: string) => string
+    }
 
 /** A magnified view of a crowded area, drawn in a box over the main map. */
 export interface Inset {
