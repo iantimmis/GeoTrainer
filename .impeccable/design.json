@@ -1,0 +1,527 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-03T02:16:40+00:00",
+  "title": "Design System: GeoTrainer",
+  "extensions": {
+    "colorMeta": {
+      "ahead": {
+        "role": "primary",
+        "displayName": "Ahead Green",
+        "canonical": "oklch(77.1% 0.178 153.2)",
+        "tonalRamp": [
+          "#001004",
+          "#022d14",
+          "#064d27",
+          "#0d703c",
+          "#159552",
+          "#07bd66",
+          "#50e48b",
+          "#c7ffd6"
+        ]
+      },
+      "ahead-deep": {
+        "role": "primary",
+        "displayName": "Ahead Deep",
+        "canonical": "oklch(57.4% 0.136 153.0)",
+        "tonalRamp": [
+          "#001004",
+          "#002d14",
+          "#004e26",
+          "#01713a",
+          "#269454",
+          "#50b775",
+          "#78de99",
+          "#c7fed6"
+        ]
+      },
+      "behind": {
+        "role": "secondary",
+        "displayName": "Behind Red",
+        "canonical": "oklch(69.1% 0.199 21.9)",
+        "tonalRamp": [
+          "#1f0002",
+          "#4a020b",
+          "#7b0318",
+          "#af0927",
+          "#da3744",
+          "#fe6367",
+          "#fdaba8",
+          "#ffe9e7"
+        ]
+      },
+      "behind-deep": {
+        "role": "secondary",
+        "displayName": "Behind Deep",
+        "canonical": "oklch(49.7% 0.154 21.1)",
+        "tonalRamp": [
+          "#1f0002",
+          "#4a020c",
+          "#7b041a",
+          "#a22c35",
+          "#c85054",
+          "#ef7274",
+          "#fdaba9",
+          "#ffe9e7"
+        ]
+      },
+      "gold": {
+        "role": "tertiary",
+        "displayName": "Personal-Best Gold",
+        "canonical": "oklch(84.5% 0.150 87.2)",
+        "tonalRamp": [
+          "#110a00",
+          "#2f2202",
+          "#503d04",
+          "#745909",
+          "#9b7810",
+          "#c49701",
+          "#eebd39",
+          "#ffedc4"
+        ]
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "Ground",
+        "canonical": "oklch(16.6% 0.031 265.2)",
+        "tonalRamp": [
+          "#050b18",
+          "#1d2433",
+          "#384051",
+          "#555e70",
+          "#747d90",
+          "#959fb2",
+          "#bac4d9",
+          "#e7efff"
+        ]
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "Panel",
+        "canonical": "oklch(19.0% 0.039 264.8)",
+        "tonalRamp": [
+          "#040a1b",
+          "#1b2437",
+          "#364055",
+          "#535e74",
+          "#727d95",
+          "#939fb7",
+          "#b8c4de",
+          "#e7efff"
+        ]
+      },
+      "sea": {
+        "role": "neutral",
+        "displayName": "Sea",
+        "canonical": "oklch(21.4% 0.050 265.4)",
+        "tonalRamp": [
+          "#030920",
+          "#18233c",
+          "#333f5a",
+          "#505d7a",
+          "#6f7d9c",
+          "#909ebe",
+          "#b5c4e5",
+          "#e7efff"
+        ]
+      },
+      "land": {
+        "role": "neutral",
+        "displayName": "Land Slate",
+        "canonical": "oklch(37.9% 0.054 263.0)",
+        "tonalRamp": [
+          "#020921",
+          "#16233e",
+          "#313f5c",
+          "#4e5e7c",
+          "#6d7e9e",
+          "#8d9fc1",
+          "#b2c5e8",
+          "#e6efff"
+        ]
+      },
+      "context-land": {
+        "role": "neutral",
+        "displayName": "Context Land",
+        "canonical": "oklch(26.0% 0.052 265.6)",
+        "tonalRamp": [
+          "#030920",
+          "#18233d",
+          "#333f5b",
+          "#505d7b",
+          "#6f7d9d",
+          "#8f9ebf",
+          "#b4c4e6",
+          "#e7effe"
+        ]
+      },
+      "border-line": {
+        "role": "neutral",
+        "displayName": "Border Line",
+        "canonical": "oklch(18.1% 0.037 265.9)",
+        "tonalRamp": [
+          "#050a1b",
+          "#1c2436",
+          "#373f54",
+          "#545d73",
+          "#737d94",
+          "#949eb6",
+          "#b9c4dd",
+          "#e7efff"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Rule",
+        "canonical": "oklch(28.3% 0.051 263.3)",
+        "tonalRamp": [
+          "#020920",
+          "#17233d",
+          "#31405b",
+          "#4e5e7b",
+          "#6d7e9d",
+          "#8e9fbf",
+          "#b3c5e6",
+          "#e7effe"
+        ]
+      },
+      "rule-strong": {
+        "role": "neutral",
+        "displayName": "Rule Strong",
+        "canonical": "oklch(35.5% 0.065 263.7)",
+        "tonalRamp": [
+          "#010826",
+          "#132243",
+          "#2e3f62",
+          "#4b5d83",
+          "#697da5",
+          "#8a9fc8",
+          "#afc5ef",
+          "#e6efff"
+        ]
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "Text",
+        "canonical": "oklch(94.5% 0.016 262.8)",
+        "tonalRamp": [
+          "#080b12",
+          "#20242c",
+          "#3b4049",
+          "#595e67",
+          "#787d87",
+          "#999fa9",
+          "#bfc4cf",
+          "#e9effa"
+        ]
+      },
+      "text-strong": {
+        "role": "neutral",
+        "displayName": "Text Strong",
+        "canonical": "oklch(100% 0 0)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#262626",
+          "#444444",
+          "#646464",
+          "#868686",
+          "#aaaaaa",
+          "#d0d0d0",
+          "#ffffff"
+        ]
+      },
+      "text-dim": {
+        "role": "neutral",
+        "displayName": "Text Dim",
+        "canonical": "oklch(73.2% 0.043 262.2)",
+        "tonalRamp": [
+          "#030a1d",
+          "#192439",
+          "#334057",
+          "#515e76",
+          "#707e97",
+          "#909fba",
+          "#b5c5e1",
+          "#e6efff"
+        ]
+      },
+      "text-faint": {
+        "role": "neutral",
+        "displayName": "Text Faint",
+        "canonical": "oklch(64.5% 0.049 262.9)",
+        "tonalRamp": [
+          "#020a1f",
+          "#17233c",
+          "#32405a",
+          "#4f5e7a",
+          "#6e7e9b",
+          "#8f9fbe",
+          "#b4c5e5",
+          "#e7effe"
+        ]
+      },
+      "focus": {
+        "role": "neutral",
+        "displayName": "Focus Blue",
+        "canonical": "oklch(77.6% 0.113 262.4)",
+        "tonalRamp": [
+          "#00062a",
+          "#031d59",
+          "#1d3c7b",
+          "#3a5b9d",
+          "#587cc1",
+          "#789ee5",
+          "#a6c5fe",
+          "#e6efff"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Hub wordmark only; uppercase."
+      },
+      "clock": {
+        "displayName": "Clock",
+        "purpose": "The run clock; 3.25rem under 52rem wide."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Game title in the run panel, asked-flag caption; uppercase."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Hub shelf headings (uppercase) and the found count."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Best times; split times at 500 / 1.15rem."
+      },
+      "body-large": {
+        "displayName": "Body Large",
+        "purpose": "Answer input and hub game names."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Split names, missed names, verdicts."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Splits / Missed list headings; uppercase, tracked."
+      }
+    },
+    "shadows": [
+      {
+        "name": "flag-hairline",
+        "value": "0 0 0 1px var(--rule-strong)",
+        "purpose": "Ring used as a border around every flag image so white-field flags stay separate."
+      },
+      {
+        "name": "flag-current",
+        "value": "0 0 0 3px var(--ground), 0 0 0 5px var(--text)",
+        "purpose": "Double ring marking the flag being asked."
+      },
+      {
+        "name": "flag-found",
+        "value": "0 0 0 2px var(--ahead)",
+        "purpose": "State ring on a found flag."
+      },
+      {
+        "name": "asked-flag-lift",
+        "value": "0 0 0 1px var(--rule-strong), 0 12px 32px rgb(0 0 0 / 0.45)",
+        "purpose": "Only on the large asked flag, which sits above the scrolling wall. Not a general elevation token."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The only easing; every transition and keyframe uses it."
+      },
+      {
+        "name": "state-transition",
+        "value": "180ms",
+        "purpose": "Hover color, border, and background changes."
+      },
+      {
+        "name": "fill-transition",
+        "value": "240ms",
+        "purpose": "Map shape fill and flag ring changes."
+      },
+      {
+        "name": "clock-color",
+        "value": "300ms",
+        "purpose": "Clock color change between ready, running, complete, gave up."
+      },
+      {
+        "name": "flap",
+        "value": "320ms per glyph, 18ms stagger",
+        "purpose": "A found name lands in the splits column letter by letter."
+      },
+      {
+        "name": "flood",
+        "value": "900ms",
+        "purpose": "A found shape floods from Ahead to Ahead Deep."
+      },
+      {
+        "name": "flag-found",
+        "value": "700ms",
+        "purpose": "Ring-and-scale pop on a found flag."
+      },
+      {
+        "name": "flag-ask",
+        "value": "420ms",
+        "purpose": "The asked flag rises in."
+      },
+      {
+        "name": "best-sweep",
+        "value": "1200ms",
+        "purpose": "Gold glow and tracking settle on a new personal best."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "0.01ms",
+        "purpose": "All animation and transition durations collapse under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact",
+        "value": "30rem",
+        "purpose": "Hub drops the set-size column."
+      },
+      {
+        "name": "stacked",
+        "value": "52rem",
+        "purpose": "Game screen stacks; the live block becomes a sticky top band."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Answer Input",
+      "kind": "input",
+      "refersTo": "run-input",
+      "description": "The run's single answer field; answers lock in without Enter.",
+      "html": "<input class=\"ds-run-input\" placeholder=\"Type a state\" />",
+      "css": ".ds-run-input { width: 18rem; padding: var(--space-3); font-family: var(--font-ui); font-size: 1.25rem; font-weight: 500; color: var(--text); background: var(--panel); border: 1px solid var(--rule-strong); border-radius: 3px; outline: none; transition: border-color 180ms var(--ease-out); } .ds-run-input::placeholder { color: var(--text-faint); } .ds-run-input:focus { border-color: var(--focus); }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Default outlined action beside the input: Skip, Give up.",
+      "html": "<button class=\"ds-btn-ghost\">Give up</button>",
+      "css": ".ds-btn-ghost { padding: var(--space-2) var(--space-4); font-family: var(--font-ui); font-size: 1rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-dim); background: transparent; border: 1px solid var(--rule-strong); border-radius: 3px; cursor: pointer; transition: color 180ms var(--ease-out), border-color 180ms var(--ease-out); } .ds-btn-ghost:hover { color: var(--text); border-color: var(--text-dim); } .ds-btn-ghost:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; } .ds-btn-ghost:disabled { opacity: 0.45; cursor: not-allowed; }"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Solid off-white action shown only when a run ends: Play again.",
+      "html": "<button class=\"ds-btn-primary\">Play again</button>",
+      "css": ".ds-btn-primary { padding: var(--space-2) var(--space-4); font-family: var(--font-ui); font-size: 1rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ground); background: var(--text); border: 1px solid var(--text); border-radius: 3px; cursor: pointer; } .ds-btn-primary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }"
+    },
+    {
+      "name": "Back Link",
+      "kind": "nav",
+      "refersTo": "back-link",
+      "description": "Return to the hub from the run panel.",
+      "html": "<a class=\"ds-back-link\" href=\"#\"><svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" aria-hidden=\"true\"><path d=\"M10 3 5 8l5 5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>All games</a>",
+      "css": ".ds-back-link { display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--space-1); font-family: var(--font-ui); font-size: 0.95rem; color: var(--text-dim); text-decoration: none; border-radius: 2px; transition: color 180ms var(--ease-out); } .ds-back-link:hover { color: var(--text); } .ds-back-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }"
+    },
+    {
+      "name": "Hub Shelf Row",
+      "kind": "nav",
+      "refersTo": "shelf-row",
+      "description": "A game in the hub: name, set size, and personal best between hairlines.",
+      "html": "<a class=\"ds-shelf-row\" href=\"#\"><span class=\"ds-shelf-name\">All 50 states</span><span class=\"ds-shelf-count\">50 states</span><span class=\"ds-shelf-best\">3:42.18</span></a>",
+      "css": ".ds-shelf-row { display: grid; grid-template-columns: 1fr 8rem 7.5rem; align-items: baseline; gap: var(--space-4); padding: var(--space-3) var(--space-2); border-bottom: 1px solid var(--rule); color: var(--text); text-decoration: none; font-family: var(--font-ui); transition: background-color 180ms var(--ease-out); } .ds-shelf-row:hover { background: var(--panel); } .ds-shelf-row:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; } .ds-shelf-name { font-size: 1.25rem; font-weight: 500; } .ds-shelf-count { text-align: right; color: var(--text-dim); font-variant-numeric: tabular-nums; } .ds-shelf-best { text-align: right; font-family: var(--font-clock); font-size: 1.25rem; font-weight: 600; color: var(--gold); font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Run Clock",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "Monumental tabular clock with found count and best readout beneath.",
+      "html": "<div class=\"ds-run-live\"><p class=\"ds-run-clock\">1:46.20</p><div class=\"ds-run-meta\"><span><strong>8</strong> / 50</span><span class=\"ds-run-best\">Best 3:42.18</span></div></div>",
+      "css": ".ds-run-live { width: 22rem; padding: var(--space-4) var(--space-5); background: var(--ground); border-bottom: 1px solid var(--rule-strong); } .ds-run-clock { margin: 0; font-family: var(--font-clock); font-size: 5rem; font-weight: 700; line-height: 1; letter-spacing: -0.01em; color: var(--text); font-variant-numeric: tabular-nums; } .ds-run-meta { display: flex; justify-content: space-between; align-items: baseline; margin-top: var(--space-2); font-family: var(--font-ui); font-size: 1.05rem; color: var(--text-dim); font-variant-numeric: tabular-nums; } .ds-run-meta strong { font-family: var(--font-clock); font-size: 1.5rem; font-weight: 600; color: var(--text); } .ds-run-best { color: var(--gold); }"
+    },
+    {
+      "name": "Splits Column",
+      "kind": "custom",
+      "refersTo": "split-row",
+      "description": "Ruled ledger of found names and times, newest first; newest in Ahead Green.",
+      "html": "<div class=\"ds-splits\"><h2 class=\"ds-section-title\">Splits</h2><ol class=\"ds-splits-list\"><li class=\"ds-split-row\"><span class=\"ds-split-name\">Iowa</span><span class=\"ds-split-time\">0:24</span></li><li class=\"ds-split-row\"><span class=\"ds-split-name\">Kansas</span><span class=\"ds-split-time\">0:20</span></li><li class=\"ds-split-row\"><span class=\"ds-split-name\">Nevada</span><span class=\"ds-split-time\">0:17</span></li></ol></div>",
+      "css": ".ds-splits { width: 22rem; background: var(--ground); } .ds-section-title { margin: 0; padding: var(--space-4) var(--space-5) var(--space-2); font-family: var(--font-clock); font-size: 1rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-dim); } .ds-splits-list { list-style: none; margin: 0; padding: 0; } .ds-split-row { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); padding: var(--space-2) var(--space-5); border-bottom: 1px solid var(--rule); } .ds-split-row:first-child .ds-split-name { color: var(--ahead); } .ds-split-name { font-family: var(--font-ui); font-size: 1.1rem; font-weight: 500; color: var(--text); } .ds-split-time { font-family: var(--font-clock); font-size: 1.15rem; font-weight: 500; color: var(--text-dim); font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Map State Legend",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "The four map states on Sea: open slate, found deep green, missed red hatch, context land.",
+      "html": "<svg class=\"ds-map\" viewBox=\"0 0 260 70\" width=\"260\" height=\"70\"><defs><pattern id=\"ds-hatch\" width=\"6\" height=\"6\" patternUnits=\"userSpaceOnUse\" patternTransform=\"rotate(45)\"><rect width=\"6\" height=\"6\" class=\"ds-hatch-ground\"/><line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"6\" class=\"ds-hatch-line\"/></pattern></defs><rect x=\"8\" y=\"10\" width=\"50\" height=\"50\" class=\"ds-shape ds-context\"/><rect x=\"72\" y=\"10\" width=\"50\" height=\"50\" class=\"ds-shape ds-open\"/><rect x=\"136\" y=\"10\" width=\"50\" height=\"50\" class=\"ds-shape ds-found\"/><rect x=\"200\" y=\"10\" width=\"50\" height=\"50\" class=\"ds-shape ds-missed\"/></svg>",
+      "css": ".ds-map { background: var(--sea); } .ds-shape { stroke: var(--border-line); stroke-width: 0.75; transition: fill 240ms var(--ease-out); } .ds-context { fill: var(--context-land); } .ds-open { fill: var(--land); } .ds-found { fill: var(--ahead-deep); } .ds-missed { fill: url(#ds-hatch); } .ds-hatch-ground { fill: var(--behind-deep); } .ds-hatch-line { stroke: var(--behind); stroke-width: 2; }"
+    },
+    {
+      "name": "Flag Tile",
+      "kind": "card",
+      "refersTo": "flag-image",
+      "description": "A 4:3 flag with a hairline ring and a ruled label; ring and label take the state color.",
+      "html": "<div class=\"ds-flag-row\"><div class=\"ds-flag-tile\"><div class=\"ds-flag-image\" style=\"background:linear-gradient(90deg,#002395 33%,#fff 33% 66%,#ed2939 66%)\"></div><span class=\"ds-flag-name\"></span></div><div class=\"ds-flag-tile is-current\"><div class=\"ds-flag-image\" style=\"background:linear-gradient(#000 33%,#dd0000 33% 66%,#ffce00 66%)\"></div><span class=\"ds-flag-name\">Name this flag</span></div><div class=\"ds-flag-tile is-found\"><div class=\"ds-flag-image\" style=\"background:linear-gradient(90deg,#009246 33%,#fff 33% 66%,#ce2b37 66%)\"></div><span class=\"ds-flag-name\">Italy</span></div></div>",
+      "css": ".ds-flag-row { display: flex; gap: var(--space-4); padding: var(--space-3); background: var(--sea); font-family: var(--font-ui); } .ds-flag-tile { display: flex; flex-direction: column; gap: var(--space-2); width: 7.5rem; } .ds-flag-image { aspect-ratio: 4 / 3; border-radius: 2px; box-shadow: 0 0 0 1px var(--rule-strong); transition: box-shadow 240ms var(--ease-out); } .ds-flag-tile:hover .ds-flag-image { box-shadow: 0 0 0 2px var(--text-dim); } .ds-flag-name { min-height: 1.3em; font-size: 0.95rem; font-weight: 500; line-height: 1.3; color: var(--text); border-top: 2px solid var(--rule-strong); padding-top: var(--space-1); } .ds-flag-tile.is-current .ds-flag-image { box-shadow: 0 0 0 3px var(--ground), 0 0 0 5px var(--text); } .ds-flag-tile.is-current .ds-flag-name { border-top-color: var(--text); } .ds-flag-tile.is-found .ds-flag-image { box-shadow: 0 0 0 2px var(--ahead); } .ds-flag-tile.is-found .ds-flag-name { color: var(--ahead); border-top-color: var(--ahead); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Speedrun Broadcast Overlay",
+    "overview": "Every game is a run, and the interface dresses it the way a speedrun stream does: a dark tinted-navy ground, a monumental clock, a ruled column of splits ticking newest-first, and the board itself (map or flag wall) as the playfield. Progress is spatial. The map floods green under your typing; nothing is counted on a card.\n\nThe system is flat, dense, and ruled. Hierarchy comes from scale and condensation in one type family, from hairline rules between rows, and from three state colors that each do exactly one job. Terrain is a fixed cool slate that never changes hue; only the state layer on top of it does. Motion is short and purposeful: a shape floods when found, a split name lands letter by letter like a flap board settling, a new personal best sweeps gold once.\n\nWhat it refuses, from the direction contract and visible in the build: the quiz-app default of a question card, a progress bar, and a score badge. There are no cards anywhere; rows sit between rules.",
+    "keyCharacteristics": [
+      "Tinted-navy ground with the sea one tonal step lighter; the run panel sits on the darker ground.",
+      "One family, two widths: Barlow Condensed for clock, figures, and headings; Barlow Semi Condensed for UI and names.",
+      "Tabular numerals on every time and count.",
+      "Green, red, and gold are reserved for run state; everything else is navy, slate, and off-white.",
+      "Hairline-ruled rows instead of containers.",
+      "Short ease-out motion tied to state changes only."
+    ],
+    "rules": [
+      {
+        "name": "The One Color, One Job Rule",
+        "body": "Green means found, red means missed, gold means personal best. They never decorate, never mark hover or selection, and never appear on terrain, chrome, or links.",
+        "section": "colors"
+      },
+      {
+        "name": "The Fixed Terrain Rule",
+        "body": "Unfound land is always Land Slate and context land is always Context Land. Only the state layer changes a shape's color, so the map works as a fixed legend.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Clock Rule",
+        "body": "Every time, count, and best uses tabular numerals, so digits never jitter while the clock runs.",
+        "section": "typography"
+      },
+      {
+        "name": "The Condensed-For-Numbers Rule",
+        "body": "Times, counts, and headings take the condensed face; names, inputs, and prose take the semi-condensed face.",
+        "section": "typography"
+      },
+      {
+        "name": "The Rules-Not-Cards Rule",
+        "body": "Separate content with 1px rules and tonal steps. No elevated containers, no card shells.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** keep green, red, and gold for found, missed, and personal best only.",
+      "**Do** set every time and count in the condensed face with tabular numerals.",
+      "**Do** separate rows with Rule hairlines and sections with Rule Strong; leave containers unboxed.",
+      "**Do** show missed places by pattern or position as well as color (the hatch on maps, the Missed list in the panel).",
+      "**Do** keep motion under a second, ease-out, and tied to a state change: flood on find, cascade on landing, sweep on new best.",
+      "**Do** use Focus Blue for every keyboard focus indication."
+    ],
+    "donts": [
+      "**Don't** put a question card, a progress bar, or a score badge in a game; the board and the clock carry progress.",
+      "**Don't** wrap content in cards or raised panels; the asked flag is the only lifted object.",
+      "**Don't** change the hue of terrain or context land for hover, selection, or emphasis.",
+      "**Don't** use a state color for hover, links, chrome, or decoration.",
+      "**Don't** round corners past 3px."
+    ]
+  }
+}
