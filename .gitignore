@@ -6,3 +6,5 @@ dist/
 .claude/settings.local.json
 # impeccable engine binary is downloaded on first run by its launcher
 .claude/skills/impeccable/scripts/bin/
+dist-ssr
+*.local
