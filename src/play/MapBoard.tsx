@@ -20,7 +20,7 @@ interface Props {
 }
 
 export function MapBoard({ map, places, found, latest, missed, wrong, highlight, borders, onPick }: Props) {
-  const names = new Map(places.map((p) => [p.id, p.name]))
+  const names = new Map(places.map((p) => [p.id, p.hint ? `${p.name} (${p.hint})` : p.name]))
   const markerRadius = map.markerRadius ?? map.width / 140
   const stateOf = (id: string) => (found.has(id) ? 'is-found' : missed.has(id) ? 'is-missed' : 'is-open')
   const classFor = (id: string) =>
