@@ -1,8 +1,9 @@
 /**
- * A run is one attempt at naming a whole set. The clock starts on the first
- * keystroke and stops when the set is complete or the player gives up.
+ * A run is one attempt at a whole set. The clock starts on the first action
+ * and the run ends when every place is resolved (found or forfeited), when
+ * the player gives up, or when the time limit runs out.
  */
-export type RunStatus = 'ready' | 'running' | 'complete' | 'gaveUp'
+export type RunStatus = 'ready' | 'running' | 'complete' | 'gaveUp' | 'timeUp'
 
 export interface Split {
   id: string
@@ -16,42 +17,69 @@ export interface RunState {
   startedAt: number | null
   endedAt: number | null
   splits: Split[]
+  /** Places the run gave away after too many wrong tries, in order. */
+  forfeited: string[]
+  /** Wrong clicks or drops so far. */
+  misses: number
 }
 
 export type RunAction =
   | { type: 'start'; now: number }
   | { type: 'found'; id: string; now: number }
+  | { type: 'miss'; now: number }
+  | { type: 'forfeit'; id: string; now: number }
   | { type: 'giveUp'; now: number }
+  | { type: 'timeUp'; now: number }
   | { type: 'reset'; total?: number }
 
 export function initialRun(total: number): RunState {
-  return { status: 'ready', total, startedAt: null, endedAt: null, splits: [] }
+  return { status: 'ready', total, startedAt: null, endedAt: null, splits: [], forfeited: [], misses: 0 }
+}
+
+export function isOver(state: RunState): boolean {
+  return state.status === 'complete' || state.status === 'gaveUp' || state.status === 'timeUp'
+}
+
+function resolved(state: RunState, id: string): boolean {
+  return state.splits.some((s) => s.id === id) || state.forfeited.includes(id)
+}
+
+/** Settle a running state: complete once every place is found or forfeited. */
+function settle(state: RunState, now: number): RunState {
+  const done = state.splits.length + state.forfeited.length === state.total
+  return done ? { ...state, status: 'complete', endedAt: now } : state
+}
+
+function begin(state: RunState, now: number): RunState {
+  return state.status === 'ready' ? { ...state, status: 'running', startedAt: now } : state
 }
 
 export function runReducer(state: RunState, action: RunAction): RunState {
+  if (action.type === 'reset') return initialRun(action.total ?? state.total)
+  if (isOver(state)) return state
+
   switch (action.type) {
     case 'start':
-      if (state.status !== 'ready') return state
-      return { ...state, status: 'running', startedAt: action.now }
+      return begin(state, action.now)
     case 'found': {
-      if (state.status === 'complete' || state.status === 'gaveUp') return state
-      if (state.splits.some((s) => s.id === action.id)) return state
-      const startedAt = state.startedAt ?? action.now
-      const splits = [...state.splits, { id: action.id, at: action.now - startedAt }]
-      const complete = splits.length === state.total
-      return {
-        ...state,
-        status: complete ? 'complete' : 'running',
-        startedAt,
-        endedAt: complete ? action.now : null,
-        splits,
-      }
+      if (resolved(state, action.id)) return state
+      const running = begin(state, action.now)
+      const at = action.now - (running.startedAt ?? action.now)
+      return settle({ ...running, splits: [...running.splits, { id: action.id, at }] }, action.now)
+    }
+    case 'miss': {
+      const running = begin(state, action.now)
+      return { ...running, misses: running.misses + 1 }
+    }
+    case 'forfeit': {
+      if (resolved(state, action.id)) return state
+      const running = begin(state, action.now)
+      return settle({ ...running, forfeited: [...running.forfeited, action.id] }, action.now)
     }
     case 'giveUp':
-      if (state.status !== 'running') return state
-      return { ...state, status: 'gaveUp', endedAt: action.now }
-    case 'reset':
-      return initialRun(action.total ?? state.total)
+      return state.status === 'running' ? { ...state, status: 'gaveUp', endedAt: action.now } : state
+    case 'timeUp':
+      return state.status === 'running' ? { ...state, status: 'timeUp', endedAt: action.now } : state
   }
 }
 

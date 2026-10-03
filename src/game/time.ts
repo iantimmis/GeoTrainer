@@ -12,3 +12,8 @@ export function formatTime(ms: number): string {
   if (m > 0) return `${m}:${pad(s)}.${pad(cs)}`
   return `${s}.${pad(cs)}`
 }
+
+/** "50/50 · 4:07.32": a record's score, then its time. */
+export function formatRecord(record: { correct: number; total: number; ms: number }): string {
+  return `${record.correct}/${record.total} · ${formatTime(record.ms)}`
+}
