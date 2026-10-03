@@ -1,0 +1,54 @@
+.map-board {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+}
+
+.shape {
+  stroke: var(--border-line);
+  stroke-width: 0.75;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  transition: fill 240ms var(--ease-out);
+}
+
+.shape.is-open {
+  fill: var(--land);
+}
+
+.shape.is-context {
+  fill: var(--rule);
+}
+
+.shape.is-found {
+  fill: var(--ahead-deep);
+}
+
+.shape.is-latest {
+  animation: flood 900ms var(--ease-out);
+}
+
+.shape.is-missed {
+  fill: url(#missed-hatch);
+}
+
+.hatch-ground {
+  fill: var(--behind-deep);
+}
+
+.hatch-line {
+  stroke: var(--behind);
+  stroke-width: 2;
+}
+
+@keyframes flood {
+  from {
+    fill: var(--ahead);
+    filter: brightness(1.35);
+  }
+  to {
+    fill: var(--ahead-deep);
+    filter: brightness(1);
+  }
+}
