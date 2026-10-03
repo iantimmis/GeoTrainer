@@ -20,7 +20,7 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
   const [held, setHeld] = useState<string>()
   const [hover, setHover] = useState<string>()
   // Flags (and click prompts) come one at a time, in a shuffled order so position gives nothing away.
-  const [order] = useState(() => shuffled(game.places))
+  const [order, setOrder] = useState(() => shuffled(game.places))
   const [cursor, setCursor] = useState<string>()
   const [wrong, setWrong] = useState<string>()
   const asksOne = isClick || isFlags
@@ -65,6 +65,15 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
   const missed = game.places.filter((p) => !found.has(p.id)).sort((a, b) => a.name.localeCompare(b.name))
   // Mid-run only the places given away show as missed; at the end, everything unnamed does.
   const shownMissed = new Set(finished ? missed.map((p) => p.id) : run.forfeited)
+
+  /** A new run deals a new order, so prompts, flags and name chips never repeat a run's sequence. */
+  const playAgain = () => {
+    setOrder(shuffled(game.places))
+    setCursor(undefined)
+    setHeld(undefined)
+    setWrong(undefined)
+    restart()
+  }
 
   /** Put the name `expected` on the place `id`, flashing the place when it's wrong. */
   const place = (expected: string, id: string) => {
@@ -214,7 +223,7 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
                 {missed.length === 0 ? 'Complete.' : `${found.size} of ${game.places.length} named.`}
                 {newBest && ' New personal best.'}
               </p>
-              <button type="button" className="run-button is-primary" onClick={restart} autoFocus>
+              <button type="button" className="run-button is-primary" onClick={playAgain} autoFocus>
                 Play again
               </button>
             </div>
