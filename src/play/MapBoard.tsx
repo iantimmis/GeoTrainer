@@ -7,21 +7,28 @@ interface Props {
   found: ReadonlySet<string>
   /** Most recent find, which gets the flood animation. */
   latest?: string
-  /** Show what was never named once the run is over. */
-  revealMissed: boolean
+  /** Places shown as missed: given away mid-run, or everything unnamed once it ends. */
+  missed: ReadonlySet<string>
+  /** A place just clicked or dropped on wrongly, which flashes. */
+  wrong?: string
   /** Hard mode hides the lines between places. */
   borders: boolean
+  /** When set, open places can be clicked. */
+  onPick?: (id: string) => void
 }
 
-export function MapBoard({ map, places, found, latest, revealMissed, borders }: Props) {
+export function MapBoard({ map, places, found, latest, missed, wrong, borders, onPick }: Props) {
   const names = new Map(places.map((p) => [p.id, p.name]))
   const markerRadius = map.markerRadius ?? map.width / 140
-  const stateOf = (id: string) => (found.has(id) ? 'is-found' : revealMissed ? 'is-missed' : 'is-open')
-  const classFor = (id: string) => `shape ${stateOf(id)}${id === latest ? ' is-latest' : ''}`
+  const stateOf = (id: string) => (found.has(id) ? 'is-found' : missed.has(id) ? 'is-missed' : 'is-open')
+  const classFor = (id: string) =>
+    `shape ${stateOf(id)}${id === latest ? ' is-latest' : ''}${id === wrong ? ' is-wrong' : ''}`
+  const pick = (id: string) => (onPick && stateOf(id) === 'is-open' ? () => onPick(id) : undefined)
   const titleFor = (id: string) => stateOf(id) !== 'is-open' && <title>{names.get(id)}</title>
   return (
     <svg
-      className={`map-board${borders ? '' : ' no-borders'}`}
+      className={`map-board${borders ? '' : ' no-borders'}${onPick ? ' is-pickable' : ''}`}
+      data-board="map"
       viewBox={`0 0 ${map.width} ${map.height}`}
       role="img"
       aria-label={`Map: ${found.size} of ${places.length} named`}
@@ -35,7 +42,7 @@ export function MapBoard({ map, places, found, latest, revealMissed, borders }: 
       {map.context && <path className="shape is-context" d={map.context} />}
       {map.shapes.map(({ id, d }, i) =>
         d ? (
-          <path key={`${id}-${i}`} d={d} className={classFor(id)}>
+          <path key={`${id}-${i}`} d={d} className={classFor(id)} data-place={id} onClick={pick(id)}>
             {titleFor(id)}
           </path>
         ) : null,
@@ -50,6 +57,8 @@ export function MapBoard({ map, places, found, latest, revealMissed, borders }: 
               cy={marker[1]}
               r={markerRadius}
               className={`${classFor(id)} is-marker`}
+              data-place={id}
+              onClick={pick(id)}
             >
               {titleFor(id)}
             </circle>

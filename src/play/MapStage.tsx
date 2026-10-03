@@ -7,8 +7,10 @@ interface Props {
   places: Place[]
   found: ReadonlySet<string>
   latest?: string
-  revealMissed: boolean
+  missed: ReadonlySet<string>
+  wrong?: string
   borders: boolean
+  onPick?: (id: string) => void
 }
 
 /** Loads a game's map and shows it filling in. */
