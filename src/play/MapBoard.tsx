@@ -13,6 +13,7 @@ interface Props {
 
 export function MapBoard({ map, places, found, latest, revealMissed }: Props) {
   const names = new Map(places.map((p) => [p.id, p.name]))
+  const markerRadius = map.markerRadius ?? map.width / 160
   return (
     <svg
       className="map-board"
@@ -27,12 +28,23 @@ export function MapBoard({ map, places, found, latest, revealMissed }: Props) {
         </pattern>
       </defs>
       {map.context && <path className="shape is-context" d={map.context} />}
-      {map.shapes.map(({ id, d }) => {
+      {map.shapes.map(({ id, d, marker }, i) => {
         const state = found.has(id) ? 'is-found' : revealMissed ? 'is-missed' : 'is-open'
+        const className = `shape ${state}${id === latest ? ' is-latest' : ''}`
+        const title = state !== 'is-open' && <title>{names.get(id)}</title>
         return (
-          <path key={id} d={d} className={`shape ${state}${id === latest ? ' is-latest' : ''}`}>
-            {state !== 'is-open' && <title>{names.get(id)}</title>}
-          </path>
+          <g key={`${id}-${i}`}>
+            {d && (
+              <path d={d} className={className}>
+                {title}
+              </path>
+            )}
+            {marker && (
+              <circle cx={marker[0]} cy={marker[1]} r={markerRadius} className={`${className} is-marker`}>
+                {title}
+              </circle>
+            )}
+          </g>
         )
       })}
     </svg>
