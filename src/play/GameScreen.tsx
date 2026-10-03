@@ -60,6 +60,7 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
   }, [finished])
 
   const names = new Map(game.places.map((p) => [p.id, p.name]))
+  const hints = new Map(game.places.map((p) => [p.id, p.hint]))
   const latest = run.splits.at(-1)?.id
   const missed = game.places.filter((p) => !found.has(p.id)).sort((a, b) => a.name.localeCompare(b.name))
   // Mid-run only the places given away show as missed; at the end, everything unnamed does.
@@ -229,7 +230,10 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
             </h2>
             <ul className="missed-list">
               {missed.map((p) => (
-                <li key={p.id}>{p.name}</li>
+                <li key={p.id}>
+                  {p.name}
+                  {p.hint && <span className="split-hint">{p.hint}</span>}
+                </li>
               ))}
             </ul>
           </section>
@@ -248,7 +252,7 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
                 .reverse()
                 .map((s, i) => (
                   <li key={s.id} className="split-row">
-                    <SplitName name={names.get(s.id) ?? s.id} animate={i === 0 && !finished} />
+                    <SplitName name={names.get(s.id) ?? s.id} hint={hints.get(s.id)} animate={i === 0 && !finished} />
                     <span className="split-time tabular">{formatTime(s.at)}</span>
                   </li>
                 ))}

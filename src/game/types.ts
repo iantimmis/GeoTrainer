@@ -4,6 +4,8 @@ export interface Place {
   name: string
   /** Other names that also count, e.g. "Ivory Coast" for Côte d'Ivoire. */
   aliases?: string[]
+  /** What the answer belongs to, shown beside it, e.g. "France" for Paris. */
+  hint?: string
 }
 
 /**
