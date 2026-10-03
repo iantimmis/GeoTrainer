@@ -1,0 +1,80 @@
+import type { Level, Mode } from './modes'
+
+/** The result a finished run leaves behind. */
+export interface RunRecord {
+  correct: number
+  total: number
+  /** Time on the clock when the run ended. */
+  ms: number
+}
+
+const KEY = 'geotrainer:records'
+const LEGACY_KEY = 'geotrainer:bests'
+
+type Store = { records: Record<string, RunRecord>; last: Record<string, string> }
+
+const keyFor = (gameId: string, mode: Mode, level: Level) => `${gameId}:${mode}:${level}`
+
+function read(): Store {
+  try {
+    const raw = localStorage.getItem(KEY)
+    if (raw) return JSON.parse(raw) as Store
+    // Before modes existed, bests were complete untimed typing runs: { gameId: ms }.
+    const legacy = JSON.parse(localStorage.getItem(LEGACY_KEY) ?? '{}') as Record<string, number>
+    const store: Store = { records: {}, last: {} }
+    for (const [gameId, ms] of Object.entries(legacy)) {
+      store.records[keyFor(gameId, 'type', 'easy')] = { correct: -1, total: -1, ms }
+    }
+    return store
+  } catch {
+    return { records: {}, last: {} }
+  }
+}
+
+function write(store: Store) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(store))
+  } catch {
+    // Storage can be unavailable (private mode); the run still counts on screen.
+  }
+}
+
+/** More correct answers wins; on a tie, the faster run wins. */
+export function isBetter(a: RunRecord, b: RunRecord | undefined): boolean {
+  if (!b) return true
+  if (a.correct !== b.correct) return a.correct > b.correct
+  return a.ms < b.ms
+}
+
+/** Legacy records only stored a time for a full set; fill in the set size on read. */
+function complete(record: RunRecord | undefined, total: number): RunRecord | undefined {
+  return record && record.correct < 0 ? { correct: total, total, ms: record.ms } : record
+}
+
+export function getRecord(gameId: string, mode: Mode, level: Level, total: number): RunRecord | undefined {
+  return complete(read().records[keyFor(gameId, mode, level)], total)
+}
+
+/** Store a finished run; returns true when it is a new best for this mode and level. */
+export function recordRun(gameId: string, mode: Mode, level: Level, run: RunRecord): boolean {
+  const store = read()
+  const key = keyFor(gameId, mode, level)
+  store.last[gameId] = key
+  const better = isBetter(run, complete(store.records[key], run.total))
+  if (better) store.records[key] = run
+  write(store)
+  return better
+}
+
+/** The best record for the mode and level this game was last played in. */
+export function lastPlayed(
+  gameId: string,
+  total: number,
+): { mode: Mode; level: Level; record: RunRecord } | undefined {
+  const store = read()
+  const key = store.last[gameId] ?? keyFor(gameId, 'type', 'easy')
+  const record = complete(store.records[key], total)
+  if (!record) return undefined
+  const [, mode, level] = key.split(':') as [string, Mode, Level]
+  return { mode, level, record }
+}
