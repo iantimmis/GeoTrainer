@@ -13,20 +13,39 @@ import './GameScreen.css'
 
 export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: Mode; level: Level }) {
   const isFlags = game.board.kind === 'flags'
-  // Flags are asked one at a time, in a shuffled order so position gives nothing away.
-  const [flagOrder] = useState(() => shuffled(game.places))
+  const isClick = mode === 'click'
+  // Flags (and click prompts) come one at a time, in a shuffled order so position gives nothing away.
+  const [order] = useState(() => shuffled(game.places))
   const [cursor, setCursor] = useState<string>()
-  const { run, rules, typed, found, finished, target, best, newBest, type, submit, giveUp, timeUp, restart } = useRun(game, {
+  const [wrong, setWrong] = useState<string>()
+  const asksOne = isClick || isFlags
+  const {
+    run,
+    rules,
+    typed,
+    found,
+    finished,
+    target,
+    tries,
+    best,
+    newBest,
+    type,
+    submit,
+    attempt,
+    giveUp,
+    timeUp,
+    restart,
+  } = useRun(game, {
     mode,
     level,
-    pickTarget: isFlags ? (resolved) => nextOpen(flagOrder, cursor, resolved) : undefined,
+    pickTarget: asksOne ? (resolved) => nextOpen(order, isClick ? undefined : cursor, resolved) : undefined,
   })
   const clock = useClock(run, rules.timeLimitMs, timeUp)
   const remaining = rules.timeLimitMs === undefined ? undefined : Math.max(0, rules.timeLimitMs - clock)
   const input = useRef<HTMLInputElement>(null)
 
   const skip = () => {
-    setCursor(nextOpen(flagOrder, target, found, true))
+    setCursor(nextOpen(order, target, found, true))
     type('')
     input.current?.focus()
   }
@@ -38,6 +57,17 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
   const names = new Map(game.places.map((p) => [p.id, p.name]))
   const latest = run.splits.at(-1)?.id
   const missed = game.places.filter((p) => !found.has(p.id)).sort((a, b) => a.name.localeCompare(b.name))
+  // Mid-run only the places given away show as missed; at the end, everything unnamed does.
+  const shownMissed = new Set(finished ? missed.map((p) => p.id) : run.forfeited)
+
+  /** Click mode: the clicked place is the answer to the current prompt. */
+  const pick = (id: string) => {
+    if (!target) return
+    if (!attempt(target, id)) {
+      setWrong(id)
+      window.setTimeout(() => setWrong((w) => (w === id ? undefined : w)), 600)
+    }
+  }
 
   return (
     <div className={`game game-${run.status}`}>
@@ -48,19 +78,24 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
             places={game.places}
             found={found}
             latest={latest}
-            revealMissed={finished}
+            missed={shownMissed}
+            wrong={wrong}
             borders={rules.borders}
+            onPick={isClick && !finished ? pick : undefined}
           />
         )}
         {game.board.kind === 'flags' && (
           <FlagBoard
-            order={flagOrder}
+            order={order}
             flagUrl={game.board.flagUrl}
             found={found}
-            current={finished ? undefined : target}
+            current={isClick ? undefined : target}
             latest={latest}
-            revealMissed={finished}
+            missed={shownMissed}
+            wrong={wrong}
+            picking={isClick}
             onSelect={(id) => {
+              if (isClick) return pick(id)
               setCursor(id)
               input.current?.focus()
             }}
@@ -91,7 +126,24 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
             </span>
           </div>
 
-          {!finished ? (
+          {!finished && isClick ? (
+            <div className="run-prompt">
+              <p className="run-prompt-label">{isFlags ? 'Click the flag of' : 'Click'}</p>
+              <p className="run-prompt-name" aria-live="polite">
+                {target ? names.get(target) : ''}
+              </p>
+              <div className="run-prompt-foot">
+                <span className="run-tries">
+                  {Number.isFinite(rules.triesPerPlace)
+                    ? `${rules.triesPerPlace - tries} ${rules.triesPerPlace - tries === 1 ? 'try' : 'tries'} left`
+                    : 'Unlimited tries'}
+                </span>
+                <button type="button" className="run-button" onClick={giveUp} disabled={run.status !== 'running'}>
+                  Give up
+                </button>
+              </div>
+            </div>
+          ) : !finished ? (
             <form
               className="run-entry"
               onSubmit={(e) => {
