@@ -1,3 +1,5 @@
+import { Hub } from './hub/Hub'
+
 export default function App() {
-  return <h1>GeoTrainer</h1>
+  return <Hub />
 }
