@@ -105,3 +105,64 @@
     fill: var(--behind);
   }
 }
+
+/* Insets sit over open sea: a framed patch of sea with its own land, labelled in the corner. */
+.inset-frame {
+  fill: var(--sea);
+  stroke: var(--rule-strong);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.inset-label {
+  font-family: var(--font-clock);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  fill: var(--text-dim);
+  pointer-events: none;
+}
+
+.inset-source {
+  fill: none;
+  stroke: var(--text-dim);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+/* Rings mark the findable islands in an inset and are their click and drop target. */
+.shape.is-ring {
+  fill: transparent;
+  stroke: var(--text-dim);
+  stroke-width: 1.5;
+  pointer-events: all;
+  animation: none;
+}
+
+.shape.is-ring.is-found {
+  stroke: var(--ahead);
+}
+
+.shape.is-ring.is-missed {
+  stroke: var(--behind);
+}
+
+.is-pickable .shape.is-ring.is-open:hover,
+.shape.is-ring.is-open.is-highlight {
+  fill: color-mix(in oklab, transparent, var(--text) 12%);
+  stroke: var(--text);
+}
+
+.shape.is-ring.is-wrong {
+  animation: ring-wrong 600ms var(--ease-out);
+}
+
+@keyframes ring-wrong {
+  from {
+    stroke: var(--behind);
+    fill: color-mix(in oklab, transparent, var(--behind) 30%);
+  }
+}
