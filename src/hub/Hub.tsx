@@ -16,7 +16,7 @@ export function Hub() {
       <header className="hub-header">
         <h1 className="wordmark">GeoTrainer</h1>
         <p className="hub-lede">
-          Name every one. The clock starts on your first keystroke and stops when the set is complete.
+          Name every one. Type, click or drag your way through each set, from untimed practice to a hard clock.
         </p>
       </header>
 
