@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+.env*
+.claude/settings.local.json
+# impeccable engine binary is downloaded on first run by its launcher
+.claude/skills/impeccable/scripts/bin/
