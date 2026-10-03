@@ -8,6 +8,7 @@ interface Props {
   found: ReadonlySet<string>
   latest?: string
   revealMissed: boolean
+  borders: boolean
 }
 
 /** Loads a game's map and shows it filling in. */
