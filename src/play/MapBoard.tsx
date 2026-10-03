@@ -9,9 +9,11 @@ interface Props {
   latest?: string
   /** Show what was never named once the run is over. */
   revealMissed: boolean
+  /** Hard mode hides the lines between places. */
+  borders: boolean
 }
 
-export function MapBoard({ map, places, found, latest, revealMissed }: Props) {
+export function MapBoard({ map, places, found, latest, revealMissed, borders }: Props) {
   const names = new Map(places.map((p) => [p.id, p.name]))
   const markerRadius = map.markerRadius ?? map.width / 140
   const stateOf = (id: string) => (found.has(id) ? 'is-found' : revealMissed ? 'is-missed' : 'is-open')
@@ -19,7 +21,7 @@ export function MapBoard({ map, places, found, latest, revealMissed }: Props) {
   const titleFor = (id: string) => stateOf(id) !== 'is-open' && <title>{names.get(id)}</title>
   return (
     <svg
-      className="map-board"
+      className={`map-board${borders ? '' : ' no-borders'}`}
       viewBox={`0 0 ${map.width} ${map.height}`}
       role="img"
       aria-label={`Map: ${found.size} of ${places.length} named`}

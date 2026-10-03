@@ -70,3 +70,16 @@
     filter: brightness(1);
   }
 }
+
+/* Without borders each shape is stroked in its own fill, so neighbours merge into one landmass. */
+.no-borders .shape.is-open {
+  stroke: var(--land);
+}
+
+.no-borders .shape.is-found {
+  stroke: var(--ahead-deep);
+}
+
+.no-borders .shape.is-marker {
+  stroke: var(--text);
+}
