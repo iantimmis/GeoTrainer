@@ -1,27 +1,38 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { buildAnswerIndex, matchAnswer, startsAnotherName } from './answers'
-import { getBest, recordRun } from './bests'
-import { elapsed, initialRun, runReducer } from './run'
+import type { Level, Mode } from './modes'
+import { rulesFor } from './modes'
+import { getRecord, isBetter, recordRun, type RunRecord } from './records'
+import { elapsed, initialRun, isOver, runReducer, type RunState } from './run'
 import type { GameDefinition } from './types'
 
 /** How long an answer that begins a longer name waits before it locks in. */
 const PREFIX_HOLD_MS = 700
 
-/**
- * Drives one game's run. When `pickTarget` names a place, only that place
- * counts (the flag currently asked about); otherwise any open place does.
- */
-export function useRun(game: GameDefinition, pickTarget?: (found: ReadonlySet<string>) => string | undefined) {
+interface Options {
+  mode: Mode
+  level: Level
+  /** When it names a place, only that place counts (the flag or name currently asked). */
+  pickTarget?: (resolved: ReadonlySet<string>) => string | undefined
+}
+
+/** Drives one run of a game: answers, wrong tries, the clock and records. */
+export function useRun(game: GameDefinition, { mode, level, pickTarget }: Options) {
+  const total = game.places.length
+  const rules = useMemo(() => rulesFor(level, total), [level, total])
   const index = useMemo(() => buildAnswerIndex(game.places), [game])
-  const [run, dispatch] = useReducer(runReducer, game.places.length, initialRun)
+  const [run, dispatch] = useReducer(runReducer, total, initialRun)
   const [typed, setTyped] = useState('')
+  // Wrong tries on each place so far, for modes that give a place away after too many.
+  const [tries, setTries] = useState<Record<string, number>>({})
   // The best as it stood when this run began, so a new record can be shown against it.
-  const [bestBefore, setBestBefore] = useState(() => getBest(game.id))
+  const [bestBefore, setBestBefore] = useState(() => getRecord(game.id, mode, level, total))
   const hold = useRef<number | undefined>(undefined)
 
   const found = useMemo(() => new Set(run.splits.map((s) => s.id)), [run.splits])
-  const finished = run.status === 'complete' || run.status === 'gaveUp'
-  const target = pickTarget?.(found)
+  const resolved = useMemo(() => new Set([...found, ...run.forfeited]), [found, run.forfeited])
+  const finished = isOver(run)
+  const target = finished ? undefined : pickTarget?.(resolved)
 
   const clearHold = () => window.clearTimeout(hold.current)
 
@@ -38,61 +49,114 @@ export function useRun(game: GameDefinition, pickTarget?: (found: ReadonlySet<st
       setTyped(text)
       if (run.status === 'ready' && text.trim()) dispatch({ type: 'start', now: performance.now() })
       const id = matchAnswer(index, text)
-      if (!id || found.has(id)) return
+      if (!id || resolved.has(id)) return
       if (target !== undefined) {
         if (id === target) lockIn(id)
-      } else if (startsAnotherName(index, text, found)) {
+      } else if (startsAnotherName(index, text, resolved)) {
         hold.current = window.setTimeout(() => lockIn(id), PREFIX_HOLD_MS)
       } else {
         lockIn(id)
       }
     },
-    [finished, found, index, lockIn, run.status, target],
+    [finished, resolved, index, lockIn, run.status, target],
   )
 
   /** Enter locks in an answer that was waiting on a longer name; returns whether it counted. */
   const submit = useCallback((): boolean => {
     const id = matchAnswer(index, typed)
-    if (!id || found.has(id) || (target !== undefined && id !== target)) return false
+    if (!id || resolved.has(id) || (target !== undefined && id !== target)) return false
     lockIn(id)
     return true
-  }, [found, index, lockIn, target, typed])
+  }, [resolved, index, lockIn, target, typed])
+
+  /**
+   * The player put `expected` on `actual` (a click or a drop). Right is a find;
+   * wrong is a miss, and too many misses on one place gives it away.
+   */
+  const attempt = useCallback(
+    (expected: string, actual: string): boolean => {
+      if (finished || resolved.has(expected)) return false
+      const now = performance.now()
+      if (expected === actual) {
+        dispatch({ type: 'found', id: expected, now })
+        return true
+      }
+      dispatch({ type: 'miss', now })
+      const used = (tries[expected] ?? 0) + 1
+      setTries((t) => ({ ...t, [expected]: used }))
+      if (used >= rules.triesPerPlace) dispatch({ type: 'forfeit', id: expected, now })
+      return false
+    },
+    [finished, resolved, rules.triesPerPlace, tries],
+  )
 
   const giveUp = useCallback(() => {
     clearHold()
     dispatch({ type: 'giveUp', now: performance.now() })
   }, [])
 
+  const timeUp = useCallback(() => {
+    clearHold()
+    dispatch({ type: 'timeUp', now: performance.now() })
+  }, [])
+
   const restart = useCallback(() => {
     clearHold()
     setTyped('')
-    setBestBefore(getBest(game.id))
-    dispatch({ type: 'reset', total: game.places.length })
-  }, [game])
+    setTries({})
+    setBestBefore(getRecord(game.id, mode, level, total))
+    dispatch({ type: 'reset', total })
+  }, [game.id, level, mode, total])
 
   useEffect(() => clearHold, [])
 
-  const finalTime = run.status === 'complete' ? elapsed(run, 0) : undefined
-  const newBest = finalTime !== undefined && (bestBefore === undefined || finalTime < bestBefore)
-  const best = newBest ? finalTime : bestBefore
+  const result: RunRecord | undefined = finished ? { correct: found.size, total, ms: elapsed(run, 0) } : undefined
+  const newBest = result !== undefined && result.correct > 0 && isBetter(result, bestBefore)
+  const best = newBest ? result : bestBefore
 
+  const correct = result?.correct
+  const ms = result?.ms
   useEffect(() => {
-    if (finalTime !== undefined) recordRun(game.id, finalTime)
-  }, [game.id, finalTime])
+    if (correct && ms !== undefined) recordRun(game.id, mode, level, { correct, total, ms })
+  }, [correct, game.id, level, mode, ms, total])
 
-  return { run, typed, found, finished, target, best, newBest, type, submit, giveUp, restart }
+  return {
+    run,
+    rules,
+    typed,
+    found,
+    resolved,
+    finished,
+    target,
+    tries: target ? (tries[target] ?? 0) : 0,
+    best,
+    newBest,
+    type,
+    submit,
+    attempt,
+    giveUp,
+    timeUp,
+    restart,
+  }
 }
 
-/** Milliseconds on the run clock, ticking every frame while the run is live. */
-export function useClock(run: ReturnType<typeof useRun>['run']): number {
+/**
+ * Milliseconds on the run clock, ticking every frame while the run is live.
+ * With a time limit, calls `onTimeUp` once the limit is reached.
+ */
+export function useClock(run: RunState, timeLimitMs?: number, onTimeUp?: () => void): number {
   const [now, setNow] = useState(() => performance.now())
   useEffect(() => {
     if (run.status !== 'running') return
     let frame = requestAnimationFrame(function tick(t) {
       setNow(t)
+      if (timeLimitMs !== undefined && run.startedAt !== null && t - run.startedAt >= timeLimitMs) {
+        onTimeUp?.()
+        return
+      }
       frame = requestAnimationFrame(tick)
     })
     return () => cancelAnimationFrame(frame)
-  }, [run.status])
+  }, [run.status, run.startedAt, timeLimitMs, onTimeUp])
   return elapsed(run, now)
 }

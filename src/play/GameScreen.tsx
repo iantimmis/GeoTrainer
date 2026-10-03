@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { hrefFor } from '../app/router'
-import { formatTime } from '../game/time'
+import { formatRecord, formatTime } from '../game/time'
 import type { GameDefinition } from '../game/types'
 import { useClock, useRun } from '../game/useRun'
 import { FlagBoard } from './FlagBoard'
@@ -14,10 +14,11 @@ export function GameScreen({ game }: { game: GameDefinition }) {
   // Flags are asked one at a time, in a shuffled order so position gives nothing away.
   const [flagOrder] = useState(() => shuffled(game.places))
   const [cursor, setCursor] = useState<string>()
-  const { run, typed, found, finished, target, best, newBest, type, submit, giveUp, restart } = useRun(
-    game,
-    isFlags ? (found) => nextOpen(flagOrder, cursor, found) : undefined,
-  )
+  const { run, typed, found, finished, target, best, newBest, type, submit, giveUp, restart } = useRun(game, {
+    mode: 'type',
+    level: 'easy',
+    pickTarget: isFlags ? (resolved) => nextOpen(flagOrder, cursor, resolved) : undefined,
+  })
   const clock = useClock(run)
   const input = useRef<HTMLInputElement>(null)
 
@@ -84,7 +85,7 @@ export function GameScreen({ game }: { game: GameDefinition }) {
               <strong>{found.size}</strong> / {game.places.length}
             </span>
             <span className={`run-best tabular${best === undefined ? ' is-empty' : ''}${newBest ? ' is-new' : ''}`}>
-              {best === undefined ? 'No best yet' : `Best ${formatTime(best)}`}
+              {best === undefined ? 'No best yet' : `Best ${formatRecord(best)}`}
             </span>
           </div>
 
@@ -124,11 +125,8 @@ export function GameScreen({ game }: { game: GameDefinition }) {
           ) : (
             <div className="run-result" role="status">
               <p className="run-verdict">
-                {run.status === 'complete'
-                  ? newBest
-                    ? 'Complete. New personal best.'
-                    : 'Complete.'
-                  : `${missed.length} left unnamed.`}
+                {run.status === 'complete' ? 'Complete.' : `${missed.length} left unnamed.`}
+                {newBest && ' New personal best.'}
               </p>
               <button type="button" className="run-button is-primary" onClick={restart} autoFocus>
                 Play again
