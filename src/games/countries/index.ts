@@ -19,7 +19,7 @@ export const regions: { id: string; continent: Continent; title: string; frame: 
       bounds: [[-25, 34], [45, 71]],
       width: 975,
       height: 820,
-      insets: [{ label: 'Alps and Italy', bounds: [[1, 35.5], [15.5, 47.8]], box: [16, 300, 250, 220] }],
+      insets: [{ label: 'Alps and Italy', bounds: [[1, 35.5], [15.5, 47.8]] }],
     },
   },
   {
@@ -36,7 +36,7 @@ export const regions: { id: string; continent: Continent; title: string; frame: 
       bounds: [[-168, 7], [-55, 72]],
       width: 900,
       height: 820,
-      insets: [{ ...LESSER_ANTILLES, box: [16, 400, 240, 404] }],
+      insets: [LESSER_ANTILLES],
     },
   },
   {

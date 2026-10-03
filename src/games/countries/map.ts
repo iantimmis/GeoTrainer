@@ -15,22 +15,24 @@ export interface Frame {
   insets?: InsetSpec[]
 }
 
-/** Where a magnified inset sits in the frame and what it shows. */
+/** A crowded area shown magnified in a column to the right of the map. */
 export interface InsetSpec {
   label: string
   /** [[west, south], [east, north]] in degrees. */
   bounds: [[number, number], [number, number]]
-  /** [x, y, width, height] in frame units, over open sea. */
-  box: [number, number, number, number]
 }
 
 /** The Lesser Antilles, magnified, so their island nations read as islands rather than a pile of dots. */
-export const LESSER_ANTILLES: Omit<InsetSpec, 'box'> = {
+export const LESSER_ANTILLES: InsetSpec = {
   label: 'Lesser Antilles',
   bounds: [[-63.4, 10], [-59.2, 18.7]],
 }
 
-const WORLD_INSETS: InsetSpec[] = [{ ...LESSER_ANTILLES, box: [40, 290, 130, 200] }]
+const WORLD_INSETS: InsetSpec[] = [LESSER_ANTILLES]
+
+/** Width of the inset column beside the map, in frame units. */
+const INSET_COLUMN = { region: 260, world: 170 }
+const INSET_GAP = 16
 
 const ANTARCTICA = '010'
 const PAD = 16
@@ -111,9 +113,31 @@ function small(f: Feature): boolean {
   return Math.hypot(x1 - x0, y1 - y0) < MAX_RING_SPAN
 }
 
-/** A magnified box for a crowded area, drawn over open sea in the main frame. */
-function drawInset(features: Feature[], inSet: ReadonlySet<string>, spec: InsetSpec, main: GeoPath): Inset {
-  const [x, y, w, h] = spec.box
+type Box = [number, number, number, number]
+
+/**
+ * Stack inset boxes in a column starting at `left`, each as tall as its area
+ * needs at the column's width, centred vertically in the frame.
+ */
+function layoutInsets(specs: InsetSpec[], left: number, column: number, height: number): Box[] {
+  const width = column - 2 * INSET_GAP
+  const heights = specs.map((spec) => {
+    const outline = boxOutline(spec.bounds)
+    const [[, y0], [, y1]] = geoPath(geoMercator().fitWidth(width - 2 * INSET_PAD, outline)).bounds(outline)
+    return Math.min(y1 - y0 + 2 * INSET_PAD, height - 2 * INSET_GAP)
+  })
+  const total = heights.reduce((a, b) => a + b, 0) + INSET_GAP * (specs.length - 1)
+  let y = Math.max(INSET_GAP, (height - total) / 2)
+  return heights.map((h) => {
+    const box: Box = [left + INSET_GAP, y, width, h]
+    y += h + INSET_GAP
+    return box
+  })
+}
+
+/** A magnified box for a crowded area, drawn in the inset column. */
+function drawInset(features: Feature[], inSet: ReadonlySet<string>, spec: InsetSpec, box: Box, main: GeoPath): Inset {
+  const [x, y, w, h] = box
   const projection = geoMercator()
     .fitExtent(
       [
@@ -138,7 +162,7 @@ function drawInset(features: Feature[], inSet: ReadonlySet<string>, spec: InsetS
       [west, south],
     ],
   }
-  return { label: spec.label, box: spec.box, shapes, context, source: main(area) ?? undefined }
+  return { label: spec.label, box, shapes, context, source: main(area) ?? undefined }
 }
 
 /**
@@ -153,24 +177,30 @@ export async function loadCountriesMap(set: Country[], frame: Frame | 'world'): 
     (f) => f.id !== ANTARCTICA,
   ) as Feature[]
 
-  const width = frame === 'world' ? 975 : frame.width
+  const mapWidth = frame === 'world' ? 975 : frame.width
   const height = frame === 'world' ? 500 : frame.height
-  const projection =
+  const specs = frame === 'world' ? WORLD_INSETS : (frame.insets ?? [])
+  const column = specs.length === 0 ? 0 : INSET_COLUMN[frame === 'world' ? 'world' : 'region']
+  const width = mapWidth + column
+  const projection = (
     frame === 'world'
       ? geoNaturalEarth1().fitExtent(
           [
             [PAD, PAD],
-            [width - PAD, height - PAD],
+            [mapWidth - PAD, height - PAD],
           ],
           { type: 'FeatureCollection', features } as FeatureCollection,
         )
       : regionProjection(frame)
+  ).clipExtent([
+    [0, 0],
+    [mapWidth, height],
+  ])
 
   const inSet = new Set(set.map((c) => c.id))
   const path = geoPath(projection)
-  const insets = (frame === 'world' ? WORLD_INSETS : (frame.insets ?? [])).map((spec) =>
-    drawInset(features, inSet, spec, path),
-  )
+  const boxes = layoutInsets(specs, mapWidth, column, height)
+  const insets = specs.map((spec, i) => drawInset(features, inSet, spec, boxes[i], path))
   const inInset = new Set(insets.flatMap((inset) => inset.shapes.filter((s) => s.ring).map((s) => s.id)))
 
   const { shapes, context, drawn } = drawLayer(features, inSet, path)
@@ -183,5 +213,5 @@ export async function loadCountriesMap(set: Country[], frame: Frame | 'world'): 
     if (point) shapes.push({ id: c.id, marker: point })
   }
 
-  return { width, height, shapes, context, insets, markerRadius: frame === 'world' ? 4 : 7 }
+  return { width, height, mapWidth, shapes, context, insets, markerRadius: frame === 'world' ? 4 : 7 }
 }
