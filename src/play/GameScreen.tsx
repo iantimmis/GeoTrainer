@@ -1,25 +1,28 @@
 import { useEffect, useRef, useState } from 'react'
-import { hrefFor } from '../app/router'
 import { formatRecord, formatTime } from '../game/time'
+import type { Level, Mode } from '../game/modes'
+import { levels, modes } from '../game/modes'
 import type { GameDefinition } from '../game/types'
 import { useClock, useRun } from '../game/useRun'
+import { BackLink } from './BackLink'
 import { FlagBoard } from './FlagBoard'
 import { nextOpen, shuffled } from './flagCursor'
 import { MapStage } from './MapStage'
 import { SplitName } from './SplitName'
 import './GameScreen.css'
 
-export function GameScreen({ game }: { game: GameDefinition }) {
+export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: Mode; level: Level }) {
   const isFlags = game.board.kind === 'flags'
   // Flags are asked one at a time, in a shuffled order so position gives nothing away.
   const [flagOrder] = useState(() => shuffled(game.places))
   const [cursor, setCursor] = useState<string>()
-  const { run, typed, found, finished, target, best, newBest, type, submit, giveUp, restart } = useRun(game, {
-    mode: 'type',
-    level: 'easy',
+  const { run, rules, typed, found, finished, target, best, newBest, type, submit, giveUp, timeUp, restart } = useRun(game, {
+    mode,
+    level,
     pickTarget: isFlags ? (resolved) => nextOpen(flagOrder, cursor, resolved) : undefined,
   })
-  const clock = useClock(run)
+  const clock = useClock(run, rules.timeLimitMs, timeUp)
+  const remaining = rules.timeLimitMs === undefined ? undefined : Math.max(0, rules.timeLimitMs - clock)
   const input = useRef<HTMLInputElement>(null)
 
   const skip = () => {
@@ -45,7 +48,8 @@ export function GameScreen({ game }: { game: GameDefinition }) {
             places={game.places}
             found={found}
             latest={latest}
-            revealMissed={run.status === 'gaveUp'}
+            revealMissed={finished}
+            borders={rules.borders}
           />
         )}
         {game.board.kind === 'flags' && (
@@ -55,7 +59,7 @@ export function GameScreen({ game }: { game: GameDefinition }) {
             found={found}
             current={finished ? undefined : target}
             latest={latest}
-            revealMissed={run.status === 'gaveUp'}
+            revealMissed={finished}
             onSelect={(id) => {
               setCursor(id)
               input.current?.focus()
@@ -66,18 +70,16 @@ export function GameScreen({ game }: { game: GameDefinition }) {
 
       <aside className="run-panel">
         <header className="run-head">
-          <a className="back-link" href={hrefFor({ name: 'hub' })}>
-            <svg viewBox="0 0 16 16" aria-hidden="true" width="16" height="16">
-              <path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            All games
-          </a>
+          <BackLink to={{ name: 'setup', gameId: game.id }} label="Modes" />
           <h1 className="run-title">{game.title}</h1>
+          <p className="run-mode">
+            {modes.find((m) => m.id === mode)?.label} · {levels.find((l) => l.id === level)?.label}
+          </p>
         </header>
 
         <div className="run-live">
-          <p className="run-clock tabular" aria-live="off">
-            {formatTime(clock)}
+          <p className={`run-clock tabular${remaining !== undefined ? ' is-countdown' : ''}`} aria-live="off">
+            {formatTime(remaining ?? clock)}
           </p>
 
           <div className="run-meta">
@@ -125,7 +127,8 @@ export function GameScreen({ game }: { game: GameDefinition }) {
           ) : (
             <div className="run-result" role="status">
               <p className="run-verdict">
-                {run.status === 'complete' ? 'Complete.' : `${missed.length} left unnamed.`}
+                {run.status === 'timeUp' && 'Time’s up. '}
+                {missed.length === 0 ? 'Complete.' : `${found.size} of ${game.places.length} named.`}
                 {newBest && ' New personal best.'}
               </p>
               <button type="button" className="run-button is-primary" onClick={restart} autoFocus>
@@ -135,7 +138,7 @@ export function GameScreen({ game }: { game: GameDefinition }) {
           )}
         </div>
 
-        {run.status === 'gaveUp' && missed.length > 0 && (
+        {finished && missed.length > 0 && (
           <section className="run-missed" aria-labelledby="missed-title">
             <h2 id="missed-title" className="run-section-title">
               Missed
