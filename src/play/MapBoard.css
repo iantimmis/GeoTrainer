@@ -3,6 +3,11 @@
   width: 100%;
   height: 100%;
   max-height: 100%;
+  /* Land cut off at the frame edge fades into the sea instead of ending in a hard line. */
+  mask-image:
+    linear-gradient(to right, transparent, #000 3%, #000 97%, transparent),
+    linear-gradient(to bottom, transparent, #000 3%, #000 97%, transparent);
+  mask-composite: intersect;
 }
 
 .shape {
@@ -17,8 +22,21 @@
   fill: var(--land);
 }
 
+.shape.is-marker {
+  stroke: var(--text-dim);
+  stroke-width: 1;
+}
+
+.shape.is-marker.is-found {
+  stroke: var(--ahead);
+}
+
+.shape.is-marker.is-missed {
+  stroke: var(--behind);
+}
+
 .shape.is-context {
-  fill: var(--rule);
+  fill: var(--context-land);
 }
 
 .shape.is-found {

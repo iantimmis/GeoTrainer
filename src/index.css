@@ -15,7 +15,7 @@
 
   /* Terrain never changes hue; only the state layer does. */
   --land: #33425f;
-  --land-hover: #3f5073;
+  --context-land: #18233d;
   --border-line: #0a1122;
 
   --text: #e7edf8;
