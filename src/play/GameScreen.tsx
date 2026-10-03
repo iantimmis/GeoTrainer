@@ -83,7 +83,9 @@ export function GameScreen({ game }: { game: GameDefinition }) {
             <span className="tabular">
               <strong>{found.size}</strong> / {game.places.length}
             </span>
-            <span className="run-best tabular">{best === undefined ? 'No best yet' : `Best ${formatTime(best)}`}</span>
+            <span className={`run-best tabular${best === undefined ? ' is-empty' : ''}${newBest ? ' is-new' : ''}`}>
+              {best === undefined ? 'No best yet' : `Best ${formatTime(best)}`}
+            </span>
           </div>
 
           {!finished ? (

@@ -50,7 +50,7 @@
 
 .shelf-row {
   display: grid;
-  grid-template-columns: 1fr 4rem 7.5rem;
+  grid-template-columns: 1fr 8rem 7.5rem;
   align-items: baseline;
   gap: var(--space-4);
   padding: var(--space-3) var(--space-2);
@@ -64,7 +64,7 @@
 }
 
 .shelf-row:hover .shelf-name {
-  color: var(--ahead);
+  color: var(--text-strong);
 }
 
 .shelf-name {

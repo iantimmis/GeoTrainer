@@ -19,6 +19,7 @@
   --border-line: #0a1122;
 
   --text: #e7edf8;
+  --text-strong: #ffffff;
   --text-dim: #9aa9c4;
   --text-faint: #7e8eac;
 
@@ -54,8 +55,8 @@
   -webkit-font-smoothing: antialiased;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
-  accent-color: var(--ahead);
-  caret-color: var(--ahead);
+  accent-color: var(--focus);
+  caret-color: var(--text);
   scrollbar-color: var(--rule-strong) transparent;
 }
 
@@ -81,7 +82,7 @@ body {
 }
 
 ::selection {
-  background: var(--ahead);
+  background: var(--focus);
   color: var(--ground);
 }
 

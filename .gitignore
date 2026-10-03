@@ -8,3 +8,5 @@ dist/
 .claude/skills/impeccable/scripts/bin/
 dist-ssr
 *.local
+# impeccable review captures are regenerated per review
+.impeccable/review/

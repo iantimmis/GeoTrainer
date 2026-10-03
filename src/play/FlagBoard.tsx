@@ -19,8 +19,16 @@ export function FlagBoard({ order, flagUrl, found, current, latest, revealMissed
     if (current) document.getElementById(`flag-${current}`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
   }, [current])
 
+  const asked = order.find((p) => p.id === current)
   return (
-    <ul className="flag-board" aria-label={`Flags: ${found.size} of ${order.length} named`}>
+    <div className="flag-stage">
+      {asked && (
+        <figure className="flag-asked" aria-live="polite">
+          <img key={asked.id} className="flag-asked-image" src={flagUrl(asked.id)} alt="The flag to name" />
+          <figcaption className="flag-asked-caption">Name this flag</figcaption>
+        </figure>
+      )}
+      <ul className="flag-board" aria-label={`Flags: ${found.size} of ${order.length} named`}>
       {order.map((p) => {
         const state = found.has(p.id) ? 'is-found' : revealMissed ? 'is-missed' : 'is-open'
         const isCurrent = p.id === current && !revealMissed
@@ -37,10 +45,11 @@ export function FlagBoard({ order, flagUrl, found, current, latest, revealMissed
             >
               <img className="flag-image" src={flagUrl(p.id)} alt="" loading="lazy" decoding="async" />
             </button>
-            <span className="flag-name">{state === 'is-open' ? (isCurrent ? 'Name this flag' : '') : p.name}</span>
+            <span className="flag-name">{state === 'is-open' ? '' : p.name}</span>
           </li>
         )
       })}
-    </ul>
+      </ul>
+    </div>
   )
 }

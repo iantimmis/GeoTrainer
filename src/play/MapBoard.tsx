@@ -13,7 +13,10 @@ interface Props {
 
 export function MapBoard({ map, places, found, latest, revealMissed }: Props) {
   const names = new Map(places.map((p) => [p.id, p.name]))
-  const markerRadius = map.markerRadius ?? map.width / 160
+  const markerRadius = map.markerRadius ?? map.width / 140
+  const stateOf = (id: string) => (found.has(id) ? 'is-found' : revealMissed ? 'is-missed' : 'is-open')
+  const classFor = (id: string) => `shape ${stateOf(id)}${id === latest ? ' is-latest' : ''}`
+  const titleFor = (id: string) => stateOf(id) !== 'is-open' && <title>{names.get(id)}</title>
   return (
     <svg
       className="map-board"
@@ -28,25 +31,29 @@ export function MapBoard({ map, places, found, latest, revealMissed }: Props) {
         </pattern>
       </defs>
       {map.context && <path className="shape is-context" d={map.context} />}
-      {map.shapes.map(({ id, d, marker }, i) => {
-        const state = found.has(id) ? 'is-found' : revealMissed ? 'is-missed' : 'is-open'
-        const className = `shape ${state}${id === latest ? ' is-latest' : ''}`
-        const title = state !== 'is-open' && <title>{names.get(id)}</title>
-        return (
-          <g key={`${id}-${i}`}>
-            {d && (
-              <path d={d} className={className}>
-                {title}
-              </path>
-            )}
-            {marker && (
-              <circle cx={marker[0]} cy={marker[1]} r={markerRadius} className={`${className} is-marker`}>
-                {title}
-              </circle>
-            )}
-          </g>
-        )
-      })}
+      {map.shapes.map(({ id, d }, i) =>
+        d ? (
+          <path key={`${id}-${i}`} d={d} className={classFor(id)}>
+            {titleFor(id)}
+          </path>
+        ) : null,
+      )}
+      {/* Markers sit in their own top layer so no neighbouring shape paints over them. */}
+      <g>
+        {map.shapes.map(({ id, marker }, i) =>
+          marker ? (
+            <circle
+              key={`${id}-${i}`}
+              cx={marker[0]}
+              cy={marker[1]}
+              r={markerRadius}
+              className={`${classFor(id)} is-marker`}
+            >
+              {titleFor(id)}
+            </circle>
+          ) : null,
+        )}
+      </g>
     </svg>
   )
 }

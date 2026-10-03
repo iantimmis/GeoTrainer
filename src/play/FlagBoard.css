@@ -1,3 +1,51 @@
+.flag-stage {
+  width: 100%;
+}
+
+/* The asked flag, large at the head of the stage, pinned while the wall scrolls under it. */
+.flag-asked {
+  position: sticky;
+  top: calc(var(--space-6) * -1);
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-5);
+  margin: calc(var(--space-6) * -1) calc(var(--space-6) * -1) var(--space-6);
+  padding: var(--space-6);
+  background: linear-gradient(var(--sea) 85%, transparent);
+}
+
+.flag-asked-image {
+  display: block;
+  width: min(22rem, 45%);
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 3px;
+  box-shadow:
+    0 0 0 1px var(--rule-strong),
+    0 12px 32px rgb(0 0 0 / 0.45);
+  animation: flag-ask 420ms var(--ease-out);
+}
+
+.flag-asked-caption {
+  font-family: var(--font-clock);
+  font-size: 2rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+@keyframes flag-ask {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .flag-board {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
@@ -56,15 +104,8 @@
   box-shadow: 0 0 0 2px var(--text-dim);
 }
 
-.flag-tile.is-current .flag-image,
-.flag-tile.is-current .flag-button:hover .flag-image {
-  box-shadow:
-    0 0 0 3px var(--ground),
-    0 0 0 5px var(--text);
-}
-
+/* The head of the board shows the asked flag; its tile only marks where it sits in the wall. */
 .flag-tile.is-current .flag-name {
-  color: var(--text);
   border-top-color: var(--text);
 }
 
@@ -105,6 +146,24 @@
   .flag-board {
     grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
     gap: var(--space-4) var(--space-3);
+  }
+
+  .flag-asked {
+    position: static;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-5);
+    padding: 0;
+    background: none;
+  }
+
+  .flag-asked-image {
+    width: 100%;
+  }
+
+  .flag-asked-caption {
+    font-size: 1.4rem;
   }
 
   /* Keep the asked flag clear of the pinned clock band when it scrolls into view. */
