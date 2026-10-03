@@ -10,11 +10,26 @@ export const modes: { id: Mode; label: string; blurb: string }[] = [
   { id: 'drag', label: 'Drag', blurb: 'Drag each name onto its place.' },
 ]
 
+/** Modes that are playable today; the rest are still being built. */
+export const playableModes: Mode[] = ['type']
+
 export const levels: { id: Level; label: string }[] = [
   { id: 'easy', label: 'Easy' },
   { id: 'normal', label: 'Normal' },
   { id: 'hard', label: 'Hard' },
 ]
+
+/** One-line summary of a level's rules, for the picker. */
+export function describeLevel(level: Level): string {
+  switch (level) {
+    case 'easy':
+      return 'No time limit. Unlimited tries.'
+    case 'normal':
+      return '8 seconds a place. 3 tries each.'
+    case 'hard':
+      return '4 seconds a place. 1 try. No borders.'
+  }
+}
 
 export interface Rules {
   /** Countdown length; undefined means the clock just counts up. */
