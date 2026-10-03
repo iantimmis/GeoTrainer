@@ -14,7 +14,8 @@
   padding: var(--space-6);
 }
 
-.game-board.is-flags {
+.game-board.is-flags,
+.game-board.is-gallery {
   place-items: start stretch;
   overflow-y: auto;
 }
