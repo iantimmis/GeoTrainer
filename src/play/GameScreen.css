@@ -14,6 +14,11 @@
   padding: var(--space-6);
 }
 
+.game-board.is-flags {
+  place-items: start stretch;
+  overflow-y: auto;
+}
+
 .map-status {
   color: var(--text-dim);
 }
