@@ -32,7 +32,7 @@ export function Hub() {
                 const best = lastPlayed(game.id, game.places.length)?.record
                 return (
                   <li key={game.id}>
-                    <a className="shelf-row" href={hrefFor({ name: 'play', gameId: game.id })}>
+                    <a className="shelf-row" href={hrefFor({ name: 'setup', gameId: game.id })}>
                       <span className="shelf-name">{game.title}</span>
                       <span className="shelf-count tabular">
                         {game.places.length} {game.board.kind === 'flags' ? 'flags' : plural(game.noun)}
