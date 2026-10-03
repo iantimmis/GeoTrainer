@@ -1,6 +1,6 @@
 import { hrefFor } from '../app/router'
-import { getBest } from '../game/bests'
-import { formatTime } from '../game/time'
+import { lastPlayed } from '../game/records'
+import { formatRecord } from '../game/time'
 import { games, groups } from '../games'
 import './Hub.css'
 
@@ -29,7 +29,7 @@ export function Hub() {
             </h2>
             <ul className="shelf-list">
               {games.map((game) => {
-                const best = getBest(game.id)
+                const best = lastPlayed(game.id, game.places.length)?.record
                 return (
                   <li key={game.id}>
                     <a className="shelf-row" href={hrefFor({ name: 'play', gameId: game.id })}>
@@ -38,7 +38,7 @@ export function Hub() {
                         {game.places.length} {game.board.kind === 'flags' ? 'flags' : plural(game.noun)}
                       </span>
                       <span className={`shelf-best tabular${best === undefined ? ' is-empty' : ''}`}>
-                        {best === undefined ? 'no run yet' : formatTime(best)}
+                        {best === undefined ? 'no run yet' : formatRecord(best)}
                       </span>
                     </a>
                   </li>
