@@ -6,7 +6,14 @@ export interface Place {
   aliases?: string[]
 }
 
-export type GameKind = 'map' | 'flags'
+/** A pre-projected map: one SVG path per place, in a width × height frame. */
+export interface MapData {
+  width: number
+  height: number
+  shapes: { id: string; d: string }[]
+  /** Land that is drawn for context but is not part of the set. */
+  context?: string
+}
 
 /** A complete set the player has to name, start to finish. */
 export interface GameDefinition {
@@ -14,6 +21,8 @@ export interface GameDefinition {
   title: string
   /** Shelf on the hub this game sits on. */
   group: string
-  kind: GameKind
+  /** What the input asks for, e.g. "state" → "Type a state". */
+  noun: string
   places: Place[]
+  loadMap: () => Promise<MapData>
 }
