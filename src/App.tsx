@@ -6,6 +6,7 @@ import { GameScreen } from './play/GameScreen'
 
 export default function App() {
   const route = useRoute()
+  if (route.name === 'more') return <Hub section="more" />
   const game = route.name === 'play' ? findGame(route.gameId) : undefined
   if (!game || route.name !== 'play') return <Hub />
   // A bare game link opens in the mode and level last played, or Type on Easy.

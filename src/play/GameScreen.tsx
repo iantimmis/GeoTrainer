@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { formatRecord, formatTime } from '../game/time'
 import type { Level, Mode } from '../game/modes'
 import type { GameDefinition } from '../game/types'
+import { isMoreGame } from '../games'
 import { useClock, useRun } from '../game/useRun'
 import { BackLink } from './BackLink'
 import { DragTray } from './DragTray'
@@ -147,7 +148,7 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
 
       <aside className="run-panel">
         <header className="run-head">
-          <BackLink />
+          {isMoreGame(game) ? <BackLink to={{ name: 'more' }} label="More games" /> : <BackLink />}
           <h1 className="run-title">{game.title}</h1>
           <ModeSwitch game={game} mode={mode} level={level} locked={run.status === 'running'} />
         </header>
