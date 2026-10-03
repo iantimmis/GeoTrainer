@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { formatRecord, formatTime } from '../game/time'
 import type { Level, Mode } from '../game/modes'
-import { levels, modes } from '../game/modes'
 import type { GameDefinition } from '../game/types'
 import { useClock, useRun } from '../game/useRun'
 import { BackLink } from './BackLink'
@@ -9,6 +8,7 @@ import { DragTray } from './DragTray'
 import { FlagBoard } from './FlagBoard'
 import { nextOpen, shuffled } from './flagCursor'
 import { MapStage } from './MapStage'
+import { ModeSwitch } from './ModeSwitch'
 import { SplitName } from './SplitName'
 import './GameScreen.css'
 
@@ -123,11 +123,9 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
 
       <aside className="run-panel">
         <header className="run-head">
-          <BackLink to={{ name: 'setup', gameId: game.id }} label="Modes" />
+          <BackLink />
           <h1 className="run-title">{game.title}</h1>
-          <p className="run-mode">
-            {modes.find((m) => m.id === mode)?.label} · {levels.find((l) => l.id === level)?.label}
-          </p>
+          <ModeSwitch game={game} mode={mode} level={level} locked={run.status === 'running'} />
         </header>
 
         <div className="run-live">

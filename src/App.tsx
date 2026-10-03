@@ -1,14 +1,17 @@
 import { useRoute } from './app/router'
+import { lastPlayed } from './game/records'
 import { findGame } from './games'
 import { Hub } from './hub/Hub'
 import { GameScreen } from './play/GameScreen'
-import { Setup } from './setup/Setup'
 
 export default function App() {
   const route = useRoute()
-  const game = route.name === 'hub' ? undefined : findGame(route.gameId)
-  if (!game || route.name === 'hub') return <Hub />
-  if (route.name === 'setup') return <Setup key={game.id} game={game} />
+  const game = route.name === 'play' ? findGame(route.gameId) : undefined
+  if (!game || route.name !== 'play') return <Hub />
+  // A bare game link opens in the mode and level last played, or Type on Easy.
+  const last = lastPlayed(game.id, game.places.length)
+  const mode = route.mode ?? last?.mode ?? 'type'
+  const level = route.level ?? last?.level ?? 'easy'
   // Keyed so switching game, mode or level starts a fresh run.
-  return <GameScreen key={`${game.id}/${route.mode}/${route.level}`} game={game} mode={route.mode} level={route.level} />
+  return <GameScreen key={`${game.id}/${mode}/${level}`} game={game} mode={mode} level={level} />
 }
