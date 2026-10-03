@@ -97,5 +97,5 @@ export async function loadCountriesMap(set: Country[], frame: Frame | 'world'): 
     if (point) shapes.push({ id: c.id, marker: point })
   }
 
-  return { width, height, shapes, context, markerRadius: frame === 'world' ? 3.5 : 5 }
+  return { width, height, shapes, context, markerRadius: frame === 'world' ? 4 : 7 }
 }

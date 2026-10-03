@@ -23,8 +23,8 @@
 }
 
 .shape.is-marker {
-  stroke: var(--text-dim);
-  stroke-width: 1;
+  stroke: var(--text);
+  stroke-width: 1.5;
 }
 
 .shape.is-marker.is-found {

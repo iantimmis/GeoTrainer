@@ -13,7 +13,7 @@ interface Props {
 
 export function MapBoard({ map, places, found, latest, revealMissed }: Props) {
   const names = new Map(places.map((p) => [p.id, p.name]))
-  const markerRadius = map.markerRadius ?? map.width / 160
+  const markerRadius = map.markerRadius ?? map.width / 140
   return (
     <svg
       className="map-board"
