@@ -1,7 +1,7 @@
 import { countries } from '../../data/countries'
 import type { Continent } from '../../data/types'
 import type { GameDefinition } from '../../game/types'
-import { loadCountriesMap, type Frame } from './map'
+import { LESSER_ANTILLES, loadCountriesMap, type Frame } from './map'
 
 /** Continents with the map frame each is drawn in. */
 export const regions: { id: string; continent: Continent; title: string; frame: Frame }[] = [
@@ -15,7 +15,12 @@ export const regions: { id: string; continent: Continent; title: string; frame: 
     id: 'europe',
     continent: 'Europe',
     title: 'Countries of Europe',
-    frame: { bounds: [[-25, 34], [45, 71]], width: 975, height: 820 },
+    frame: {
+      bounds: [[-25, 34], [45, 71]],
+      width: 975,
+      height: 820,
+      insets: [{ label: 'Alps and Italy', bounds: [[1, 35.5], [15.5, 47.8]], box: [16, 300, 250, 220] }],
+    },
   },
   {
     id: 'asia',
@@ -27,7 +32,12 @@ export const regions: { id: string; continent: Continent; title: string; frame: 
     id: 'north-america',
     continent: 'North America',
     title: 'Countries of North America',
-    frame: { bounds: [[-168, 7], [-55, 72]], width: 900, height: 820 },
+    frame: {
+      bounds: [[-168, 7], [-55, 72]],
+      width: 900,
+      height: 820,
+      insets: [{ ...LESSER_ANTILLES, box: [16, 400, 240, 404] }],
+    },
   },
   {
     id: 'south-america',

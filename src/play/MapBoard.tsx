@@ -26,32 +26,35 @@ export function MapBoard({ map, places, found, latest, missed, wrong, highlight,
   const classFor = (id: string) =>
     `shape ${stateOf(id)}${id === latest ? ' is-latest' : ''}${id === wrong ? ' is-wrong' : ''}${id === highlight ? ' is-highlight' : ''}`
   const pick = (id: string) => (onPick && stateOf(id) === 'is-open' ? () => onPick(id) : undefined)
-  const titleFor = (id: string) => stateOf(id) !== 'is-open' && <title>{names.get(id)}</title>
-  return (
-    <svg
-      className={`map-board${borders ? '' : ' no-borders'}${onPick ? ' is-pickable' : ''}`}
-      data-board="map"
-      viewBox={`0 0 ${map.width} ${map.height}`}
-      role="img"
-      aria-label={`Map: ${found.size} of ${places.length} named`}
-    >
-      <defs>
-        <pattern id="missed-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <rect width="6" height="6" className="hatch-ground" />
-          <line x1="0" y1="0" x2="0" y2="6" className="hatch-line" />
-        </pattern>
-      </defs>
-      {map.context && <path className="shape is-context" d={map.context} />}
-      {map.shapes.map(({ id, d }, i) =>
+
+  /** Context land, then findable shapes, then dots in their own top layer so nothing paints over them. */
+  const layer = (shapes: MapData['shapes'], context?: string) => (
+    <>
+      {context && <path className="shape is-context" d={context} />}
+      {shapes.map(({ id, d }, i) =>
         d ? (
           <path key={`${id}-${i}`} d={d} className={classFor(id)} data-place={id} onClick={pick(id)}>
             {titleFor(id)}
           </path>
         ) : null,
       )}
-      {/* Markers sit in their own top layer so no neighbouring shape paints over them. */}
       <g>
-        {map.shapes.map(({ id, marker }, i) =>
+        {shapes.map(({ id, ring }, i) =>
+          ring ? (
+            <circle
+              key={`ring-${id}-${i}`}
+              cx={ring[0]}
+              cy={ring[1]}
+              r={ring[2]}
+              className={`${classFor(id)} is-ring`}
+              data-place={id}
+              onClick={pick(id)}
+            >
+              {titleFor(id)}
+            </circle>
+          ) : null,
+        )}
+        {shapes.map(({ id, marker }, i) =>
           marker ? (
             <circle
               key={`${id}-${i}`}
@@ -67,6 +70,34 @@ export function MapBoard({ map, places, found, latest, missed, wrong, highlight,
           ) : null,
         )}
       </g>
+    </>
+  )
+  const titleFor = (id: string) => stateOf(id) !== 'is-open' && <title>{names.get(id)}</title>
+  return (
+    <svg
+      className={`map-board${borders ? '' : ' no-borders'}${onPick ? ' is-pickable' : ''}`}
+      data-board="map"
+      viewBox={`0 0 ${map.width} ${map.height}`}
+      role="img"
+      aria-label={`Map: ${found.size} of ${places.length} named`}
+    >
+      <defs>
+        <pattern id="missed-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="6" height="6" className="hatch-ground" />
+          <line x1="0" y1="0" x2="0" y2="6" className="hatch-line" />
+        </pattern>
+      </defs>
+      {layer(map.shapes, map.context)}
+      {map.insets?.map(({ source, label }) => source && <path key={label} className="inset-source" d={source} />)}
+      {map.insets?.map(({ label, box: [x, y, w, h], shapes, context }) => (
+        <g key={label} className="map-inset">
+          <rect className="inset-frame" x={x} y={y} width={w} height={h} rx={3} />
+          {layer(shapes, context)}
+          <text className="inset-label" x={x + 8} y={y + 18}>
+            {label}
+          </text>
+        </g>
+      ))}
     </svg>
   )
 }

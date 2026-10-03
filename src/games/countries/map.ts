@@ -1,10 +1,10 @@
-import { geoAzimuthalEqualArea, geoNaturalEarth1, geoPath, type GeoProjection } from 'd3-geo'
-import type { Feature, FeatureCollection, MultiPoint } from 'geojson'
+import { geoAzimuthalEqualArea, geoBounds, geoMercator, geoNaturalEarth1, geoPath, type GeoPath, type GeoProjection } from 'd3-geo'
+import type { Feature, FeatureCollection, LineString, MultiPoint } from 'geojson'
 import { feature } from 'topojson-client'
 import type { GeometryCollection, Topology } from 'topojson-specification'
 import { countries } from '../../data/countries'
 import type { Country } from '../../data/types'
-import type { MapData } from '../../game/types'
+import type { Inset, MapData } from '../../game/types'
 
 /** A region's view: the lon/lat box it must show and the frame it is drawn in. */
 export interface Frame {
@@ -12,10 +12,31 @@ export interface Frame {
   bounds: [[number, number], [number, number]]
   width: number
   height: number
+  insets?: InsetSpec[]
 }
+
+/** Where a magnified inset sits in the frame and what it shows. */
+export interface InsetSpec {
+  label: string
+  /** [[west, south], [east, north]] in degrees. */
+  bounds: [[number, number], [number, number]]
+  /** [x, y, width, height] in frame units, over open sea. */
+  box: [number, number, number, number]
+}
+
+/** The Lesser Antilles, magnified, so their island nations read as islands rather than a pile of dots. */
+export const LESSER_ANTILLES: Omit<InsetSpec, 'box'> = {
+  label: 'Lesser Antilles',
+  bounds: [[-63.4, 10], [-59.2, 18.7]],
+}
+
+const WORLD_INSETS: InsetSpec[] = [{ ...LESSER_ANTILLES, box: [40, 290, 130, 200] }]
 
 const ANTARCTICA = '010'
 const PAD = 16
+const INSET_PAD = 6
+/** Only places under this many degrees across get a ring; a whole country like Switzerland reads fine on its own. */
+const MAX_RING_SPAN = 2
 /** Shapes smaller than this many square pixels also get a dot so they can be seen and found. */
 const MIN_VISIBLE_AREA = 40
 
@@ -48,14 +69,89 @@ function regionProjection(frame: Frame): GeoProjection {
     )
 }
 
+/** Features drawn into one projection: findable shapes for the set, everything else as context. */
+function drawLayer(features: Feature[], inSet: ReadonlySet<string>, path: GeoPath, inset?: InsetSpec) {
+  const drawn = new Set<string>()
+  const shapes: MapData['shapes'] = []
+  let context = ''
+  for (const f of features) {
+    const name = (f.properties as { name: string }).name
+    const id = f.id === undefined ? UNNUMBERED[name] : byNumeric.get(String(f.id))
+    const d = path(f)
+    if (!d) continue
+    if (!id || !inSet.has(id)) {
+      context += d
+      continue
+    }
+    if (inset && within(f, inset.bounds) && small(f)) {
+      // In an inset every findable island gets a ring around it: easy to spot, easy to hit.
+      const [[x0, y0], [x1, y1]] = path.bounds(f)
+      const r = Math.max(Math.hypot(x1 - x0, y1 - y0) / 2 + 4, 8)
+      shapes.push({ id, d, ring: [(x0 + x1) / 2, (y0 + y1) / 2, r] })
+    } else if (inset) {
+      // Mainland cut off at the inset's edge: findable, but already easy to see on the main map.
+      shapes.push({ id, d })
+    } else {
+      const tiny = path.area(f) < MIN_VISIBLE_AREA && !drawn.has(id)
+      shapes.push({ id, d, marker: tiny ? path.centroid(f) : undefined })
+    }
+    drawn.add(id)
+  }
+  return { shapes, context, drawn }
+}
+
+/** Whether a feature lies entirely inside a lon/lat box. */
+function within(f: Feature, [[west, south], [east, north]]: InsetSpec['bounds']): boolean {
+  const [[x0, y0], [x1, y1]] = geoBounds(f)
+  return x0 >= west && x1 <= east && y0 >= south && y1 <= north
+}
+
+function small(f: Feature): boolean {
+  const [[x0, y0], [x1, y1]] = geoBounds(f)
+  return Math.hypot(x1 - x0, y1 - y0) < MAX_RING_SPAN
+}
+
+/** A magnified box for a crowded area, drawn over open sea in the main frame. */
+function drawInset(features: Feature[], inSet: ReadonlySet<string>, spec: InsetSpec, main: GeoPath): Inset {
+  const [x, y, w, h] = spec.box
+  const projection = geoMercator()
+    .fitExtent(
+      [
+        [x + INSET_PAD, y + INSET_PAD],
+        [x + w - INSET_PAD, y + h - INSET_PAD],
+      ],
+      boxOutline(spec.bounds),
+    )
+    .clipExtent([
+      [x, y],
+      [x + w, y + h],
+    ])
+  const { shapes, context } = drawLayer(features, inSet, geoPath(projection), spec)
+  const [[west, south], [east, north]] = spec.bounds
+  const area: LineString = {
+    type: 'LineString',
+    coordinates: [
+      [west, south],
+      [east, south],
+      [east, north],
+      [west, north],
+      [west, south],
+    ],
+  }
+  return { label: spec.label, box: spec.box, shapes, context, source: main(area) ?? undefined }
+}
+
 /**
  * Project world-atlas countries for one set: set members become findable
- * shapes, everything else is drawn once as context land.
+ * shapes, everything else is drawn once as context land. Crowded areas get
+ * magnified insets, and their countries drop their dots on the main map.
  */
 export async function loadCountriesMap(set: Country[], frame: Frame | 'world'): Promise<MapData> {
   const { default: raw } = await import('world-atlas/countries-50m.json')
   const topology = raw as unknown as Topology<{ countries: GeometryCollection<{ name: string }> }>
-  const features = feature(topology, topology.objects.countries).features.filter((f) => f.id !== ANTARCTICA)
+  const features = feature(topology, topology.objects.countries).features.filter(
+    (f) => f.id !== ANTARCTICA,
+  ) as Feature[]
 
   const width = frame === 'world' ? 975 : frame.width
   const height = frame === 'world' ? 500 : frame.height
@@ -69,26 +165,16 @@ export async function loadCountriesMap(set: Country[], frame: Frame | 'world'): 
           { type: 'FeatureCollection', features } as FeatureCollection,
         )
       : regionProjection(frame)
-  const path = geoPath(projection)
 
   const inSet = new Set(set.map((c) => c.id))
-  const drawn = new Set<string>()
-  const shapes: MapData['shapes'] = []
-  let context = ''
+  const path = geoPath(projection)
+  const insets = (frame === 'world' ? WORLD_INSETS : (frame.insets ?? [])).map((spec) =>
+    drawInset(features, inSet, spec, path),
+  )
+  const inInset = new Set(insets.flatMap((inset) => inset.shapes.filter((s) => s.ring).map((s) => s.id)))
 
-  for (const f of features as Feature[]) {
-    const name = (f.properties as { name: string }).name
-    const id = f.id === undefined ? UNNUMBERED[name] : byNumeric.get(String(f.id))
-    const d = path(f)
-    if (!d) continue
-    if (!id || !inSet.has(id)) {
-      context += d
-      continue
-    }
-    const tiny = path.area(f) < MIN_VISIBLE_AREA && !drawn.has(id)
-    shapes.push({ id, d, marker: tiny ? path.centroid(f) : undefined })
-    drawn.add(id)
-  }
+  const { shapes, context, drawn } = drawLayer(features, inSet, path)
+  for (const shape of shapes) if (inInset.has(shape.id)) shape.marker = undefined
 
   // Countries too small for the atlas at this scale (e.g. Tuvalu) still get a dot.
   for (const c of set) {
@@ -97,5 +183,5 @@ export async function loadCountriesMap(set: Country[], frame: Frame | 'world'): 
     if (point) shapes.push({ id: c.id, marker: point })
   }
 
-  return { width, height, shapes, context, markerRadius: frame === 'world' ? 4 : 7 }
+  return { width, height, shapes, context, insets, markerRadius: frame === 'world' ? 4 : 7 }
 }

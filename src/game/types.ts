@@ -15,9 +15,11 @@ export interface Place {
 export interface MapData {
   width: number
   height: number
-  shapes: { id: string; d?: string; marker?: [number, number] }[]
+  shapes: { id: string; d?: string; marker?: [number, number]; ring?: [number, number, number] }[]
   /** Radius of marker dots in frame units; defaults to a 160th of the width. */
   markerRadius?: number
+  /** Magnified boxes for crowded areas, with their own findable shapes. */
+  insets?: Inset[]
   /** Land that is drawn for context but is not part of the set. */
   context?: string
 }
@@ -36,3 +38,14 @@ export interface GameDefinition {
 
 /** What the player watches fill in: a map, or a wall of flags. */
 export type Board = { kind: 'map'; load: () => Promise<MapData> } | { kind: 'flags'; flagUrl: (id: string) => string }
+
+/** A magnified view of a crowded area, drawn in a box over the main map. */
+export interface Inset {
+  label: string
+  /** [x, y, width, height] in the map's frame units. */
+  box: [number, number, number, number]
+  /** Outline of the inset's area on the main map, so you can see where it is. */
+  source?: string
+  shapes: MapData['shapes']
+  context?: string
+}
