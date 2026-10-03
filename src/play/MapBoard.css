@@ -83,3 +83,21 @@
 .no-borders .shape.is-marker {
   stroke: var(--text);
 }
+
+.is-pickable .shape.is-open {
+  cursor: pointer;
+}
+
+.is-pickable .shape.is-open:hover {
+  fill: color-mix(in oklab, var(--land), var(--text) 18%);
+}
+
+.shape.is-wrong {
+  animation: wrong-flash 600ms var(--ease-out);
+}
+
+@keyframes wrong-flash {
+  from {
+    fill: var(--behind);
+  }
+}
