@@ -26,6 +26,11 @@ describe('normalize', () => {
     expect(normalize('Theodore')).toBe('theodore')
   })
 
+  it('reads gender symbols as letters', () => {
+    expect(normalize('Nidoran♀')).toBe('nidoranf')
+    expect(normalize('Nidoran♂')).toBe(normalize('nidoran m'))
+  })
+
   it('does not expand st inside a word', () => {
     expect(normalize('Estonia')).toBe('estonia')
   })

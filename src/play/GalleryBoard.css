@@ -1,0 +1,133 @@
+.gallery-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  gap: var(--space-3);
+  width: 100%;
+  margin: 0;
+  padding: var(--space-1);
+  list-style: none;
+}
+
+.gallery-slot {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas:
+    'pic pic'
+    'num name';
+  align-items: baseline;
+  column-gap: var(--space-2);
+  min-width: 0;
+  padding-bottom: var(--space-1);
+  border-bottom: 2px solid var(--rule-strong);
+}
+
+.gallery-button {
+  grid-area: pic;
+  display: block;
+  aspect-ratio: 1;
+  padding: 0;
+  background: var(--panel);
+  border: 0;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: box-shadow 200ms var(--ease-out);
+}
+
+.gallery-button:disabled {
+  cursor: default;
+}
+
+.gallery-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  transition:
+    filter 300ms var(--ease-out),
+    opacity 300ms var(--ease-out);
+}
+
+/* Unnamed pictures are flat silhouettes in the terrain colour; hard mode hides them entirely. */
+.gallery-slot.is-open .gallery-image {
+  filter: brightness(0) invert(27%) sepia(14%) saturate(900%) hue-rotate(185deg);
+}
+
+.no-silhouettes .gallery-slot.is-open .gallery-image {
+  opacity: 0;
+}
+
+.gallery-slot.is-missed .gallery-image {
+  opacity: 0.5;
+}
+
+.gallery-number {
+  grid-area: num;
+  font-family: var(--font-clock);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-faint);
+}
+
+.gallery-name {
+  grid-area: name;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gallery-slot.is-found {
+  border-bottom-color: var(--ahead);
+}
+
+.gallery-slot.is-found .gallery-name {
+  color: var(--ahead);
+}
+
+.gallery-slot.is-missed {
+  border-bottom-color: var(--behind);
+}
+
+.gallery-slot.is-missed .gallery-name {
+  color: var(--behind);
+}
+
+.gallery-slot.is-open .gallery-button:not(:disabled):hover,
+.gallery-slot.is-open.is-highlight .gallery-button {
+  box-shadow: 0 0 0 2px var(--text);
+}
+
+.gallery-slot.is-latest .gallery-button {
+  animation: gallery-found 700ms var(--ease-out);
+}
+
+.gallery-slot.is-wrong .gallery-button {
+  animation: gallery-wrong 500ms var(--ease-out);
+}
+
+@keyframes gallery-found {
+  from {
+    box-shadow: 0 0 0 5px var(--ahead);
+    transform: scale(1.05);
+  }
+}
+
+@keyframes gallery-wrong {
+  from {
+    box-shadow: 0 0 0 4px var(--behind);
+    transform: translateX(-4px);
+  }
+  40% {
+    transform: translateX(4px);
+  }
+}
+
+@media (max-width: 52rem) {
+  .gallery-board {
+    grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr));
+    gap: var(--space-2);
+  }
+}

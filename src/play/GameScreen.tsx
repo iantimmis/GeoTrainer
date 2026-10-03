@@ -6,6 +6,7 @@ import { useClock, useRun } from '../game/useRun'
 import { BackLink } from './BackLink'
 import { DragTray } from './DragTray'
 import { FlagBoard } from './FlagBoard'
+import { GalleryBoard } from './GalleryBoard'
 import { nextOpen, shuffled } from './flagCursor'
 import { MapStage } from './MapStage'
 import { ModeSwitch } from './ModeSwitch'
@@ -126,6 +127,20 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
               setCursor(id)
               input.current?.focus()
             }}
+          />
+        )}
+        {game.board.kind === 'gallery' && (
+          <GalleryBoard
+            places={game.places}
+            imageUrl={game.board.imageUrl}
+            label={game.board.label}
+            found={found}
+            latest={latest}
+            missed={shownMissed}
+            wrong={wrong}
+            highlight={hover}
+            silhouettes={rules.borders}
+            onPick={(isClick || isDrag) && !finished ? pick : undefined}
           />
         )}
       </section>
