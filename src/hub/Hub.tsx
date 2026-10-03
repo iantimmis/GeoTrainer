@@ -4,6 +4,8 @@ import { formatTime } from '../game/time'
 import { games, groups } from '../games'
 import './Hub.css'
 
+const plural = (noun: string) => (noun.endsWith('y') ? `${noun.slice(0, -1)}ies` : `${noun}s`)
+
 export function Hub() {
   const shelves = groups
     .map((group) => ({ group, games: games.filter((g) => g.group === group) }))
@@ -32,7 +34,9 @@ export function Hub() {
                   <li key={game.id}>
                     <a className="shelf-row" href={hrefFor({ name: 'play', gameId: game.id })}>
                       <span className="shelf-name">{game.title}</span>
-                      <span className="shelf-count tabular">{game.places.length}</span>
+                      <span className="shelf-count tabular">
+                        {game.places.length} {game.board.kind === 'flags' ? 'flags' : plural(game.noun)}
+                      </span>
                       <span className={`shelf-best tabular${best === undefined ? ' is-empty' : ''}`}>
                         {best === undefined ? 'no run yet' : formatTime(best)}
                       </span>
