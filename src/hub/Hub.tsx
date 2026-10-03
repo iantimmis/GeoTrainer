@@ -1,22 +1,39 @@
 import { hrefFor } from '../app/router'
 import { lastPlayed } from '../game/records'
 import { formatRecord } from '../game/time'
-import { games, groups } from '../games'
+import { games, groups, moreGroups } from '../games'
+import { BackLink } from '../play/BackLink'
 import './Hub.css'
 
-const plural = (noun: string) => (noun.endsWith('y') ? `${noun.slice(0, -1)}ies` : `${noun}s`)
+/** Nouns that are their own plural. */
+const INVARIANT = new Set(['Pokémon'])
 
-export function Hub() {
-  const shelves = groups
+const plural = (noun: string) =>
+  INVARIANT.has(noun) ? noun : noun.endsWith('y') ? `${noun.slice(0, -1)}ies` : `${noun}s`
+
+/** The game list: geography on the home page, everything else under More games. */
+export function Hub({ section = 'geography' }: { section?: 'geography' | 'more' }) {
+  const more = section === 'more'
+  const shelves = (more ? moreGroups : groups)
     .map((group) => ({ group, games: games.filter((g) => g.group === group) }))
     .filter((shelf) => shelf.games.length > 0)
 
   return (
     <div className="hub">
       <header className="hub-header">
-        <h1 className="wordmark">GeoTrainer</h1>
+        {more && <BackLink label="Geography" />}
+        <div className="hub-title-row">
+          <h1 className="wordmark">{more ? 'More games' : 'GeoTrainer'}</h1>
+          {!more && (
+            <a className="run-button hub-more" href={hrefFor({ name: 'more' })}>
+              More games
+            </a>
+          )}
+        </div>
         <p className="hub-lede">
-          Name every one. Type, click or drag your way through each set, from untimed practice to a hard clock.
+          {more
+            ? 'The same modes, difficulties and scoring, for sets beyond geography.'
+            : 'Name every one. Type, click or drag your way through each set, from untimed practice to a hard clock.'}
         </p>
       </header>
 
