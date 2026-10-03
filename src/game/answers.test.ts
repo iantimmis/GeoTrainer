@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildAnswerIndex, matchAnswer } from './answers'
+import { buildAnswerIndex, matchAnswer, startsAnotherName } from './answers'
 
 const places = [
   { id: 'CI', name: "Côte d'Ivoire", aliases: ['Ivory Coast'] },
@@ -26,5 +26,24 @@ describe('answer index', () => {
         { id: 'B', name: 'Republic of Congo', aliases: ['Congo'] },
       ]),
     ).toThrow(/ambiguous/)
+  })
+})
+
+describe('startsAnotherName', () => {
+  const index = buildAnswerIndex([
+    { id: 'NE', name: 'Niger' },
+    { id: 'NG', name: 'Nigeria' },
+  ])
+
+  it('flags a name that begins a longer open name', () => {
+    expect(startsAnotherName(index, 'niger', new Set())).toBe(true)
+  })
+
+  it('stops flagging once the longer name is found', () => {
+    expect(startsAnotherName(index, 'niger', new Set(['NG']))).toBe(false)
+  })
+
+  it('does not flag the longer name itself', () => {
+    expect(startsAnotherName(index, 'nigeria', new Set())).toBe(false)
   })
 })
