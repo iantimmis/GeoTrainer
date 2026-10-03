@@ -1,29 +1,31 @@
 import { useEffect, useRef, useState } from 'react'
 import { hrefFor } from '../app/router'
 import { formatTime } from '../game/time'
-import type { GameDefinition, MapData } from '../game/types'
+import type { GameDefinition } from '../game/types'
 import { useClock, useRun } from '../game/useRun'
-import { MapBoard } from './MapBoard'
+import { FlagBoard } from './FlagBoard'
+import { nextOpen, shuffled } from './flagCursor'
+import { MapStage } from './MapStage'
 import { SplitName } from './SplitName'
 import './GameScreen.css'
 
 export function GameScreen({ game }: { game: GameDefinition }) {
-  const [map, setMap] = useState<MapData>()
-  const [mapError, setMapError] = useState(false)
-  const { run, typed, found, finished, best, newBest, type, submit, giveUp, restart } = useRun(game)
+  const isFlags = game.board.kind === 'flags'
+  // Flags are asked one at a time, in a shuffled order so position gives nothing away.
+  const [flagOrder] = useState(() => shuffled(game.places))
+  const [cursor, setCursor] = useState<string>()
+  const { run, typed, found, finished, target, best, newBest, type, submit, giveUp, restart } = useRun(
+    game,
+    isFlags ? (found) => nextOpen(flagOrder, cursor, found) : undefined,
+  )
   const clock = useClock(run)
   const input = useRef<HTMLInputElement>(null)
 
-  useEffect(() => {
-    let live = true
-    game.loadMap().then(
-      (m) => live && setMap(m),
-      () => live && setMapError(true),
-    )
-    return () => {
-      live = false
-    }
-  }, [game])
+  const skip = () => {
+    setCursor(nextOpen(flagOrder, target, found, true))
+    type('')
+    input.current?.focus()
+  }
 
   useEffect(() => {
     if (!finished) input.current?.focus()
@@ -35,11 +37,30 @@ export function GameScreen({ game }: { game: GameDefinition }) {
 
   return (
     <div className={`game game-${run.status}`}>
-      <section className="game-map" aria-label="Map">
-        {map && (
-          <MapBoard map={map} places={game.places} found={found} latest={latest} revealMissed={run.status === 'gaveUp'} />
+      <section className={`game-board is-${game.board.kind}`} aria-label="Board">
+        {game.board.kind === 'map' && (
+          <MapStage
+            load={game.board.load}
+            places={game.places}
+            found={found}
+            latest={latest}
+            revealMissed={run.status === 'gaveUp'}
+          />
         )}
-        {mapError && <p className="map-status">The map didn’t load. Check your connection and reload the page.</p>}
+        {game.board.kind === 'flags' && (
+          <FlagBoard
+            order={flagOrder}
+            flagUrl={game.board.flagUrl}
+            found={found}
+            current={finished ? undefined : target}
+            latest={latest}
+            revealMissed={run.status === 'gaveUp'}
+            onSelect={(id) => {
+              setCursor(id)
+              input.current?.focus()
+            }}
+          />
+        )}
       </section>
 
       <aside className="run-panel">
@@ -70,11 +91,12 @@ export function GameScreen({ game }: { game: GameDefinition }) {
               className="run-entry"
               onSubmit={(e) => {
                 e.preventDefault()
-                submit()
+                // On a flag, Enter with a wrong or empty answer moves on to the next flag.
+                if (!submit() && isFlags) skip()
               }}
             >
               <label className="visually-hidden" htmlFor="answer">
-                Type a {game.noun}
+                {isFlags ? 'Name the highlighted flag' : `Type a ${game.noun}`}
               </label>
               <input
                 id="answer"
@@ -82,12 +104,17 @@ export function GameScreen({ game }: { game: GameDefinition }) {
                 className="run-input"
                 value={typed}
                 onChange={(e) => type(e.target.value)}
-                placeholder={`Type a ${game.noun}`}
+                placeholder={isFlags ? 'Name this flag' : `Type a ${game.noun}`}
                 autoComplete="off"
                 autoCorrect="off"
                 autoCapitalize="off"
                 spellCheck={false}
               />
+              {isFlags && (
+                <button type="button" className="run-button" onClick={skip}>
+                  Skip
+                </button>
+              )}
               <button type="button" className="run-button" onClick={giveUp} disabled={run.status !== 'running'}>
                 Give up
               </button>

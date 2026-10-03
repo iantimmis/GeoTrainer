@@ -17,6 +17,9 @@ importers:
       d3-geo:
         specifier: ^3.1.1
         version: 3.1.1
+      flag-icons:
+        specifier: ^7.5.0
+        version: 7.5.0
       react:
         specifier: ^19.2.8
         version: 19.3.0
@@ -29,10 +32,16 @@ importers:
       us-atlas:
         specifier: ^3.0.1
         version: 3.0.1
+      world-atlas:
+        specifier: ^2.0.2
+        version: 2.0.2
     devDependencies:
       '@types/d3-geo':
         specifier: ^3.1.1
         version: 3.1.1
+      '@types/geojson':
+        specifier: ^7946.0.16
+        version: 7946.0.16
       '@types/node':
         specifier: ^24.13.3
         version: 24.19.1
@@ -63,6 +72,9 @@ importers:
       vitest:
         specifier: ^5.0.3
         version: 5.0.3(@types/node@24.19.1)(vite@8.3.2(@types/node@24.19.1))
+      world-countries:
+        specifier: ^5.1.0
+        version: 5.1.0
 
 packages:
 
@@ -399,6 +411,9 @@ packages:
       picomatch:
         optional: true
 
+  flag-icons@7.5.0:
+    resolution: {integrity: sha512-kd+MNXviFIg5hijH766tt+3x76ele1AXlo4zDdCxIvqWZhKt4T83bOtxUOOMlTx/EcFdUMH5yvQgYlFh1EqqFg==}
+
   fsevents@2.3.3:
     resolution: {integrity: sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw==}
     engines: {node: ^8.16.0 || ^10.6.0 || >=11.0.0}
@@ -654,6 +669,12 @@ packages:
     engines: {node: '>=20.11'}
     hasBin: true
 
+  world-atlas@2.0.2:
+    resolution: {integrity: sha512-IXfV0qwlKXpckz1FhwXVwKRjiIhOnWttOskm5CtxMsjgE/MXAYRHWJqgXOpM8IkcPBoXnyTU5lFHcYa5ChG0LQ==}
+
+  world-countries@5.1.0:
+    resolution: {integrity: sha512-CXR6EBvTbArDlDDIWU3gfKb7Qk0ck2WNZ234b/A0vuecPzIfzzxH+O6Ejnvg1sT8XuiZjVlzOH0h08ZtaO7g0w==}
+
 snapshots:
 
   '@fontsource/barlow-condensed@5.3.0': {}
@@ -857,6 +878,8 @@ snapshots:
     optionalDependencies:
       picomatch: 4.0.7
 
+  flag-icons@7.5.0: {}
+
   fsevents@2.3.3:
     optional: true
 
@@ -1037,3 +1060,7 @@ snapshots:
       - msw
 
   why-is-node-running@3.2.1: {}
+
+  world-atlas@2.0.2: {}
+
+  world-countries@5.1.0: {}

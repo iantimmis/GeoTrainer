@@ -21,6 +21,11 @@ describe('normalize', () => {
     expect(normalize('St Kitts and Nevis')).toBe('saintkittsandnevis')
   })
 
+  it('drops a leading "the"', () => {
+    expect(normalize('The Gambia')).toBe(normalize('Gambia'))
+    expect(normalize('Theodore')).toBe('theodore')
+  })
+
   it('does not expand st inside a word', () => {
     expect(normalize('Estonia')).toBe('estonia')
   })

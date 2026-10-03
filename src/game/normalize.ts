@@ -1,13 +1,15 @@
 /**
  * Reduce a typed answer or a place name to a comparison key, so that case,
- * accents, punctuation, spacing, "&"/"and" and "St."/"Saint" never decide
- * whether an answer counts.
+ * accents, punctuation, spacing, a leading "the", "&"/"and" and "St."/"Saint"
+ * never decide whether an answer counts.
  */
 export function normalize(input: string): string {
   return input
     .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
+    .replace(/\p{M}/gu, '')
     .toLowerCase()
+    .trim()
+    .replace(/^the\s+/, '')
     .replace(/&/g, ' and ')
     .replace(/\bst\.?(?=\s)/g, 'saint')
     .replace(/\bmt\.?(?=\s)/g, 'mount')

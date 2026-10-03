@@ -6,12 +6,17 @@
   background: var(--sea);
 }
 
-.game-map {
+.game-board {
   grid-area: map;
   display: grid;
   place-items: center;
   min-height: 0;
   padding: var(--space-6);
+}
+
+.game-board.is-flags {
+  place-items: start stretch;
+  overflow-y: auto;
 }
 
 .map-status {
@@ -323,7 +328,7 @@
     font-size: 3.25rem;
   }
 
-  .game-map {
+  .game-board {
     padding: var(--space-4);
   }
 
