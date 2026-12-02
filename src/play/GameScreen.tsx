@@ -12,7 +12,11 @@ import { nextOpen, shuffled } from './flagCursor'
 import { MapStage } from './MapStage'
 import { ModeSwitch } from './ModeSwitch'
 import { SplitName } from './SplitName'
+import { TableBoard } from './TableBoard'
 import './GameScreen.css'
+
+/** "a state", "an element". */
+const article = (noun: string) => (/^[aeiou]/i.test(noun) ? 'an' : 'a')
 
 export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: Mode; level: Level }) {
   const isFlags = game.board.kind === 'flags'
@@ -144,6 +148,20 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
             onPick={(isClick || isDrag) && !finished ? pick : undefined}
           />
         )}
+        {game.board.kind === 'table' && (
+          <TableBoard
+            places={game.places}
+            columns={game.board.columns}
+            cell={game.board.cell}
+            found={found}
+            latest={latest}
+            missed={shownMissed}
+            wrong={wrong}
+            highlight={hover}
+            labels={rules.borders}
+            onPick={(isClick || isDrag) && !finished ? pick : undefined}
+          />
+        )}
       </section>
 
       <aside className="run-panel">
@@ -209,7 +227,7 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
               }}
             >
               <label className="visually-hidden" htmlFor="answer">
-                {isFlags ? 'Name the highlighted flag' : `Type a ${game.noun}`}
+                {isFlags ? 'Name the highlighted flag' : `Type ${article(game.noun)} ${game.noun}`}
               </label>
               <input
                 id="answer"
@@ -217,7 +235,7 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
                 className="run-input"
                 value={typed}
                 onChange={(e) => type(e.target.value)}
-                placeholder={isFlags ? 'Name this flag' : `Type a ${game.noun}`}
+                placeholder={isFlags ? 'Name this flag' : `Type ${article(game.noun)} ${game.noun}`}
                 autoComplete="off"
                 autoCorrect="off"
                 autoCapitalize="off"

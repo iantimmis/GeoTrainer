@@ -38,7 +38,7 @@ export interface GameDefinition {
   board: Board
 }
 
-/** What the player watches fill in: a map, a wall of flags, or a numbered gallery of pictures. */
+/** What the player watches fill in: a map, a wall of flags, a numbered gallery of pictures, or a table of cells. */
 export type Board =
   | { kind: 'map'; load: () => Promise<MapData> }
   | { kind: 'flags'; flagUrl: (id: string) => string }
@@ -48,6 +48,13 @@ export type Board =
       imageUrl: (id: string) => string
       /** Short label on each slot, e.g. "#025". */
       label: (id: string) => string
+    }
+  | {
+      kind: 'table'
+      /** Columns in the grid; each place says where it sits. */
+      columns: number
+      /** A place's 1-based grid position, the short label shown before it is named, and its number. */
+      cell: (id: string) => { row: number; col: number; label: string; number: string }
     }
 
 /** A magnified view of a crowded area, drawn in a box over the main map. */

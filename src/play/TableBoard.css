@@ -1,0 +1,152 @@
+.table-scroll {
+  width: 100%;
+  max-height: 100%;
+  overflow: auto;
+}
+
+/*
+ * Square cells sized so the whole table fits the board: as wide as the board
+ * allows, but never taller than it. A short spacer row splits off the bottom
+ * rows (the lanthanides and actinides).
+ */
+.table-board {
+  --gap: clamp(2px, 0.35vw, 5px);
+  --cell: min(
+    (100cqw - (var(--columns) - 1) * var(--gap)) / var(--columns),
+    (100dvh - 2 * var(--space-6) - (var(--rows) - 1) * var(--gap)) / (var(--rows) - 0.5)
+  );
+  display: grid;
+  grid-template-columns: repeat(var(--columns), var(--cell));
+  grid-auto-rows: var(--cell);
+  grid-template-rows: repeat(7, var(--cell)) calc(var(--cell) * 0.4);
+  gap: var(--gap);
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.table-scroll {
+  container-type: inline-size;
+}
+
+.table-cell {
+  min-width: 0;
+}
+
+.table-button {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  width: 100%;
+  height: 100%;
+  padding: 6% 8%;
+  font: inherit;
+  color: var(--text-dim);
+  background: var(--panel);
+  border: 1px solid var(--rule-strong);
+  border-radius: 3px;
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    background-color 240ms var(--ease-out),
+    border-color 240ms var(--ease-out),
+    box-shadow 200ms var(--ease-out);
+}
+
+.table-button:disabled {
+  cursor: default;
+}
+
+.table-number {
+  justify-self: start;
+  font-family: var(--font-clock);
+  font-size: calc(var(--cell) * 0.2);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--text-faint);
+}
+
+.table-label {
+  align-self: center;
+  font-family: var(--font-clock);
+  font-size: calc(var(--cell) * 0.38);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.table-name {
+  min-width: 0;
+  overflow: hidden;
+  font-size: calc(var(--cell) * 0.15);
+  font-weight: 500;
+  line-height: 1.1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Hard mode: open cells show only their number. */
+.no-labels .table-cell.is-open .table-label {
+  visibility: hidden;
+}
+
+.table-cell.is-found .table-button {
+  color: var(--text-strong);
+  background: var(--ahead-deep);
+  border-color: var(--ahead);
+}
+
+.table-cell.is-found .table-number {
+  color: color-mix(in oklab, var(--text-strong), transparent 30%);
+}
+
+.table-cell.is-missed .table-button {
+  color: var(--text);
+  background: repeating-linear-gradient(
+    45deg,
+    var(--behind-deep) 0 4px,
+    color-mix(in oklab, var(--behind-deep), var(--behind) 35%) 4px 6px
+  );
+  border-color: var(--behind);
+}
+
+.table-cell.is-open .table-button:not(:disabled):hover,
+.table-cell.is-open.is-highlight .table-button {
+  color: var(--text);
+  border-color: var(--text);
+  box-shadow: 0 0 0 1px var(--text);
+}
+
+.table-cell.is-latest .table-button {
+  animation: table-found 700ms var(--ease-out);
+}
+
+.table-cell.is-wrong .table-button {
+  animation: table-wrong 500ms var(--ease-out);
+}
+
+@keyframes table-found {
+  from {
+    background: var(--ahead);
+    box-shadow: 0 0 0 4px var(--ahead);
+    transform: scale(1.08);
+  }
+}
+
+@keyframes table-wrong {
+  from {
+    border-color: var(--behind);
+    box-shadow: 0 0 0 3px var(--behind);
+    transform: translateX(-3px);
+  }
+  40% {
+    transform: translateX(3px);
+  }
+}
+
+/* On a phone the table keeps a readable size and scrolls sideways. */
+@media (max-width: 52rem) {
+  .table-board {
+    --cell: 2.6rem;
+  }
+}
