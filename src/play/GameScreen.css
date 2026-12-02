@@ -20,6 +20,10 @@
   overflow-y: auto;
 }
 
+.game-board.is-table {
+  place-items: center stretch;
+}
+
 .map-status {
   color: var(--text-dim);
 }

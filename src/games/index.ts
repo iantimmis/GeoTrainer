@@ -1,6 +1,7 @@
 import type { GameDefinition } from '../game/types'
 import { capitalGames } from './capitals'
 import { countryGames } from './countries'
+import { elementGames } from './elements'
 import { flagGames } from './flags'
 import { pokemonGames } from './pokemon'
 import { usStatesGame } from './us-states'
@@ -9,9 +10,16 @@ import { usStatesGame } from './us-states'
 export const groups = ['United States', 'Countries', 'Capitals', 'Flags'] as const
 
 /** Shelves on the More games page: same modes and scoring, outside geography. */
-export const moreGroups = ['Pokémon'] as const
+export const moreGroups = ['Pokémon', 'Science'] as const
 
-export const games: GameDefinition[] = [usStatesGame, ...countryGames, ...capitalGames, ...flagGames, ...pokemonGames]
+export const games: GameDefinition[] = [
+  usStatesGame,
+  ...countryGames,
+  ...capitalGames,
+  ...flagGames,
+  ...pokemonGames,
+  ...elementGames,
+]
 
 export function findGame(id: string): GameDefinition | undefined {
   return games.find((g) => g.id === id)
