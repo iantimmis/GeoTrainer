@@ -1,20 +1,33 @@
 import { countries } from '../../data/countries'
-import type { Continent } from '../../data/types'
+import type { Continent, Country } from '../../data/types'
 import type { GameDefinition } from '../../game/types'
 import { LESSER_ANTILLES, loadCountriesMap, type Frame } from './map'
 
-/** Continents with the map frame each is drawn in. */
-export const regions: { id: string; continent: Continent; title: string; frame: Frame }[] = [
+/** The island nations of the Lesser Antilles, which get a quiz of their own. */
+export const LESSER_ANTILLES_IDS = new Set(['ATG', 'BRB', 'DMA', 'GRD', 'KNA', 'LCA', 'VCT', 'TTO'])
+
+export interface Region {
+  id: string
+  /** How titles name the region, e.g. "Countries of Africa", "Capitals of the Lesser Antilles". */
+  name: string
+  places: Country[]
+  frame: Frame
+}
+
+const ofContinent = (continent: Continent) => countries.filter((c) => c.continent === continent)
+
+/** Regions with the map frame each is drawn in. */
+export const regions: Region[] = [
   {
     id: 'africa',
-    continent: 'Africa',
-    title: 'Countries of Africa',
+    name: 'Africa',
+    places: ofContinent('Africa'),
     frame: { bounds: [[-26, -36], [58, 38]], width: 900, height: 900 },
   },
   {
     id: 'europe',
-    continent: 'Europe',
-    title: 'Countries of Europe',
+    name: 'Europe',
+    places: ofContinent('Europe'),
     frame: {
       bounds: [[-25, 34], [45, 71]],
       width: 975,
@@ -24,14 +37,14 @@ export const regions: { id: string; continent: Continent; title: string; frame: 
   },
   {
     id: 'asia',
-    continent: 'Asia',
-    title: 'Countries of Asia',
+    name: 'Asia',
+    places: ofContinent('Asia'),
     frame: { bounds: [[26, -11], [150, 55]], width: 975, height: 700 },
   },
   {
     id: 'north-america',
-    continent: 'North America',
-    title: 'Countries of North America',
+    name: 'North America',
+    places: ofContinent('North America'),
     frame: {
       bounds: [[-168, 7], [-55, 72]],
       width: 900,
@@ -40,31 +53,34 @@ export const regions: { id: string; continent: Continent; title: string; frame: 
     },
   },
   {
+    id: 'lesser-antilles',
+    name: 'the Lesser Antilles',
+    places: countries.filter((c) => LESSER_ANTILLES_IDS.has(c.id)),
+    frame: { bounds: [[-67.5, 9.6], [-58.5, 18.6]], width: 900, height: 880, ringIslands: true },
+  },
+  {
     id: 'south-america',
-    continent: 'South America',
-    title: 'Countries of South America',
+    name: 'South America',
+    places: ofContinent('South America'),
     frame: { bounds: [[-82, -56], [-34, 13]], width: 700, height: 900 },
   },
   {
     id: 'oceania',
-    continent: 'Oceania',
-    title: 'Countries of Oceania',
+    name: 'Oceania',
+    places: ofContinent('Oceania'),
     frame: { bounds: [[110, -48], [190, 12]], width: 975, height: 760 },
   },
 ]
 
 export const countryGames: GameDefinition[] = [
-  ...regions.map(({ id, continent, title, frame }) => {
-    const places = countries.filter((c) => c.continent === continent)
-    return {
-      id,
-      title,
-      group: 'Countries',
-      noun: 'country',
-      places,
-      board: { kind: 'map' as const, load: () => loadCountriesMap(places, frame) },
-    }
-  }),
+  ...regions.map(({ id, name, places, frame }) => ({
+    id,
+    title: `Countries of ${name}`,
+    group: 'Countries',
+    noun: 'country',
+    places,
+    board: { kind: 'map' as const, load: () => loadCountriesMap(places, frame) },
+  })),
   {
     id: 'world',
     title: 'Every country in the world',

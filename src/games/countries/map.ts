@@ -13,6 +13,8 @@ export interface Frame {
   width: number
   height: number
   insets?: InsetSpec[]
+  /** Ring every small island, as insets do: for maps that are mostly scattered islands. */
+  ringIslands?: boolean
 }
 
 /** A crowded area shown magnified in a column to the right of the map. */
@@ -39,6 +41,8 @@ const PAD = 16
 const INSET_PAD = 6
 /** Only places under this many degrees across get a ring; a whole country like Switzerland reads fine on its own. */
 const MAX_RING_SPAN = 2
+/** On an islands map, only islands under this many frame units across get a ring. */
+const MAX_RING_PIXELS = 90
 /** Shapes smaller than this many square pixels also get a dot so they can be seen and found. */
 const MIN_VISIBLE_AREA = 40
 
@@ -72,7 +76,13 @@ function regionProjection(frame: Frame): GeoProjection {
 }
 
 /** Features drawn into one projection: findable shapes for the set, everything else as context. */
-function drawLayer(features: Feature[], inSet: ReadonlySet<string>, path: GeoPath, inset?: InsetSpec) {
+function drawLayer(
+  features: Feature[],
+  inSet: ReadonlySet<string>,
+  path: GeoPath,
+  inset?: InsetSpec,
+  ringIslands = false,
+) {
   const drawn = new Set<string>()
   const shapes: MapData['shapes'] = []
   let context = ''
@@ -85,8 +95,8 @@ function drawLayer(features: Feature[], inSet: ReadonlySet<string>, path: GeoPat
       context += d
       continue
     }
-    if (inset && within(f, inset.bounds) && small(f)) {
-      // In an inset every findable island gets a ring around it: easy to spot, easy to hit.
+    if ((inset ? within(f, inset.bounds) : ringIslands && hardToSee(f, path)) && small(f)) {
+      // In an inset (or an islands map) every findable island gets a ring around it: easy to spot, easy to hit.
       const [[x0, y0], [x1, y1]] = path.bounds(f)
       const r = Math.max(Math.hypot(x1 - x0, y1 - y0) / 2 + 4, 8)
       shapes.push({ id, d, ring: [(x0 + x1) / 2, (y0 + y1) / 2, r] })
@@ -111,6 +121,12 @@ function within(f: Feature, [[west, south], [east, north]]: InsetSpec['bounds'])
 function small(f: Feature): boolean {
   const [[x0, y0], [x1, y1]] = geoBounds(f)
   return Math.hypot(x1 - x0, y1 - y0) < MAX_RING_SPAN
+}
+
+/** On an islands map, an island big enough to click comfortably (e.g. Trinidad) needs no ring. */
+function hardToSee(f: Feature, path: GeoPath): boolean {
+  const [[x0, y0], [x1, y1]] = path.bounds(f)
+  return Math.hypot(x1 - x0, y1 - y0) < MAX_RING_PIXELS
 }
 
 type Box = [number, number, number, number]
@@ -203,7 +219,8 @@ export async function loadCountriesMap(set: Country[], frame: Frame | 'world'): 
   const insets = specs.map((spec, i) => drawInset(features, inSet, spec, boxes[i], path))
   const inInset = new Set(insets.flatMap((inset) => inset.shapes.filter((s) => s.ring).map((s) => s.id)))
 
-  const { shapes, context, drawn } = drawLayer(features, inSet, path)
+  const ringIslands = frame !== 'world' && frame.ringIslands === true
+  const { shapes, context, drawn } = drawLayer(features, inSet, path, undefined, ringIslands)
   for (const shape of shapes) if (inInset.has(shape.id)) shape.marker = undefined
 
   // Countries too small for the atlas at this scale (e.g. Tuvalu) still get a dot.
