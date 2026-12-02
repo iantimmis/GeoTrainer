@@ -1,7 +1,7 @@
 import { countries } from '../../data/countries'
 import type { Continent, Country } from '../../data/types'
 import type { GameDefinition } from '../../game/types'
-import { LESSER_ANTILLES, loadCountriesMap, type Frame } from './map'
+import { loadCountriesMap, type Frame } from './map'
 
 /** The island nations of the Lesser Antilles, which get a quiz of their own. */
 export const LESSER_ANTILLES_IDS = new Set(['ATG', 'BRB', 'DMA', 'GRD', 'KNA', 'LCA', 'VCT', 'TTO'])
@@ -44,13 +44,9 @@ export const regions: Region[] = [
   {
     id: 'north-america',
     name: 'North America',
-    places: ofContinent('North America'),
-    frame: {
-      bounds: [[-168, 7], [-55, 72]],
-      width: 900,
-      height: 820,
-      insets: [LESSER_ANTILLES],
-    },
+    // The Lesser Antilles have a quiz of their own, so North America is the mainland and the larger islands.
+    places: ofContinent('North America').filter((c) => !LESSER_ANTILLES_IDS.has(c.id)),
+    frame: { bounds: [[-168, 7], [-55, 72]], width: 900, height: 820 },
   },
   {
     id: 'lesser-antilles',

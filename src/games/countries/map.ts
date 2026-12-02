@@ -24,8 +24,8 @@ export interface InsetSpec {
   bounds: [[number, number], [number, number]]
 }
 
-/** The Lesser Antilles, magnified, so their island nations read as islands rather than a pile of dots. */
-export const LESSER_ANTILLES: InsetSpec = {
+/** The Lesser Antilles, magnified on the world map, so their island nations read as islands rather than a pile of dots. */
+const LESSER_ANTILLES: InsetSpec = {
   label: 'Lesser Antilles',
   bounds: [[-63.4, 10], [-59.2, 18.7]],
 }
