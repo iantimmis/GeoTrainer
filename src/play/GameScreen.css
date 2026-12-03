@@ -327,8 +327,8 @@
 @media (max-width: 52rem) {
   .choice-flag {
     display: block;
-    width: min(100%, 14rem);
-    margin-top: var(--space-2);
+    width: 9rem;
+    margin: var(--space-2) auto 0;
     aspect-ratio: 4 / 3;
     object-fit: cover;
     border-radius: 3px;
@@ -478,15 +478,22 @@
 }
 
 @media (max-width: 52rem) {
+  /*
+   * On a phone the panel stacks above the board: a compact header, then a
+   * live strip (clock, prompt, input) that sticks to the top while the board
+   * scrolls under it, so the prompt stays in view above the keyboard.
+   */
   .game {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       'head'
       'live'
       'map'
       'missed'
       'splits';
+    /* Spare height goes to the splits at the bottom, never as empty space around the board. */
+    grid-template-rows: auto auto auto auto 1fr;
     height: auto;
     min-height: 100dvh;
   }
@@ -498,27 +505,86 @@
   .run-head {
     grid-area: head;
     background: var(--ground);
-    padding: var(--space-4) var(--space-4) 0;
+    padding: var(--space-3) var(--space-4) 0;
   }
 
   .run-title {
-    font-size: 1.6rem;
+    margin-top: var(--space-1);
+    font-size: 1.4rem;
   }
 
   .run-live {
     grid-area: live;
     position: sticky;
     top: 0;
-    z-index: 1;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: var(--space-4);
     padding: var(--space-3) var(--space-4);
+    box-shadow: 0 8px 16px -8px rgb(0 0 0 / 0.6);
   }
 
-  .run-clock {
-    font-size: 3.25rem;
+  .run-live > * {
+    grid-column: 1 / -1;
+  }
+
+  /* Clock and score share one row. */
+  .run-live > .run-clock {
+    grid-column: 1;
+    font-size: 2.5rem;
+  }
+
+  .run-live > .run-meta {
+    grid-column: 2;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0;
+    margin-top: 0;
+    font-size: 0.95rem;
+  }
+
+  .run-meta strong {
+    font-size: 1.3rem;
+  }
+
+  .run-prompt,
+  .run-entry,
+  .run-result {
+    margin-top: var(--space-2);
+  }
+
+  /* "Click FINLAND" reads as one line. */
+  .run-prompt-label {
+    font-size: 0.8rem;
+  }
+
+  .run-prompt-name {
+    font-size: 1.75rem;
+  }
+
+  .run-prompt-foot {
+    margin-top: var(--space-2);
+  }
+
+  .run-button {
+    min-height: 2.75rem;
+  }
+
+  .run-input {
+    min-height: 2.75rem;
+    /* 16px or more stops iOS zooming the page when the field takes focus. */
+    font-size: 1.1rem;
   }
 
   .game-board {
-    padding: var(--space-4);
+    padding: var(--space-3);
+  }
+
+  /* Maps run edge to edge at their own shape, with no letterbox; pinch and drag to explore. */
+  .game-board.is-map {
+    padding: var(--space-2) 0;
   }
 
   .run-missed {
@@ -538,5 +604,22 @@
   .missed-list {
     padding-left: var(--space-4);
     padding-right: var(--space-4);
+  }
+
+  /* Choice: a smaller flag and the four answers in a two-by-two grid. */
+  .choice-list {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .choice-option {
+    min-height: 3.25rem;
+    padding: var(--space-2);
+    gap: var(--space-2);
+    font-size: 1rem;
+    line-height: 1.15;
+  }
+
+  .choice-key {
+    display: none;
   }
 }

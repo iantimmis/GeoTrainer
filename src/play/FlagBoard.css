@@ -180,6 +180,11 @@
     width: 100%;
   }
 
+  /* In Choice the flag already sits above the answers, so the board doesn't repeat it. */
+  .game-mode-choice .flag-asked {
+    display: none;
+  }
+
   .flag-asked-caption {
     font-size: 1.4rem;
   }
