@@ -6,6 +6,7 @@ import { elementGames } from './elements'
 import { flagGames } from './flags'
 import { languageGames } from './languages'
 import { mountainGames } from './mountains'
+import { planetGames } from './planets'
 import { pokemonGames } from './pokemon'
 import { presidentGames } from './presidents'
 import { seaGames } from './seas'
@@ -29,6 +30,7 @@ export const games: GameDefinition[] = [
   ...pokemonGames,
   ...elementGames,
   ...boneGames,
+  ...planetGames,
 ]
 
 export function findGame(id: string): GameDefinition | undefined {
