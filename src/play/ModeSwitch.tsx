@@ -51,7 +51,7 @@ export function ModeSwitch({ game, mode, level, locked }: Props) {
       )}
       <div className="mode-row" role="radiogroup" aria-label="Mode">
         {modes
-          .filter((m) => modesFor(game.board.kind).includes(m.id))
+          .filter((m) => modesFor(game.board).includes(m.id))
           .map((m) => (
             <button
               key={m.id}

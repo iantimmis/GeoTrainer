@@ -13,6 +13,8 @@ import { nextOpen, shuffled } from './flagCursor'
 import { MapStage } from './MapStage'
 import { rememberRegion } from '../game/records'
 import { ModeSwitch } from './ModeSwitch'
+import { OutlineShape } from './OutlineBoard'
+import { useOutlines } from './useOutlines'
 import { SplitName } from './SplitName'
 import { TableBoard } from './TableBoard'
 import './GameScreen.css'
@@ -28,7 +30,9 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
   const isFlags = game.board.kind === 'flags'
   const isClick = mode === 'click'
   const isDrag = mode === 'drag'
-  const isChoice = mode === 'choice'
+  const isOutline = mode === 'outline'
+  // Outline mode is multiple choice too, with a shape in place of a flag.
+  const isChoice = mode === 'choice' || isOutline
   // Drag mode: the chip picked up by a tap, and the place under a dragged chip.
   const [held, setHeld] = useState<string>()
   const [hover, setHover] = useState<string>()
@@ -36,7 +40,7 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
   const [order, setOrder] = useState(() => shuffled(game.places))
   const [cursor, setCursor] = useState<string>()
   const [wrong, setWrong] = useState<string>()
-  const asksOne = isClick || isFlags
+  const asksOne = isClick || isFlags || isOutline
   const {
     run,
     rules,
@@ -63,7 +67,9 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
   const input = useRef<HTMLInputElement>(null)
 
   // Multiple choice: four names for the flag on screen, and the ones already ruled out for it.
-  const region = game.board.kind === 'flags' ? game.board.region : undefined
+  const region =
+    game.board.kind === 'flags' ? game.board.region : game.board.kind === 'map' ? game.board.outlines?.region : undefined
+  const outlines = useOutlines(isOutline && game.board.kind === 'map' ? game.board.outlines?.load : undefined)
   const options = useMemo(
     () => (isChoice && target ? choicesFor(target, game.places, 4, region) : []),
     [isChoice, target, game.places, region],
@@ -134,7 +140,12 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
   return (
     <div className={`game game-${run.status} game-mode-${mode}`}>
       <section className={`game-board is-${game.board.kind}`} aria-label="Board">
-        {game.board.kind === 'map' && (
+        {isOutline && !finished && (
+          <div className="outline-stage">
+            <OutlineShape key={target} className="outline-shape" paths={target ? outlines?.get(target) : undefined} />
+          </div>
+        )}
+        {game.board.kind === 'map' && !(isOutline && !finished) && (
           <MapStage
             load={game.board.load}
             places={game.places}
@@ -252,7 +263,11 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
             </div>
           ) : !finished && isChoice ? (
             <div className="run-prompt">
-              <p className="run-prompt-label">Which country is this?</p>
+              <p className="run-prompt-label">Which {isOutline ? game.noun : 'country'} is this?</p>
+              {isOutline && target && (
+                // On a phone the board sits below the fold, so the outline is repeated beside the options.
+                <OutlineShape key={target} className="choice-outline" paths={outlines?.get(target)} />
+              )}
               {target && game.board.kind === 'flags' && (
                 // On a phone the board sits below the fold, so the flag is repeated beside the options.
                 <img key={target} className="choice-flag" src={game.board.flagUrl(target)} alt="The flag to name" />

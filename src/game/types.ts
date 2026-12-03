@@ -51,7 +51,16 @@ export interface GameDefinition {
 
 /** What the player watches fill in: a map, a wall of flags, a numbered gallery of pictures, or a table of cells. */
 export type Board =
-  | { kind: 'map'; load: () => Promise<MapData> }
+  | {
+      kind: 'map'
+      load: () => Promise<MapData>
+      /**
+       * Offer Outline mode: each place's shape shown on its own, to name from
+       * four. `load` gives each place's outline paths; `region` groups places
+       * so the wrong options come from nearby.
+       */
+      outlines?: { load: () => Promise<Map<string, string[]>>; region?: (id: string) => string }
+    }
   | {
       kind: 'flags'
       flagUrl: (id: string) => string
