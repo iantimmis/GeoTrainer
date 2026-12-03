@@ -82,7 +82,7 @@ export function MapBoard({ map, places, found, latest, missed, wrong, highlight,
     <div className="map-viewport">
       <svg
         ref={svg}
-        className={`map-board${borders ? '' : ' no-borders'}${onPick ? ' is-pickable' : ''}${zoomed ? ' is-zoomed' : ''}`}
+        className={`map-board${borders ? '' : ' no-borders'}${onPick ? ' is-pickable' : ''}${zoomed ? ' is-zoomed' : ''}${map.bright ? ' is-bright' : ''}`}
         data-board="map"
         viewBox={`0 0 ${map.width} ${map.height}`}
         role="img"

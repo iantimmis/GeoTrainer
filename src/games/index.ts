@@ -4,12 +4,13 @@ import { capitalGames } from './capitals'
 import { countryGames } from './countries'
 import { elementGames } from './elements'
 import { flagGames } from './flags'
+import { mountainGames } from './mountains'
 import { pokemonGames } from './pokemon'
 import { seaGames } from './seas'
 import { usStatesGame } from './us-states'
 
 /** Shelves on the geography hub, in display order. */
-export const groups = ['United States', 'Countries', 'Capitals', 'Flags', 'Seas'] as const
+export const groups = ['United States', 'Countries', 'Capitals', 'Flags', 'Seas', 'Mountains'] as const
 
 /** Shelves on the More games page: same modes and scoring, outside geography. */
 export const moreGroups = ['Pokémon', 'Science'] as const
@@ -20,6 +21,7 @@ export const games: GameDefinition[] = [
   ...capitalGames,
   ...flagGames,
   ...seaGames,
+  ...mountainGames,
   ...pokemonGames,
   ...elementGames,
   ...boneGames,
