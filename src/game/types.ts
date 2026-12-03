@@ -62,6 +62,10 @@ export type Board =
       kind: 'table'
       /** Columns in the grid; each place says where it sits. */
       columns: number
+      /** Cell width over height; 1 (square) unless given, wider for long names. */
+      aspect?: number
+      /** A short gap below this row, e.g. above the lanthanides and actinides. */
+      spacerAfter?: number
       /** A place's 1-based grid position, the short label shown before it is named, and its number. */
       cell: (id: string) => { row: number; col: number; label: string; number: string }
     }

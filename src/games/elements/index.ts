@@ -11,6 +11,7 @@ export const elementGames: GameDefinition[] = [
     board: {
       kind: 'table',
       columns: 18,
+      spacerAfter: 7,
       cell: (id) => {
         const z = Number(id)
         return { ...cellOf(z), label: elements[z - 1][0], number: id }
