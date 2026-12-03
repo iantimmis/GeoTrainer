@@ -122,3 +122,8 @@
     display: none;
   }
 }
+
+.shelf-region {
+  color: var(--text-faint);
+  font-weight: 400;
+}

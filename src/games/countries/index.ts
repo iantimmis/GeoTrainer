@@ -1,13 +1,12 @@
 import { countries } from '../../data/countries'
 import type { Continent, Country } from '../../data/types'
 import type { GameDefinition } from '../../game/types'
-import { loadCountriesMap, type Frame } from './map'
-
-/** The island nations of the Lesser Antilles, which get a quiz of their own. */
-export const LESSER_ANTILLES_IDS = new Set(['ATG', 'BRB', 'DMA', 'GRD', 'KNA', 'LCA', 'VCT', 'TTO'])
+import { LESSER_ANTILLES, loadCountriesMap, type Frame } from './map'
 
 export interface Region {
   id: string
+  /** Short name on the region picker, e.g. "N. America". */
+  label: string
   /** How titles name the region, e.g. "Countries of Africa", "Capitals of the Lesser Antilles". */
   name: string
   places: Country[]
@@ -20,12 +19,14 @@ const ofContinent = (continent: Continent) => countries.filter((c) => c.continen
 export const regions: Region[] = [
   {
     id: 'africa',
+    label: 'Africa',
     name: 'Africa',
     places: ofContinent('Africa'),
     frame: { bounds: [[-26, -36], [58, 38]], width: 900, height: 900 },
   },
   {
     id: 'europe',
+    label: 'Europe',
     name: 'Europe',
     places: ofContinent('Europe'),
     frame: {
@@ -37,31 +38,29 @@ export const regions: Region[] = [
   },
   {
     id: 'asia',
+    label: 'Asia',
     name: 'Asia',
     places: ofContinent('Asia'),
     frame: { bounds: [[26, -11], [150, 55]], width: 975, height: 700 },
   },
   {
     id: 'north-america',
+    label: 'N. America',
     name: 'North America',
-    // The Lesser Antilles have a quiz of their own, so North America is the mainland and the larger islands.
-    places: ofContinent('North America').filter((c) => !LESSER_ANTILLES_IDS.has(c.id)),
-    frame: { bounds: [[-168, 7], [-55, 72]], width: 900, height: 820 },
-  },
-  {
-    id: 'lesser-antilles',
-    name: 'the Lesser Antilles',
-    places: countries.filter((c) => LESSER_ANTILLES_IDS.has(c.id)),
-    frame: { bounds: [[-67.5, 9.6], [-58.5, 18.6]], width: 900, height: 880, ringIslands: true },
+    places: ofContinent('North America'),
+    // The Lesser Antilles are a scatter of small islands, so they are magnified in a box beside the map.
+    frame: { bounds: [[-168, 7], [-55, 72]], width: 900, height: 820, insets: [LESSER_ANTILLES] },
   },
   {
     id: 'south-america',
+    label: 'S. America',
     name: 'South America',
     places: ofContinent('South America'),
     frame: { bounds: [[-82, -56], [-34, 13]], width: 700, height: 900 },
   },
   {
     id: 'oceania',
+    label: 'Oceania',
     name: 'Oceania',
     places: ofContinent('Oceania'),
     frame: { bounds: [[110, -48], [190, 12]], width: 975, height: 760 },
@@ -69,10 +68,11 @@ export const regions: Region[] = [
 ]
 
 export const countryGames: GameDefinition[] = [
-  ...regions.map(({ id, name, places, frame }) => ({
+  ...regions.map(({ id, label, name, places, frame }) => ({
     id,
     title: `Countries of ${name}`,
     group: 'Countries',
+    region: { family: 'Countries', label },
     noun: 'country',
     places,
     board: { kind: 'map' as const, load: () => loadCountriesMap(places, frame) },
@@ -81,6 +81,7 @@ export const countryGames: GameDefinition[] = [
     id: 'world',
     title: 'Every country in the world',
     group: 'Countries',
+    region: { family: 'Countries', label: 'World' },
     noun: 'country',
     places: countries,
     board: { kind: 'map', load: () => loadCountriesMap(countries, 'world') },

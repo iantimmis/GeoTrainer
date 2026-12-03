@@ -11,6 +11,7 @@ import { FlagBoard } from './FlagBoard'
 import { GalleryBoard } from './GalleryBoard'
 import { nextOpen, shuffled } from './flagCursor'
 import { MapStage } from './MapStage'
+import { rememberRegion } from '../game/records'
 import { ModeSwitch } from './ModeSwitch'
 import { SplitName } from './SplitName'
 import { TableBoard } from './TableBoard'
@@ -20,6 +21,10 @@ import './GameScreen.css'
 const article = (noun: string) => (/^[aeiou]/i.test(noun) ? 'an' : 'a')
 
 export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: Mode; level: Level }) {
+  // The hub reopens the region of a family (Countries, Flags…) you were last on.
+  useEffect(() => {
+    if (game.region) rememberRegion(game.region.family, game.id)
+  }, [game])
   const isFlags = game.board.kind === 'flags'
   const isClick = mode === 'click'
   const isDrag = mode === 'drag'

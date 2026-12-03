@@ -44,3 +44,10 @@ export function findGame(id: string): GameDefinition | undefined {
 export function isMoreGame(game: GameDefinition): boolean {
   return (moreGroups as readonly string[]).includes(game.group)
 }
+
+/** The other regions of a game's family, World first, or just the game itself. */
+export function regionsOf(game: GameDefinition): GameDefinition[] {
+  if (!game.region) return [game]
+  const family = games.filter((g) => g.region?.family === game.region?.family)
+  return [...family.filter((g) => g.region?.label === 'World'), ...family.filter((g) => g.region?.label !== 'World')]
+}
