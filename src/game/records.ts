@@ -78,3 +78,17 @@ export function lastPlayed(
   const [, mode, level] = key.split(':') as [string, Mode, Level]
   return { mode, level, record }
 }
+
+const regionKey = (family: string) => `region:${family}`
+
+/** Remember which region of a family was opened last, so the hub reopens it. */
+export function rememberRegion(family: string, gameId: string) {
+  const store = read()
+  if (store.last[regionKey(family)] === gameId) return
+  store.last[regionKey(family)] = gameId
+  write(store)
+}
+
+export function lastRegion(family: string): string | undefined {
+  return read().last[regionKey(family)]
+}

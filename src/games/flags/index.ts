@@ -11,20 +11,21 @@ const board = {
   region: (id: string) => continentOf.get(id) ?? '',
 }
 
-const continents: { id: string; continent: Continent }[] = [
-  { id: 'africa', continent: 'Africa' },
-  { id: 'europe', continent: 'Europe' },
-  { id: 'asia', continent: 'Asia' },
-  { id: 'north-america', continent: 'North America' },
-  { id: 'south-america', continent: 'South America' },
-  { id: 'oceania', continent: 'Oceania' },
+const continents: { id: string; continent: Continent; label: string }[] = [
+  { id: 'africa', continent: 'Africa', label: 'Africa' },
+  { id: 'europe', continent: 'Europe', label: 'Europe' },
+  { id: 'asia', continent: 'Asia', label: 'Asia' },
+  { id: 'north-america', continent: 'North America', label: 'N. America' },
+  { id: 'south-america', continent: 'South America', label: 'S. America' },
+  { id: 'oceania', continent: 'Oceania', label: 'Oceania' },
 ]
 
 export const flagGames: GameDefinition[] = [
-  ...continents.map(({ id, continent }) => ({
+  ...continents.map(({ id, continent, label }) => ({
     id: `flags-${id}`,
     title: `Flags of ${continent}`,
     group: 'Flags',
+    region: { family: 'Flags', label },
     noun: 'country',
     places: countries.filter((c) => c.continent === continent),
     board,
@@ -33,6 +34,7 @@ export const flagGames: GameDefinition[] = [
     id: 'flags-world',
     title: 'Every flag in the world',
     group: 'Flags',
+    region: { family: 'Flags', label: 'World' },
     noun: 'country',
     places: countries,
     board,

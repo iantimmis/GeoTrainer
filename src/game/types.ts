@@ -38,6 +38,11 @@ export interface GameDefinition {
   title: string
   /** Shelf on the hub this game sits on. */
   group: string
+  /**
+   * One region of a family of games (Countries, Capitals, Flags): the hub
+   * shows the family once and the game page lets you switch region.
+   */
+  region?: { family: string; label: string }
   /** What the input asks for, e.g. "state" → "Type a state". */
   noun: string
   places: Place[]

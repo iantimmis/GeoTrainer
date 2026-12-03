@@ -1,7 +1,8 @@
 import { hrefFor } from '../app/router'
-import { lastPlayed } from '../game/records'
+import { lastPlayed, lastRegion } from '../game/records'
 import { formatRecord } from '../game/time'
-import { games, groups, moreGroups } from '../games'
+import type { GameDefinition } from '../game/types'
+import { games, groups, moreGroups, regionsOf } from '../games'
 import { BackLink } from '../play/BackLink'
 import './Hub.css'
 
@@ -10,6 +11,28 @@ const INVARIANT = new Set(['Pokémon'])
 
 const plural = (noun: string) =>
   INVARIANT.has(noun) ? noun : noun.endsWith('y') ? `${noun.slice(0, -1)}ies` : `${noun}s`
+
+/**
+ * One row per game, except a family of regional games (Countries of Africa,
+ * of Europe…) shows once, opening the region last played or the whole world.
+ */
+function rowsOf(shelf: GameDefinition[]): { game: GameDefinition; title: string; regions: number }[] {
+  const seen = new Set<string>()
+  const rows = []
+  for (const game of shelf) {
+    const family = game.region?.family
+    if (!family) {
+      rows.push({ game, title: game.title, regions: 0 })
+      continue
+    }
+    if (seen.has(family)) continue
+    seen.add(family)
+    const siblings = regionsOf(game)
+    const last = siblings.find((g) => g.id === lastRegion(family)) ?? siblings[0]
+    rows.push({ game: last, title: family, regions: siblings.length })
+  }
+  return rows
+}
 
 /** The game list: geography on the home page, everything else under More games. */
 export function Hub({ section = 'geography' }: { section?: 'geography' | 'more' }) {
@@ -45,14 +68,19 @@ export function Hub({ section = 'geography' }: { section?: 'geography' | 'more' 
               {group}
             </h2>
             <ul className="shelf-list">
-              {games.map((game) => {
+              {rowsOf(games).map(({ game, title, regions }) => {
                 const best = lastPlayed(game.id, game.places.length)?.record
                 return (
                   <li key={game.id}>
                     <a className="shelf-row" href={hrefFor({ name: 'play', gameId: game.id })}>
-                      <span className="shelf-name">{game.title}</span>
+                      <span className="shelf-name">
+                        {title}
+                        {regions > 0 && <span className="shelf-region"> · {game.region?.label}</span>}
+                      </span>
                       <span className="shelf-count tabular">
-                        {game.places.length} {game.board.kind === 'flags' ? 'flags' : plural(game.noun)}
+                        {regions > 0
+                          ? `${regions} regions`
+                          : `${game.places.length} ${game.board.kind === 'flags' ? 'flags' : plural(game.noun)}`}
                       </span>
                       <span className={`shelf-best tabular${best === undefined ? ' is-empty' : ''}`}>
                         {best === undefined ? 'no run yet' : formatRecord(best)}
