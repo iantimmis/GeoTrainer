@@ -1,5 +1,5 @@
 /** How the player answers. */
-export type Mode = 'type' | 'click' | 'drag' | 'choice'
+export type Mode = 'type' | 'click' | 'drag' | 'choice' | 'outline'
 
 /** How forgiving a run is. */
 export type Level = 'easy' | 'normal' | 'hard'
@@ -9,14 +9,20 @@ export const modes: { id: Mode; label: string; blurb: string }[] = [
   { id: 'click', label: 'Click', blurb: 'A name comes up; click where it is.' },
   { id: 'drag', label: 'Drag', blurb: 'Drag each name onto its place.' },
   { id: 'choice', label: 'Choice', blurb: 'A flag comes up; pick its country from four.' },
+  { id: 'outline', label: 'Outline', blurb: 'An outline comes up on its own; pick its name from four.' },
 ]
 
 /** Modes that are playable today; the rest are still being built. */
-export const playableModes: Mode[] = ['type', 'click', 'drag', 'choice']
+export const playableModes: Mode[] = ['type', 'click', 'drag', 'choice', 'outline']
 
-/** Multiple choice needs one thing to show at a time, so only flag games offer it. */
-export function modesFor(boardKind: string): Mode[] {
-  return playableModes.filter((m) => m !== 'choice' || boardKind === 'flags')
+/**
+ * Multiple choice needs one thing to show at a time: a flag (Choice), or a
+ * shape cut out of a map that opts in, like countries (Outline).
+ */
+export function modesFor(board: { kind: string; outlines?: unknown }): Mode[] {
+  return playableModes.filter(
+    (m) => (m !== 'choice' || board.kind === 'flags') && (m !== 'outline' || (board.kind === 'map' && !!board.outlines)),
+  )
 }
 
 export const levels: { id: Level; label: string }[] = [

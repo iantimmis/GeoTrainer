@@ -2,6 +2,7 @@ import { countries } from '../../data/countries'
 import type { Continent, Country } from '../../data/types'
 import type { GameDefinition } from '../../game/types'
 import { LESSER_ANTILLES, loadCountriesMap, type Frame } from './map'
+import { loadCountryOutlines } from './outlines'
 
 export interface Region {
   id: string
@@ -67,6 +68,10 @@ export const regions: Region[] = [
   },
 ]
 
+const continentOf = new Map(countries.map((c) => [c.id, c.continent]))
+/** Outline mode's wrong options come from the same continent. */
+const outlines = { load: loadCountryOutlines, region: (id: string) => continentOf.get(id) ?? '' }
+
 export const countryGames: GameDefinition[] = [
   ...regions.map(({ id, label, name, places, frame }) => ({
     id,
@@ -75,7 +80,7 @@ export const countryGames: GameDefinition[] = [
     region: { family: 'Countries', label },
     noun: 'country',
     places,
-    board: { kind: 'map' as const, load: () => loadCountriesMap(places, frame) },
+    board: { kind: 'map' as const, load: () => loadCountriesMap(places, frame), outlines },
   })),
   {
     id: 'world',
@@ -84,6 +89,6 @@ export const countryGames: GameDefinition[] = [
     region: { family: 'Countries', label: 'World' },
     noun: 'country',
     places: countries,
-    board: { kind: 'map', load: () => loadCountriesMap(countries, 'world') },
+    board: { kind: 'map', load: () => loadCountriesMap(countries, 'world'), outlines },
   },
 ]
