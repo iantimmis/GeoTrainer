@@ -236,6 +236,106 @@
   color: var(--text-dim);
 }
 
+/* Multiple choice: four full-width answers, each with its number key. */
+.choice-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.choice-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 3rem;
+  padding: var(--space-2) var(--space-3);
+  font: inherit;
+  font-size: 1.15rem;
+  font-weight: 600;
+  text-align: left;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--rule-strong);
+  border-radius: 3px;
+  cursor: pointer;
+  transition:
+    border-color 180ms var(--ease-out),
+    background-color 180ms var(--ease-out),
+    color 180ms var(--ease-out);
+}
+
+.choice-option:hover:not(:disabled) {
+  border-color: var(--text);
+}
+
+.choice-option:active:not(:disabled) {
+  background: color-mix(in oklab, var(--panel), var(--text) 8%);
+}
+
+.choice-key {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  font-family: var(--font-clock);
+  font-size: 0.95rem;
+  color: var(--text-dim);
+  border: 1px solid var(--rule-strong);
+  border-radius: 3px;
+}
+
+.choice-name {
+  min-width: 0;
+  text-wrap: balance;
+}
+
+/* A wrong pick stays visible, struck through, so it isn't tried again. */
+.choice-option.is-struck {
+  color: var(--behind);
+  border-color: var(--behind-deep);
+  cursor: default;
+  animation: choice-wrong 450ms var(--ease-out);
+}
+
+.choice-option.is-struck .choice-name {
+  text-decoration: line-through;
+}
+
+@keyframes choice-wrong {
+  from {
+    background: color-mix(in oklab, var(--panel), var(--behind) 35%);
+    transform: translateX(-4px);
+  }
+  40% {
+    transform: translateX(4px);
+  }
+}
+
+.choice-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.choice-flag {
+  display: none;
+}
+
+@media (max-width: 52rem) {
+  .choice-flag {
+    display: block;
+    width: min(100%, 14rem);
+    margin-top: var(--space-2);
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 3px;
+    box-shadow: 0 0 0 1px var(--rule-strong);
+  }
+}
+
 .run-result {
   display: flex;
   align-items: center;

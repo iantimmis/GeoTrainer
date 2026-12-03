@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { formatRecord, formatTime } from '../game/time'
 import type { Level, Mode } from '../game/modes'
 import type { GameDefinition } from '../game/types'
 import { isMoreGame } from '../games'
 import { useClock, useRun } from '../game/useRun'
 import { BackLink } from './BackLink'
+import { choicesFor } from './choices'
 import { DragTray } from './DragTray'
 import { FlagBoard } from './FlagBoard'
 import { GalleryBoard } from './GalleryBoard'
@@ -22,6 +23,7 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
   const isFlags = game.board.kind === 'flags'
   const isClick = mode === 'click'
   const isDrag = mode === 'drag'
+  const isChoice = mode === 'choice'
   // Drag mode: the chip picked up by a tap, and the place under a dragged chip.
   const [held, setHeld] = useState<string>()
   const [hover, setHover] = useState<string>()
@@ -54,6 +56,30 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
   const clock = useClock(run, rules.timeLimitMs, timeUp)
   const remaining = rules.timeLimitMs === undefined ? undefined : Math.max(0, rules.timeLimitMs - clock)
   const input = useRef<HTMLInputElement>(null)
+
+  // Multiple choice: four names for the flag on screen, and the ones already ruled out for it.
+  const region = game.board.kind === 'flags' ? game.board.region : undefined
+  const options = useMemo(
+    () => (isChoice && target ? choicesFor(target, game.places, 4, region) : []),
+    [isChoice, target, game.places, region],
+  )
+  const [ruledOut, setRuledOut] = useState<{ target?: string; ids: string[] }>({ ids: [] })
+  const struck = ruledOut.target === target ? ruledOut.ids : []
+  const choose = (id: string) => {
+    if (!target || finished || struck.includes(id)) return
+    if (!attempt(target, id)) setRuledOut({ target, ids: [...struck, id] })
+  }
+
+  useEffect(() => {
+    if (!isChoice || finished) return
+    // Number keys 1–4 pick an option.
+    const onKey = (e: KeyboardEvent) => {
+      const option = options[Number(e.key) - 1]
+      if (option && !e.metaKey && !e.ctrlKey && !e.altKey) choose(option.id)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
 
   const skip = () => {
     setCursor(nextOpen(order, target, found, true))
@@ -215,6 +241,44 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
                 <button type="button" className="run-button" onClick={giveUp} disabled={run.status !== 'running'}>
                   Give up
                 </button>
+              </div>
+            </div>
+          ) : !finished && isChoice ? (
+            <div className="run-prompt">
+              <p className="run-prompt-label">Which country is this?</p>
+              {target && game.board.kind === 'flags' && (
+                // On a phone the board sits below the fold, so the flag is repeated beside the options.
+                <img key={target} className="choice-flag" src={game.board.flagUrl(target)} alt="The flag to name" />
+              )}
+              <ol className="choice-list" aria-label="Options">
+                {options.map((o, i) => (
+                  <li key={o.id}>
+                    <button
+                      type="button"
+                      className={`choice-option${struck.includes(o.id) ? ' is-struck' : ''}`}
+                      onClick={() => choose(o.id)}
+                      disabled={struck.includes(o.id)}
+                    >
+                      <kbd className="choice-key tabular">{i + 1}</kbd>
+                      <span className="choice-name">{o.name}</span>
+                    </button>
+                  </li>
+                ))}
+              </ol>
+              <div className="run-prompt-foot">
+                <span className="run-tries">
+                  {Number.isFinite(rules.triesPerPlace)
+                    ? `${rules.triesPerPlace - tries} ${rules.triesPerPlace - tries === 1 ? 'try' : 'tries'} left`
+                    : 'Unlimited tries'}
+                </span>
+                <span className="choice-actions">
+                  <button type="button" className="run-button" onClick={skip}>
+                    Skip
+                  </button>
+                  <button type="button" className="run-button" onClick={giveUp} disabled={run.status !== 'running'}>
+                    Give up
+                  </button>
+                </span>
               </div>
             </div>
           ) : !finished ? (
