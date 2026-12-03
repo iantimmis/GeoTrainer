@@ -24,7 +24,7 @@ export const flagGames: GameDefinition[] = [
   ...continents.map(({ id, continent, label }) => ({
     id: `flags-${id}`,
     title: `Flags of ${continent}`,
-    group: 'Flags',
+    group: 'Geography',
     region: { family: 'Flags', label },
     noun: 'country',
     places: countries.filter((c) => c.continent === continent),
@@ -33,7 +33,7 @@ export const flagGames: GameDefinition[] = [
   {
     id: 'flags-world',
     title: 'Every flag in the world',
-    group: 'Flags',
+    group: 'Geography',
     region: { family: 'Flags', label: 'World' },
     noun: 'country',
     places: countries,

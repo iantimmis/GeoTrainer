@@ -63,7 +63,7 @@ export const mountainGames: GameDefinition[] = [
   {
     id: 'mountains',
     title: 'Mountain ranges of the world',
-    group: 'Mountains',
+    group: 'Geography',
     noun: 'range',
     places: rangeNames,
     board: {

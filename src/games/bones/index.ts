@@ -31,7 +31,7 @@ export const boneGames: GameDefinition[] = [
   {
     id: 'bones',
     title: 'Bones of the body',
-    group: 'Science',
+    group: 'Human body',
     noun: 'bone',
     places: boneNames,
     board: { kind: 'map', load: loadSkeleton },

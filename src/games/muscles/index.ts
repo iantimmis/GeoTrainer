@@ -28,7 +28,7 @@ export const muscleGames: GameDefinition[] = [
   {
     id: 'muscles',
     title: 'Muscles of the body',
-    group: 'Science',
+    group: 'Human body',
     noun: 'muscle',
     places: muscleNames,
     board: { kind: 'map', load: loadBody },

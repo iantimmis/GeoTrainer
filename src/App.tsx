@@ -13,7 +13,6 @@ export default function App() {
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [page])
-  if (route.name === 'more') return <Hub section="more" />
   const game = route.name === 'play' ? findGame(route.gameId) : undefined
   if (!game || route.name !== 'play') return <Hub />
   // A bare game link opens in the mode and level last played, or Type on Easy.

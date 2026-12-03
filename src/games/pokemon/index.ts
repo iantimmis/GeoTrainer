@@ -10,7 +10,7 @@ export const pokemonGames: GameDefinition[] = [
   {
     id: 'pokemon-151',
     title: 'The original 151 Pokémon',
-    group: 'Pokémon',
+    group: 'Pop culture',
     noun: 'Pokémon',
     places: kantoPokemon.map((name, i) => ({ id: String(i + 1), name, aliases: pokemonAliases[name] })),
     board: { kind: 'gallery', imageUrl: spriteUrl, label: dex },

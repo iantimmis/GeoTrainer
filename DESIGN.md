@@ -1,6 +1,6 @@
 ---
-name: GeoTrainer
-description: Complete-the-set geography runs, shown as a speedrun broadcast overlay.
+name: MemTrainer
+description: Complete-the-set recall runs, shown as a speedrun broadcast overlay.
 colors:
   ground: "#080e1c"
   sea: "#0e1830"
@@ -118,7 +118,7 @@ components:
     rounded: "{rounded.hairline}"
 ---
 
-# Design System: GeoTrainer
+# Design System: MemTrainer
 
 ## Overview
 

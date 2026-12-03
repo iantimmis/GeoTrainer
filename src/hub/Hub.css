@@ -9,22 +9,6 @@
   border-bottom: 1px solid var(--rule-strong);
 }
 
-.hub-title-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-4);
-}
-
-.hub-header .back-link + .hub-title-row {
-  margin-top: var(--space-3);
-}
-
-.hub-more {
-  text-decoration: none;
-}
-
 .wordmark {
   font-size: clamp(3rem, 9vw, 5.5rem);
   font-weight: 700;

@@ -19,7 +19,7 @@ export const capitalGames: GameDefinition[] = [
   {
     id: 'us-capitals',
     title: 'US state capitals',
-    group: 'Capitals',
+    group: 'Geography',
     noun: 'capital',
     places: usStates.map((s) => ({ id: s.id, name: usCapitals[s.name], hint: s.name })),
     board: { kind: 'map', load: loadUsStatesMap },
@@ -27,7 +27,7 @@ export const capitalGames: GameDefinition[] = [
   ...regions.map(({ id, label, name, places, frame }) => ({
     id: `capitals-${id}`,
     title: `Capitals of ${name}`,
-    group: 'Capitals',
+    group: 'Geography',
     region: { family: 'Capitals', label },
     noun: 'capital',
     places: places.map(capitalOf),
@@ -36,7 +36,7 @@ export const capitalGames: GameDefinition[] = [
   {
     id: 'capitals-world',
     title: 'Every capital in the world',
-    group: 'Capitals',
+    group: 'Geography',
     region: { family: 'Capitals', label: 'World' },
     noun: 'capital',
     places: countries.map(capitalOf),

@@ -2,15 +2,17 @@ import { hrefFor } from '../app/router'
 import { lastPlayed, lastRegion } from '../game/records'
 import { formatRecord } from '../game/time'
 import type { GameDefinition } from '../game/types'
-import { games, groups, moreGroups, regionsOf } from '../games'
-import { BackLink } from '../play/BackLink'
+import { games, groups, regionsOf } from '../games'
 import './Hub.css'
 
 /** Nouns that are their own plural. */
 const INVARIANT = new Set(['Pokémon'])
 
-const plural = (noun: string) =>
+const pluralOne = (noun: string) =>
   INVARIANT.has(noun) ? noun : noun.endsWith('y') ? `${noun.slice(0, -1)}ies` : `${noun}s`
+
+/** "planet or moon" → "planets or moons". */
+const plural = (noun: string) => noun.split(' or ').map(pluralOne).join(' or ')
 
 /**
  * One row per game, except a family of regional games (Countries of Africa,
@@ -34,29 +36,18 @@ function rowsOf(shelf: GameDefinition[]): { game: GameDefinition; title: string;
   return rows
 }
 
-/** The game list: geography on the home page, everything else under More games. */
-export function Hub({ section = 'geography' }: { section?: 'geography' | 'more' }) {
-  const more = section === 'more'
-  const shelves = (more ? moreGroups : groups)
+/** The game list, one shelf per genre. */
+export function Hub() {
+  const shelves = groups
     .map((group) => ({ group, games: games.filter((g) => g.group === group) }))
     .filter((shelf) => shelf.games.length > 0)
 
   return (
     <div className="hub">
       <header className="hub-header">
-        {more && <BackLink label="Geography" />}
-        <div className="hub-title-row">
-          <h1 className="wordmark">{more ? 'More games' : 'GeoTrainer'}</h1>
-          {!more && (
-            <a className="run-button hub-more" href={hrefFor({ name: 'more' })}>
-              More games
-            </a>
-          )}
-        </div>
+        <h1 className="wordmark">MemTrainer</h1>
         <p className="hub-lede">
-          {more
-            ? 'The same modes, difficulties and scoring, for sets beyond geography.'
-            : 'Name every one. Type, click or drag your way through each set, from untimed practice to a hard clock.'}
+          Name every one. Type, click or drag your way through each set, from untimed practice to a hard clock.
         </p>
       </header>
 
