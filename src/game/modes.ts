@@ -1,5 +1,5 @@
 /** How the player answers. */
-export type Mode = 'type' | 'click' | 'drag'
+export type Mode = 'type' | 'click' | 'drag' | 'choice'
 
 /** How forgiving a run is. */
 export type Level = 'easy' | 'normal' | 'hard'
@@ -8,10 +8,16 @@ export const modes: { id: Mode; label: string; blurb: string }[] = [
   { id: 'type', label: 'Type', blurb: 'Type every name you know, in any order.' },
   { id: 'click', label: 'Click', blurb: 'A name comes up; click where it is.' },
   { id: 'drag', label: 'Drag', blurb: 'Drag each name onto its place.' },
+  { id: 'choice', label: 'Choice', blurb: 'A flag comes up; pick its country from four.' },
 ]
 
 /** Modes that are playable today; the rest are still being built. */
-export const playableModes: Mode[] = ['type', 'click', 'drag']
+export const playableModes: Mode[] = ['type', 'click', 'drag', 'choice']
+
+/** Multiple choice needs one thing to show at a time, so only flag games offer it. */
+export function modesFor(boardKind: string): Mode[] {
+  return playableModes.filter((m) => m !== 'choice' || boardKind === 'flags')
+}
 
 export const levels: { id: Level; label: string }[] = [
   { id: 'easy', label: 'Easy' },

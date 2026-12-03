@@ -4,7 +4,12 @@ import type { GameDefinition } from '../../game/types'
 import { flagUrl } from './urls'
 
 const alpha2 = new Map(countries.map((c) => [c.id, c.alpha2]))
-const board = { kind: 'flags' as const, flagUrl: (id: string) => flagUrl(alpha2.get(id) ?? '') }
+const continentOf = new Map(countries.map((c) => [c.id, c.continent]))
+const board = {
+  kind: 'flags' as const,
+  flagUrl: (id: string) => flagUrl(alpha2.get(id) ?? ''),
+  region: (id: string) => continentOf.get(id) ?? '',
+}
 
 const continents: { id: string; continent: Continent }[] = [
   { id: 'africa', continent: 'Africa' },

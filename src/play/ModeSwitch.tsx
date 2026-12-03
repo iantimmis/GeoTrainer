@@ -1,5 +1,5 @@
 import { hrefFor } from '../app/router'
-import { describeLevel, levels, modes, playableModes, type Level, type Mode } from '../game/modes'
+import { describeLevel, levels, modes, modesFor, type Level, type Mode } from '../game/modes'
 import { getRecord } from '../game/records'
 import type { GameDefinition } from '../game/types'
 import './ModeSwitch.css'
@@ -31,7 +31,7 @@ export function ModeSwitch({ game, mode, level, locked }: Props) {
     <div className="mode-switch">
       <div className="mode-row" role="radiogroup" aria-label="Mode">
         {modes
-          .filter((m) => playableModes.includes(m.id))
+          .filter((m) => modesFor(game.board.kind).includes(m.id))
           .map((m) => (
             <button
               key={m.id}

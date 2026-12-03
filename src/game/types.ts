@@ -41,7 +41,12 @@ export interface GameDefinition {
 /** What the player watches fill in: a map, a wall of flags, a numbered gallery of pictures, or a table of cells. */
 export type Board =
   | { kind: 'map'; load: () => Promise<MapData> }
-  | { kind: 'flags'; flagUrl: (id: string) => string }
+  | {
+      kind: 'flags'
+      flagUrl: (id: string) => string
+      /** Which region a flag belongs to; multiple choice prefers wrong answers from the same one. */
+      region?: (id: string) => string
+    }
   | {
       kind: 'gallery'
       /** Picture for a place, shown as a silhouette until it is named. */
