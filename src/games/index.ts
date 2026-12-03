@@ -14,11 +14,8 @@ import { presidentGames } from './presidents'
 import { seaGames } from './seas'
 import { usStatesGame } from './us-states'
 
-/** Shelves on the geography hub, in display order. */
-export const groups = ['United States', 'Countries', 'Capitals', 'Flags', 'Seas', 'Mountains'] as const
-
-/** Shelves on the More games page: same modes and scoring, outside geography. */
-export const moreGroups = ['Pokémon', 'Science'] as const
+/** Genres, the shelves on the hub, in display order. */
+export const groups = ['Geography', 'History', 'Science', 'Human body', 'Pop culture'] as const
 
 export const games: GameDefinition[] = [
   usStatesGame,
@@ -39,10 +36,6 @@ export const games: GameDefinition[] = [
 
 export function findGame(id: string): GameDefinition | undefined {
   return games.find((g) => g.id === id)
-}
-
-export function isMoreGame(game: GameDefinition): boolean {
-  return (moreGroups as readonly string[]).includes(game.group)
 }
 
 /** The other regions of a game's family, World first, or just the game itself. */

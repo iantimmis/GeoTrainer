@@ -1,15 +1,16 @@
-# GeoTrainer
+# MemTrainer
 
-Geography recall games in the spirit of BradyYourTutor's videos: name every US state, every country of a continent or the world, and every flag. Type a name and it locks in the moment it's right, the map (or flag wall) fills in, and the clock stops when the set is complete.
+Recall games in the spirit of BradyYourTutor's videos: name every US state, every country, every element, every bone. Type a name and it locks in the moment it's right, the board fills in, and the clock stops when the set is complete. (Formerly GeoTrainer.)
 
 ## Games
 
-- **United States:** all 50 states
-- **Countries:** Africa, Europe, Asia, North America, South America, Oceania, and all 197 countries
-- **Capitals:** US state capitals, capitals of each continent, and every capital
-- **Flags:** the same sets, one highlighted flag at a time
+- **Geography:** the 50 US states; countries, capitals and flags of the world or any continent (pick the region in the game); US state capitals; world languages by country; seas; mountain ranges
+- **History:** US presidents in order
+- **Science:** the periodic table, planets and moons, famous and all 88 constellations
+- **Human body:** bones, muscles
+- **Pop culture:** the original 151 Pokémon
 
-Every game can be played three ways (Type, Click, Drag) at three difficulties (Easy: untimed; Normal: 8 s a place, 3 tries; Hard: 4 s a place, 1 try, no borders). Bests are kept per mode and difficulty, ranked by correct answers, then time.
+Every game can be played Type, Click or Drag (flags add multiple choice, countries add Outline) at three difficulties (Easy: untimed; Normal: 8 s a place, 3 tries; Hard: 4 s a place, 1 try, no borders). Bests are kept per mode and difficulty, ranked by correct answers, then time.
 
 Answers are forgiving: case, accents, punctuation, a leading "the", `&`/and and St./Saint don't matter, and common alternate names count (Ivory Coast, Czech Republic, DRC, UK…). Personal bests are stored in your browser.
 

@@ -92,7 +92,7 @@ export const seaGames: GameDefinition[] = [
   {
     id: 'seas',
     title: 'Seas of the world',
-    group: 'Seas',
+    group: 'Geography',
     noun: 'sea',
     places: seaNames,
     board: { kind: 'map', load: loadSeasMap },

@@ -22,7 +22,7 @@ export const languageGames: GameDefinition[] = [
   {
     id: 'languages',
     title: 'World languages by country',
-    group: 'Countries',
+    group: 'Geography',
     noun: 'language',
     places: languageNames.map((name) => ({
       id: slug(name),

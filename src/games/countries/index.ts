@@ -76,7 +76,7 @@ export const countryGames: GameDefinition[] = [
   ...regions.map(({ id, label, name, places, frame }) => ({
     id,
     title: `Countries of ${name}`,
-    group: 'Countries',
+    group: 'Geography',
     region: { family: 'Countries', label },
     noun: 'country',
     places,
@@ -85,7 +85,7 @@ export const countryGames: GameDefinition[] = [
   {
     id: 'world',
     title: 'Every country in the world',
-    group: 'Countries',
+    group: 'Geography',
     region: { family: 'Countries', label: 'World' },
     noun: 'country',
     places: countries,
