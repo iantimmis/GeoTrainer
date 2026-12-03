@@ -26,6 +26,8 @@ export interface MapData {
   context?: string
   /** Draw the context over the findable shapes, e.g. land over seas so coasts stay crisp. */
   contextOnTop?: boolean
+  /** Draw open shapes brighter, for thin areas (e.g. mountain ranges) that must stand out from the land around them. */
+  bright?: boolean
 }
 
 /** A complete set the player has to name, start to finish. */

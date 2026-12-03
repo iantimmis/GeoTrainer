@@ -80,6 +80,10 @@
   fill: var(--land);
 }
 
+.map-board.is-bright {
+  --land: color-mix(in oklab, #33425f, #e7edf8 32%);
+}
+
 .shape.is-marker {
   stroke: var(--text);
   stroke-width: 1.5;
