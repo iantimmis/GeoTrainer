@@ -6,6 +6,7 @@ import { elementGames } from './elements'
 import { flagGames } from './flags'
 import { mountainGames } from './mountains'
 import { pokemonGames } from './pokemon'
+import { presidentGames } from './presidents'
 import { seaGames } from './seas'
 import { usStatesGame } from './us-states'
 
@@ -17,6 +18,7 @@ export const moreGroups = ['Pokémon', 'Science'] as const
 
 export const games: GameDefinition[] = [
   usStatesGame,
+  ...presidentGames,
   ...countryGames,
   ...capitalGames,
   ...flagGames,

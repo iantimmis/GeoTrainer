@@ -178,6 +178,8 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
           <TableBoard
             places={game.places}
             columns={game.board.columns}
+            aspect={game.board.aspect}
+            spacerAfter={game.board.spacerAfter}
             cell={game.board.cell}
             found={found}
             latest={latest}

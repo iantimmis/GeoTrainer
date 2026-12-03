@@ -5,6 +5,8 @@ import './TableBoard.css'
 interface Props {
   places: Place[]
   columns: number
+  aspect?: number
+  spacerAfter?: number
   cell: (id: string) => { row: number; col: number; label: string; number: string }
   found: ReadonlySet<string>
   latest?: string
@@ -18,14 +20,30 @@ interface Props {
 }
 
 /** A grid where each place has a fixed cell, numbered, filling in with its name as it is found. */
-export function TableBoard({ places, columns, cell, found, latest, missed, wrong, highlight, labels, onPick }: Props) {
+export function TableBoard({
+  places,
+  columns,
+  aspect = 1,
+  spacerAfter,
+  cell, found, latest, missed, wrong, highlight, labels, onPick }: Props) {
   const cells = places.map((p) => ({ place: p, ...cell(p.id) }))
   const rows = Math.max(...cells.map((c) => c.row))
+  const SPACER = 0.4
+  const style = {
+    '--columns': columns,
+    '--rows': rows,
+    '--aspect': aspect,
+    // Rows of height the board must fit, counting the spacer as a short row.
+    '--row-units': spacerAfter ? rows - 1 + SPACER : rows,
+    gridTemplateRows: spacerAfter
+      ? `repeat(${spacerAfter}, var(--cell)) calc(var(--cell) * ${SPACER})`
+      : undefined,
+  } as CSSProperties
   return (
     <div className="table-scroll">
       <ol
-        className={`table-board${labels ? '' : ' no-labels'}`}
-        style={{ '--columns': columns, '--rows': rows } as CSSProperties}
+        className={`table-board${labels ? '' : ' no-labels'}${aspect > 1 ? ' is-wide' : ''}`}
+        style={style}
         aria-label={`${found.size} of ${places.length} named`}
       >
         {cells.map(({ place: p, row, col, label, number }) => {
