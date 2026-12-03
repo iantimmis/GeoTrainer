@@ -1,4 +1,12 @@
-import { geoAzimuthalEqualArea, geoBounds, geoMercator, geoNaturalEarth1, geoPath, type GeoPath, type GeoProjection } from 'd3-geo'
+import {
+  geoAzimuthalEqualArea,
+  geoBounds,
+  geoMercator,
+  geoNaturalEarth1,
+  geoPath,
+  type GeoPath,
+  type GeoProjection,
+} from 'd3-geo'
 import type { Feature, FeatureCollection, LineString, MultiPoint } from 'geojson'
 import { feature } from 'topojson-client'
 import type { GeometryCollection, Topology } from 'topojson-specification'
@@ -27,7 +35,10 @@ export interface InsetSpec {
 /** The Lesser Antilles, magnified on the world map, so their island nations read as islands rather than a pile of dots. */
 export const LESSER_ANTILLES: InsetSpec = {
   label: 'Lesser Antilles',
-  bounds: [[-63.4, 10], [-59.2, 18.7]],
+  bounds: [
+    [-63.4, 10],
+    [-59.2, 18.7],
+  ],
 }
 
 const WORLD_INSETS: InsetSpec[] = [LESSER_ANTILLES]
@@ -45,6 +56,8 @@ const MAX_RING_SPAN = 2
 const MAX_RING_PIXELS = 90
 /** Shapes smaller than this many square pixels also get a dot so they can be seen and found. */
 const MIN_VISIBLE_AREA = 40
+/** A tiny country whose pieces spread wider than this many frame units has been split by the map's edge. */
+const WRAP_SPAN = 200
 
 /** world-atlas leaves a few disputed areas without ISO ids; fold them into the country players expect. */
 const UNNUMBERED: Record<string, string> = {
@@ -54,6 +67,24 @@ const UNNUMBERED: Record<string, string> = {
 }
 
 const byNumeric = new Map(countries.filter((c) => c.numeric).map((c) => [c.numeric, c.id]))
+const latlngOf = new Map(countries.map((c) => [c.id, c.latlng]))
+
+/**
+ * Where a tiny country's dot goes. Usually its centroid, but islands strewn
+ * across the antimeridian (Kiribati, Fiji) are split between the map's two
+ * edges, and averaging the halves lands the dot mid-ocean on the far side of
+ * the world; those use the country's own coordinates instead.
+ */
+function markerFor(id: string, f: Feature, path: GeoPath): [number, number] {
+  const [[x0], [x1]] = path.bounds(f)
+  const point = latlngOf.get(id)
+  const projection = path.projection() as GeoProjection | null
+  if (x1 - x0 > WRAP_SPAN && point && projection) {
+    const p = projection([point[1], point[0]])
+    if (p) return p
+  }
+  return path.centroid(f)
+}
 
 function boxOutline([[w, s], [e, n]]: Frame['bounds']): MultiPoint {
   const points: [number, number][] = []
@@ -105,7 +136,7 @@ function drawLayer(
       shapes.push({ id, d })
     } else {
       const tiny = path.area(f) < MIN_VISIBLE_AREA && !drawn.has(id)
-      shapes.push({ id, d, marker: tiny ? path.centroid(f) : undefined })
+      shapes.push({ id, d, marker: tiny ? markerFor(id, f, path) : undefined })
     }
     drawn.add(id)
   }
