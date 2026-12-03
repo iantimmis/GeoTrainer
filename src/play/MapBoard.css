@@ -256,3 +256,85 @@
   vector-effect: non-scaling-stroke;
   pointer-events: none;
 }
+
+/* The globe spins under every drag, so it takes all touches itself. */
+.map-board.is-globe {
+  cursor: grab;
+  touch-action: none;
+}
+
+.map-board.is-globe:active {
+  cursor: grabbing;
+}
+
+.globe-sphere {
+  fill: var(--sea);
+}
+
+.globe-graticule {
+  fill: none;
+  stroke: var(--rule);
+  stroke-width: 0.75;
+  pointer-events: none;
+}
+
+.globe-rim {
+  fill: none;
+  stroke: var(--rule-strong);
+  stroke-width: 1;
+  pointer-events: none;
+}
+
+/* Map or globe, in the board's top corner. */
+.map-view {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+}
+
+.map-view-button {
+  height: 2rem;
+  padding: 0 var(--space-3);
+  font-family: var(--font-clock);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  background: color-mix(in oklab, var(--panel), transparent 15%);
+  border: 1px solid var(--rule-strong);
+  cursor: pointer;
+  transition:
+    color 180ms var(--ease-out),
+    background 180ms var(--ease-out);
+}
+
+.map-view-button:first-child {
+  border-radius: 3px 0 0 3px;
+}
+
+.map-view-button:last-child {
+  border-left: 0;
+  border-radius: 0 3px 3px 0;
+}
+
+.map-view-button:hover:not([aria-pressed='true']) {
+  color: var(--text);
+}
+
+.map-view-button[aria-pressed='true'] {
+  color: var(--ground);
+  background: var(--text);
+  border-color: var(--text);
+}
+
+@media (max-width: 52rem) {
+  .map-view {
+    right: var(--space-2);
+  }
+
+  .map-view-button {
+    height: 2.5rem;
+  }
+}

@@ -1,3 +1,5 @@
+import type { Feature, FeatureCollection, Geometry } from 'geojson'
+
 /** One thing the player has to name: a state, a country, a flag. */
 export interface Place {
   id: string
@@ -32,6 +34,21 @@ export interface MapData {
   lines?: string
 }
 
+/**
+ * The same places on a globe, unprojected: GeoJSON in degrees, drawn with an
+ * orthographic projection the player can spin and zoom.
+ */
+export interface GlobeData {
+  /** A place's area; tiny ones also get a dot at `marker` ([longitude, latitude]). Places with no area are a dot alone. */
+  shapes: { id: string; area?: Feature | Geometry; marker?: [number, number] }[]
+  /** Land drawn for context, not part of the set. */
+  context?: Feature | FeatureCollection | Geometry
+  contextOnTop?: boolean
+  bright?: boolean
+  /** Where the globe faces when it opens, [longitude, latitude]. */
+  center: [number, number]
+}
+
 /** A complete set the player has to name, start to finish. */
 export interface GameDefinition {
   id: string
@@ -54,6 +71,8 @@ export type Board =
   | {
       kind: 'map'
       load: () => Promise<MapData>
+      /** Offer a globe view beside the flat map. */
+      globe?: () => Promise<GlobeData>
       /**
        * Offer Outline mode: each place's shape shown on its own, to name from
        * four. `load` gives each place's outline paths; `region` groups places

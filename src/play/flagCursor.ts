@@ -19,7 +19,11 @@ export function nextOpen(
   found: ReadonlySet<string>,
   skip = false,
 ): string | undefined {
-  const start = Math.max(0, order.findIndex((p) => p.id === fromId)) + (skip ? 1 : 0)
+  const start =
+    Math.max(
+      0,
+      order.findIndex((p) => p.id === fromId),
+    ) + (skip ? 1 : 0)
   for (let k = 0; k < order.length; k++) {
     const place = order[(start + k) % order.length]
     if (!found.has(place.id)) return place.id

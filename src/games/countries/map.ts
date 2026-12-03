@@ -67,6 +67,11 @@ const UNNUMBERED: Record<string, string> = {
 }
 
 const byNumeric = new Map(countries.filter((c) => c.numeric).map((c) => [c.numeric, c.id]))
+
+/** Our country id for a world-atlas feature, if it is one of ours. */
+export function countryIdOf(f: Feature): string | undefined {
+  return f.id === undefined ? UNNUMBERED[(f.properties as { name: string }).name] : byNumeric.get(String(f.id))
+}
 const latlngOf = new Map(countries.map((c) => [c.id, c.latlng]))
 
 /**
@@ -118,8 +123,7 @@ function drawLayer(
   const shapes: MapData['shapes'] = []
   let context = ''
   for (const f of features) {
-    const name = (f.properties as { name: string }).name
-    const id = f.id === undefined ? UNNUMBERED[name] : byNumeric.get(String(f.id))
+    const id = countryIdOf(f)
     const d = path(f)
     if (!d) continue
     if (!id || !inSet.has(id)) {

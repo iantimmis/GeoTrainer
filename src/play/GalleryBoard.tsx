@@ -17,9 +17,23 @@ interface Props {
 }
 
 /** Numbered slots in set order; each picture is a silhouette until named, then shows in full. */
-export function GalleryBoard({ places, imageUrl, label, found, latest, missed, wrong, highlight, silhouettes, onPick }: Props) {
+export function GalleryBoard({
+  places,
+  imageUrl,
+  label,
+  found,
+  latest,
+  missed,
+  wrong,
+  highlight,
+  silhouettes,
+  onPick,
+}: Props) {
   return (
-    <ol className={`gallery-board${silhouettes ? '' : ' no-silhouettes'}`} aria-label={`${found.size} of ${places.length} named`}>
+    <ol
+      className={`gallery-board${silhouettes ? '' : ' no-silhouettes'}`}
+      aria-label={`${found.size} of ${places.length} named`}
+    >
       {places.map((p) => {
         const state = found.has(p.id) ? 'is-found' : missed.has(p.id) ? 'is-missed' : 'is-open'
         const classes = [

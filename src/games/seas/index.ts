@@ -1,5 +1,5 @@
 import type { GameDefinition, Place } from '../../game/types'
-import { loadSeasMap } from './map'
+import { loadSeasGlobe, loadSeasMap } from './map'
 
 /**
  * The oceans, every sea Natural Earth outlines, and the larger gulfs, bays and
@@ -40,7 +40,11 @@ const seaNames: Place[] = [
   { id: 'labrador-sea', name: 'Labrador Sea' },
   { id: 'hudson-bay', name: 'Hudson Bay' },
   { id: 'james-bay', name: 'James Bay' },
-  { id: 'gulf-of-saint-lawrence', name: 'Gulf of Saint Lawrence', aliases: ['Gulf of St. Lawrence', 'Gulf of St Lawrence'] },
+  {
+    id: 'gulf-of-saint-lawrence',
+    name: 'Gulf of Saint Lawrence',
+    aliases: ['Gulf of St. Lawrence', 'Gulf of St Lawrence'],
+  },
   { id: 'sargasso-sea', name: 'Sargasso Sea' },
   { id: 'gulf-of-mexico', name: 'Gulf of Mexico', aliases: ['Gulf of America'] },
   { id: 'bay-of-campeche', name: 'Bay of Campeche', aliases: ['Bahía de Campeche', 'Gulf of Campeche'] },
@@ -95,6 +99,6 @@ export const seaGames: GameDefinition[] = [
     group: 'Geography',
     noun: 'sea',
     places: seaNames,
-    board: { kind: 'map', load: loadSeasMap },
+    board: { kind: 'map', load: loadSeasMap, globe: loadSeasGlobe },
   },
 ]

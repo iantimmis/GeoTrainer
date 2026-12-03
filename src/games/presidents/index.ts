@@ -17,7 +17,12 @@ export const presidentGames: GameDefinition[] = [
       cell: (id) => {
         const i = Number(id) - 1
         const [, terms, year] = presidents[i]
-        return { row: Math.floor(i / COLUMNS) + 1, col: (i % COLUMNS) + 1, label: String(year), number: terms.join(' & ') }
+        return {
+          row: Math.floor(i / COLUMNS) + 1,
+          col: (i % COLUMNS) + 1,
+          label: String(year),
+          number: terms.join(' & '),
+        }
       },
     },
   },
