@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { useRoute } from './app/router'
 import { modesFor } from './game/modes'
 import { lastPlayed } from './game/records'
@@ -7,6 +8,11 @@ import { GameScreen } from './play/GameScreen'
 
 export default function App() {
   const route = useRoute()
+  const page = route.name === 'play' ? `play/${route.gameId}` : route.name
+  // Each page opens at the top; a hash change alone would keep the last page's scroll.
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [page])
   if (route.name === 'more') return <Hub section="more" />
   const game = route.name === 'play' ? findGame(route.gameId) : undefined
   if (!game || route.name !== 'play') return <Hub />

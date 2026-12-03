@@ -116,6 +116,14 @@ button {
   color: inherit;
 }
 
+/* Taps answer immediately: no double-tap zoom delay, no grey flash on iOS. */
+button,
+a,
+input {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
 .tabular {
   font-variant-numeric: tabular-nums;
 }

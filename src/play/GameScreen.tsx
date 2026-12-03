@@ -127,7 +127,7 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
   const chips = isDrag ? order.filter((p) => !found.has(p.id) && !run.forfeited.includes(p.id)).slice(0, 6) : []
 
   return (
-    <div className={`game game-${run.status}`}>
+    <div className={`game game-${run.status} game-mode-${mode}`}>
       <section className={`game-board is-${game.board.kind}`} aria-label="Board">
         {game.board.kind === 'map' && (
           <MapStage
