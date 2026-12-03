@@ -1,4 +1,5 @@
 import type { GameDefinition } from '../game/types'
+import { boneGames } from './bones'
 import { capitalGames } from './capitals'
 import { countryGames } from './countries'
 import { elementGames } from './elements'
@@ -19,6 +20,7 @@ export const games: GameDefinition[] = [
   ...flagGames,
   ...pokemonGames,
   ...elementGames,
+  ...boneGames,
 ]
 
 export function findGame(id: string): GameDefinition | undefined {
