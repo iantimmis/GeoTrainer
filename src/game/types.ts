@@ -24,6 +24,8 @@ export interface MapData {
   insets?: Inset[]
   /** Land that is drawn for context but is not part of the set. */
   context?: string
+  /** Draw the context over the findable shapes, e.g. land over seas so coasts stay crisp. */
+  contextOnTop?: boolean
 }
 
 /** A complete set the player has to name, start to finish. */

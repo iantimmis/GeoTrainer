@@ -32,9 +32,9 @@ export function MapBoard({ map, places, found, latest, missed, wrong, highlight,
   const pick = (id: string) => (onPick && stateOf(id) === 'is-open' ? () => onPick(id) : undefined)
 
   /** Context land, then findable shapes, then dots in their own top layer so nothing paints over them. */
-  const layer = (shapes: MapData['shapes'], context?: string) => (
+  const layer = (shapes: MapData['shapes'], context?: string, onTop = false) => (
     <>
-      {context && <path className="shape is-context" d={context} />}
+      {context && !onTop && <path className="shape is-context" d={context} />}
       {shapes.map(({ id, d }, i) =>
         d ? (
           <path key={`${id}-${i}`} d={d} className={classFor(id)} data-place={id} onClick={pick(id)}>
@@ -42,6 +42,7 @@ export function MapBoard({ map, places, found, latest, missed, wrong, highlight,
           </path>
         ) : null,
       )}
+      {context && onTop && <path className="shape is-context" d={context} />}
       <g>
         {shapes.map(({ id, ring }, i) =>
           ring ? (
@@ -115,7 +116,7 @@ export function MapBoard({ map, places, found, latest, missed, wrong, highlight,
         </defs>
         <g transform={`translate(${view.x} ${view.y}) scale(${view.k})`}>
           <g mask="url(#map-fade-x)">
-            <g mask="url(#map-fade-y)">{layer(map.shapes, map.context)}</g>
+            <g mask="url(#map-fade-y)">{layer(map.shapes, map.context, map.contextOnTop)}</g>
           </g>
           {map.insets?.map(({ source, label }) => source && <path key={label} className="inset-source" d={source} />)}
           {map.insets?.map(({ label, box: [x, y, w, h], shapes, context }) => (
