@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import type { MapData, Place } from '../game/types'
 import { useZoomPan } from './useZoomPan'
 import './MapBoard.css'
@@ -18,9 +19,11 @@ interface Props {
   borders: boolean
   /** When set, open places can be clicked. */
   onPick?: (id: string) => void
+  /** Extra controls drawn over the board, e.g. the map or globe switch. */
+  controls?: ReactNode
 }
 
-export function MapBoard({ map, places, found, latest, missed, wrong, highlight, borders, onPick }: Props) {
+export function MapBoard({ map, places, found, latest, missed, wrong, highlight, borders, onPick, controls }: Props) {
   const names = new Map(places.map((p) => [p.id, p.hint ? `${p.name} (${p.hint})` : p.name]))
   const { svg, view, zoomed, handlers, zoomIn, zoomOut, reset } = useZoomPan(map.width, map.height)
   // Dots keep their size on screen as the map zooms, so they stop covering their neighbours.
@@ -146,6 +149,7 @@ export function MapBoard({ map, places, found, latest, missed, wrong, highlight,
           </button>
         )}
       </div>
+      {controls}
     </div>
   )
 }

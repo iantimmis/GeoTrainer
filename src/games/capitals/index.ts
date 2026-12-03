@@ -3,6 +3,7 @@ import type { Country } from '../../data/types'
 import type { GameDefinition, Place } from '../../game/types'
 import { regions } from '../countries'
 import { loadCountriesMap } from '../countries/map'
+import { loadCountriesGlobe } from '../globe'
 import { usCapitals } from '../us-states/capitals'
 import { loadUsStatesMap } from '../us-states/map'
 import { usStates } from '../us-states/places'
@@ -31,7 +32,11 @@ export const capitalGames: GameDefinition[] = [
     region: { family: 'Capitals', label },
     noun: 'capital',
     places: places.map(capitalOf),
-    board: { kind: 'map' as const, load: () => loadCountriesMap(places, frame) },
+    board: {
+      kind: 'map' as const,
+      load: () => loadCountriesMap(places, frame),
+      globe: () => loadCountriesGlobe(places),
+    },
   })),
   {
     id: 'capitals-world',
@@ -40,6 +45,10 @@ export const capitalGames: GameDefinition[] = [
     region: { family: 'Capitals', label: 'World' },
     noun: 'capital',
     places: countries.map(capitalOf),
-    board: { kind: 'map', load: () => loadCountriesMap(countries, 'world') },
+    board: {
+      kind: 'map',
+      load: () => loadCountriesMap(countries, 'world'),
+      globe: () => loadCountriesGlobe(countries, { world: true }),
+    },
   },
 ]

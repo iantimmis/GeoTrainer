@@ -19,7 +19,18 @@ interface Props {
 }
 
 /** Every flag in the set, in a random order; the player names the highlighted one. */
-export function FlagBoard({ order, flagUrl, found, current, latest, missed, wrong, highlight, picking, onSelect }: Props) {
+export function FlagBoard({
+  order,
+  flagUrl,
+  found,
+  current,
+  latest,
+  missed,
+  wrong,
+  highlight,
+  picking,
+  onSelect,
+}: Props) {
   useEffect(() => {
     if (current) document.getElementById(`flag-${current}`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
   }, [current])
@@ -34,34 +45,34 @@ export function FlagBoard({ order, flagUrl, found, current, latest, missed, wron
         </figure>
       )}
       <ul className="flag-board" aria-label={`Flags: ${found.size} of ${order.length} named`}>
-      {order.map((p) => {
-        const state = found.has(p.id) ? 'is-found' : missed.has(p.id) ? 'is-missed' : 'is-open'
-        const isCurrent = p.id === current
-        const classes = [
-          'flag-tile',
-          state,
-          isCurrent && 'is-current',
-          p.id === latest && 'is-latest',
-          p.id === wrong && 'is-wrong',
-          p.id === highlight && 'is-highlight',
-        ]
-        return (
-          <li key={p.id} id={`flag-${p.id}`} className={classes.filter(Boolean).join(' ')}>
-            <button
-              type="button"
-              className="flag-button"
-              onClick={() => onSelect(p.id)}
-              disabled={state !== 'is-open'}
-              aria-current={isCurrent || undefined}
-              data-place={p.id}
-              aria-label={state === 'is-open' ? (picking ? 'Pick this flag' : 'Name this flag') : `Flag of ${p.name}`}
-            >
-              <img className="flag-image" src={flagUrl(p.id)} alt="" loading="lazy" decoding="async" />
-            </button>
-            <span className="flag-name">{state === 'is-open' ? '' : p.name}</span>
-          </li>
-        )
-      })}
+        {order.map((p) => {
+          const state = found.has(p.id) ? 'is-found' : missed.has(p.id) ? 'is-missed' : 'is-open'
+          const isCurrent = p.id === current
+          const classes = [
+            'flag-tile',
+            state,
+            isCurrent && 'is-current',
+            p.id === latest && 'is-latest',
+            p.id === wrong && 'is-wrong',
+            p.id === highlight && 'is-highlight',
+          ]
+          return (
+            <li key={p.id} id={`flag-${p.id}`} className={classes.filter(Boolean).join(' ')}>
+              <button
+                type="button"
+                className="flag-button"
+                onClick={() => onSelect(p.id)}
+                disabled={state !== 'is-open'}
+                aria-current={isCurrent || undefined}
+                data-place={p.id}
+                aria-label={state === 'is-open' ? (picking ? 'Pick this flag' : 'Name this flag') : `Flag of ${p.name}`}
+              >
+                <img className="flag-image" src={flagUrl(p.id)} alt="" loading="lazy" decoding="async" />
+              </button>
+              <span className="flag-name">{state === 'is-open' ? '' : p.name}</span>
+            </li>
+          )
+        })}
       </ul>
     </div>
   )

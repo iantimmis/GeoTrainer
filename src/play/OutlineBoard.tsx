@@ -5,7 +5,12 @@ export function OutlineShape({ paths, className }: { paths?: string[]; className
   const outline = paths && outlineOf(paths)
   if (!outline) return null
   return (
-    <svg className={className} viewBox={outline.viewBox} preserveAspectRatio="xMidYMid meet" aria-label="The outline to name">
+    <svg
+      className={className}
+      viewBox={outline.viewBox}
+      preserveAspectRatio="xMidYMid meet"
+      aria-label="The outline to name"
+    >
       <path d={outline.d} />
     </svg>
   )

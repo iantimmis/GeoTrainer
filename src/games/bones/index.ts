@@ -5,7 +5,11 @@ import { loadSkeleton } from './skeleton'
 const boneNames: Place[] = [
   { id: 'cranium', name: 'Cranium', aliases: ['Skull'] },
   { id: 'mandible', name: 'Mandible', aliases: ['Jaw', 'Jawbone', 'Lower jaw'] },
-  { id: 'vertebrae', name: 'Vertebrae', aliases: ['Vertebra', 'Spine', 'Vertebral column', 'Spinal column', 'Backbone'] },
+  {
+    id: 'vertebrae',
+    name: 'Vertebrae',
+    aliases: ['Vertebra', 'Spine', 'Vertebral column', 'Spinal column', 'Backbone'],
+  },
   { id: 'clavicle', name: 'Clavicle', aliases: ['Collarbone', 'Collar bone'] },
   { id: 'scapula', name: 'Scapula', aliases: ['Shoulder blade'] },
   { id: 'sternum', name: 'Sternum', aliases: ['Breastbone', 'Breast bone'] },

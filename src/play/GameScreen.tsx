@@ -67,7 +67,11 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
 
   // Multiple choice: four names for the flag on screen, and the ones already ruled out for it.
   const region =
-    game.board.kind === 'flags' ? game.board.region : game.board.kind === 'map' ? game.board.outlines?.region : undefined
+    game.board.kind === 'flags'
+      ? game.board.region
+      : game.board.kind === 'map'
+        ? game.board.outlines?.region
+        : undefined
   const outlines = useOutlines(isOutline && game.board.kind === 'map' ? game.board.outlines?.load : undefined)
   const options = useMemo(
     () => (isChoice && target ? choicesFor(target, game.places, 4, region) : []),
@@ -147,6 +151,7 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
         {game.board.kind === 'map' && !(isOutline && !finished) && (
           <MapStage
             load={game.board.load}
+            globe={game.board.globe}
             places={game.places}
             found={found}
             latest={latest}

@@ -25,7 +25,15 @@ export function TableBoard({
   columns,
   aspect = 1,
   spacerAfter,
-  cell, found, latest, missed, wrong, highlight, labels, onPick }: Props) {
+  cell,
+  found,
+  latest,
+  missed,
+  wrong,
+  highlight,
+  labels,
+  onPick,
+}: Props) {
   const cells = places.map((p) => ({ place: p, ...cell(p.id) }))
   const rows = Math.max(...cells.map((c) => c.row))
   const SPACER = 0.4
@@ -35,9 +43,7 @@ export function TableBoard({
     '--aspect': aspect,
     // Rows of height the board must fit, counting the spacer as a short row.
     '--row-units': spacerAfter ? rows - 1 + SPACER : rows,
-    gridTemplateRows: spacerAfter
-      ? `repeat(${spacerAfter}, var(--cell)) calc(var(--cell) * ${SPACER})`
-      : undefined,
+    gridTemplateRows: spacerAfter ? `repeat(${spacerAfter}, var(--cell)) calc(var(--cell) * ${SPACER})` : undefined,
   } as CSSProperties
   return (
     <div className="table-scroll">

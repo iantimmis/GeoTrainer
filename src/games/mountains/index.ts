@@ -1,5 +1,6 @@
 import type { FeatureCollection } from 'geojson'
 import type { GameDefinition, Place } from '../../game/types'
+import { loadOverlayGlobe } from '../globe'
 import { loadWorldOverlay } from '../worldOverlay'
 
 /** The world's best-known mountain ranges, outlined by Natural Earth. */
@@ -71,6 +72,10 @@ export const mountainGames: GameDefinition[] = [
       load: async () => {
         const { default: ranges } = await import('../../data/mountains.json')
         return loadWorldOverlay(ranges as unknown as FeatureCollection, { bright: true })
+      },
+      globe: async () => {
+        const { default: ranges } = await import('../../data/mountains.json')
+        return loadOverlayGlobe(ranges as unknown as FeatureCollection, { bright: true })
       },
     },
   },
