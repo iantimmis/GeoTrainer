@@ -246,3 +246,13 @@
     height: 2.75rem;
   }
 }
+
+.map-lines {
+  fill: none;
+  stroke: var(--text-dim);
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}

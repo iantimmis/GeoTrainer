@@ -28,6 +28,8 @@ export interface MapData {
   contextOnTop?: boolean
   /** Draw open shapes brighter, for thin areas (e.g. mountain ranges) that must stand out from the land around them. */
   bright?: boolean
+  /** Lines drawn over everything and never clickable, e.g. constellation stick figures. */
+  lines?: string
 }
 
 /** A complete set the player has to name, start to finish. */

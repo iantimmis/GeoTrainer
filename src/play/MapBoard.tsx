@@ -116,7 +116,10 @@ export function MapBoard({ map, places, found, latest, missed, wrong, highlight,
         </defs>
         <g transform={`translate(${view.x} ${view.y}) scale(${view.k})`}>
           <g mask="url(#map-fade-x)">
-            <g mask="url(#map-fade-y)">{layer(map.shapes, map.context, map.contextOnTop)}</g>
+            <g mask="url(#map-fade-y)">
+              {layer(map.shapes, map.context, map.contextOnTop)}
+              {map.lines && <path className="map-lines" d={map.lines} />}
+            </g>
           </g>
           {map.insets?.map(({ source, label }) => source && <path key={label} className="inset-source" d={source} />)}
           {map.insets?.map(({ label, box: [x, y, w, h], shapes, context }) => (
