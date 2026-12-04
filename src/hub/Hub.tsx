@@ -187,6 +187,7 @@ export function Hub() {
       <section className="hub-intro">
         <div className="intro-main">
           <h2 className="intro-title">Train your memory.</h2>
+          <p className="intro-sub">Trivia night starts here.</p>
           <RandomGame />
         </div>
         <LatestMedals />
