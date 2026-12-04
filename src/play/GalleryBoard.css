@@ -48,12 +48,12 @@
     opacity 300ms var(--ease-out);
 }
 
-/* Unnamed pictures are flat silhouettes in the terrain colour; hard mode hides them entirely. */
-.gallery-slot.is-open .gallery-image {
+/* Unnamed pictures are flat silhouettes in the terrain colour, shown in full, or hidden entirely. */
+.gallery-board.is-silhouette .gallery-slot.is-open .gallery-image {
   filter: brightness(0) invert(27%) sepia(14%) saturate(900%) hue-rotate(185deg);
 }
 
-.no-silhouettes .gallery-slot.is-open .gallery-image {
+.gallery-board.is-none .gallery-slot.is-open .gallery-image {
   opacity: 0;
 }
 

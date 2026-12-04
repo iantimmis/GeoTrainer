@@ -59,7 +59,14 @@ export interface GameDefinition {
    * One region of a family of games (Countries, Capitals, Flags): the hub
    * shows the family once and the game page lets you switch region.
    */
-  region?: { family: string; label: string }
+  region?: {
+    family: string
+    label: string
+    /** The game holding the whole family (World, All); unset means a label of "World" marks it. */
+    whole?: boolean
+    /** What one part of the family is called: "continent" unless given. */
+    unit?: string
+  }
   /** What the input asks for, e.g. "state" → "Type a state". */
   noun: string
   places: Place[]
@@ -92,6 +99,8 @@ export type Board =
       imageUrl: (id: string) => string
       /** Short label on each slot, e.g. "#025". */
       label: (id: string) => string
+      /** Easy shows each picture, Normal its silhouette, Hard nothing; otherwise silhouettes until Hard. */
+      picturesByLevel?: boolean
     }
   | {
       kind: 'table'

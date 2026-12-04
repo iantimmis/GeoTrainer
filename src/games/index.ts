@@ -38,9 +38,15 @@ export function findGame(id: string): GameDefinition | undefined {
   return games.find((g) => g.id === id)
 }
 
-/** The other regions of a game's family, World first, or just the game itself. */
+/** Whether a game is the whole of its family: the World, or All. */
+export const isWhole = (game: GameDefinition) => !!game.region && (game.region.whole ?? game.region.label === 'World')
+
+/** What one part of a game's family is called, e.g. "continent" or "generation". */
+export const unitOf = (game: GameDefinition) => regionsOf(game).find((g) => g.region?.unit)?.region?.unit ?? 'continent'
+
+/** The other regions of a game's family, the whole first, or just the game itself. */
 export function regionsOf(game: GameDefinition): GameDefinition[] {
   if (!game.region) return [game]
   const family = games.filter((g) => g.region?.family === game.region?.family)
-  return [...family.filter((g) => g.region?.label === 'World'), ...family.filter((g) => g.region?.label !== 'World')]
+  return [...family.filter(isWhole), ...family.filter((g) => !isWhole(g))]
 }

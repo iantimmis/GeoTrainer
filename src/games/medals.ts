@@ -1,14 +1,14 @@
 import { levels, type Level } from '../game/modes'
 import { medalsOf, type Medal } from '../game/records'
 import type { GameDefinition } from '../game/types'
-import { regionsOf } from '.'
+import { isWhole, regionsOf } from '.'
 
 const own = (g: GameDefinition) => medalsOf(g.id, g.places.length)
 
 /** A family's World game and its continents, or nothing for a game on its own. */
 function familyOf(game: GameDefinition) {
   const regions = regionsOf(game)
-  const world = regions.find((g) => g.region?.label === 'World')
+  const world = regions.find(isWhole)
   if (!world || regions.length < 2) return undefined
   return { world, parts: regions.filter((g) => g !== world) }
 }
@@ -31,7 +31,7 @@ export function medalsFor(game: GameDefinition): Set<Medal> {
   return medals
 }
 
-/** How many continents have a level's medal, World counting for all of them; undefined outside a family. */
+/** How many parts (continents, generations) have a level's medal, the whole counting for all; undefined outside a family. */
 export function coverageFor(game: GameDefinition, level: Level): { done: number; of: number } | undefined {
   const family = familyOf(game)
   if (!family) return undefined

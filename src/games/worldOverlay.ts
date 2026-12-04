@@ -15,7 +15,10 @@ const MIN_VISIBLE_AREA = 60
  * world map, with the world's land as context: under them, or over them when
  * the areas are water and the coastline should stay crisp.
  */
-export async function loadWorldOverlay(areas: FeatureCollection, { landOnTop = false, bright = false } = {}): Promise<MapData> {
+export async function loadWorldOverlay(
+  areas: FeatureCollection,
+  { landOnTop = false, bright = false } = {},
+): Promise<MapData> {
   const { default: raw } = await import('world-atlas/land-50m.json')
   const topology = raw as unknown as Topology<{ land: GeometryCollection }>
   const land = feature(topology, topology.objects.land)

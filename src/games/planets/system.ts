@@ -26,24 +26,51 @@ const planets: Body[] = [
   { name: 'Mercury', x: 112, r: 6 },
   { name: 'Venus', x: 150, r: 11 },
   { name: 'Earth', x: 195, r: 12, moons: [['Moon', 5, ['The Moon', 'Luna']]] },
-  { name: 'Mars', x: 240, r: 8, moons: [['Phobos', 2.5], ['Deimos', 2.5]] },
+  {
+    name: 'Mars',
+    x: 240,
+    r: 8,
+    moons: [
+      ['Phobos', 2.5],
+      ['Deimos', 2.5],
+    ],
+  },
   {
     name: 'Jupiter',
     x: 330,
     r: 46,
-    moons: [['Io', 5], ['Europa', 4.5], ['Ganymede', 6.5], ['Callisto', 6]],
+    moons: [
+      ['Io', 5],
+      ['Europa', 4.5],
+      ['Ganymede', 6.5],
+      ['Callisto', 6],
+    ],
   },
   {
     name: 'Saturn',
     x: 480,
     r: 36,
-    moons: [['Mimas', 3.5], ['Enceladus', 3.5], ['Tethys', 4], ['Dione', 4], ['Rhea', 4.5], ['Titan', 6.5], ['Iapetus', 4.5]],
+    moons: [
+      ['Mimas', 3.5],
+      ['Enceladus', 3.5],
+      ['Tethys', 4],
+      ['Dione', 4],
+      ['Rhea', 4.5],
+      ['Titan', 6.5],
+      ['Iapetus', 4.5],
+    ],
   },
   {
     name: 'Uranus',
     x: 620,
     r: 24,
-    moons: [['Miranda', 3.5], ['Ariel', 4], ['Umbriel', 4], ['Titania', 4.5], ['Oberon', 4.5]],
+    moons: [
+      ['Miranda', 3.5],
+      ['Ariel', 4],
+      ['Umbriel', 4],
+      ['Titania', 4.5],
+      ['Oberon', 4.5],
+    ],
   },
   { name: 'Neptune', x: 730, r: 23, moons: [['Triton', 5]] },
   { name: 'Pluto', aliases: ['Pluto (dwarf planet)'], x: 820, r: 4, moons: [['Charon', 3.5]] },
@@ -82,7 +109,9 @@ export function drawSystem(): MapData {
     // A thin stem joins the planet to its column of moons.
     const bottom = top + (moons.length - 1) * MOON_GAP
     context += `M${p.x - 0.6},${PLANET_Y + p.r} H${p.x + 0.6} V${bottom} H${p.x - 0.6} Z`
-    moons.forEach(([name, r], i) => shapes.push({ id: id(name), d: circle(p.x, top + i * MOON_GAP, Math.max(r, MIN_MOON)) }))
+    moons.forEach(([name, r], i) =>
+      shapes.push({ id: id(name), d: circle(p.x, top + i * MOON_GAP, Math.max(r, MIN_MOON)) }),
+    )
   }
   return { width: W, height: H, shapes, context }
 }
