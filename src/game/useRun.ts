@@ -19,7 +19,7 @@ interface Options {
 /** Drives one run of a game: answers, wrong tries, the clock and records. */
 export function useRun(game: GameDefinition, { mode, level, pickTarget }: Options) {
   const total = game.places.length
-  const rules = useMemo(() => rulesFor(level, total), [level, total])
+  const rules = useMemo(() => rulesFor(level, total, mode), [level, total, mode])
   const index = useMemo(() => buildAnswerIndex(game.places), [game])
   const [run, dispatch] = useReducer(runReducer, total, initialRun)
   const [typed, setTyped] = useState('')

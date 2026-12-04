@@ -179,7 +179,7 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
             order={order}
             flagUrl={game.board.flagUrl}
             found={found}
-            current={isClick ? undefined : target}
+            current={isClick || isDrag ? undefined : target}
             latest={latest}
             missed={shownMissed}
             wrong={wrong}
