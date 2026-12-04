@@ -868,3 +868,452 @@
   font-size: 0.875rem;
   color: var(--text-faint);
 }
+
+/* ---------- 11 to 13: Resume and Genre columns, with progress over time ---------- */
+.hx .hm-wordmark.is-small {
+  font-size: 2rem;
+}
+
+.hx-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-5);
+  flex-wrap: wrap;
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--rule-strong);
+}
+
+.hx-player {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+}
+
+.hx-level {
+  font-family: var(--font-clock);
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.hx-level strong {
+  font-size: 2rem;
+  color: var(--gold);
+  margin-left: var(--space-1);
+}
+
+.hx-xp {
+  display: flex;
+  gap: 3px;
+  margin-left: calc(-1 * var(--space-3));
+}
+
+.hx-xp span {
+  width: 1.75rem;
+  height: 6px;
+  background: var(--rule-strong);
+  border-radius: 1px;
+}
+
+.hx-xp span.is-on {
+  background: var(--gold);
+}
+
+.hx-stat {
+  color: var(--text-dim);
+}
+
+.hx-stat strong {
+  font-family: var(--font-clock);
+  font-size: 1.5rem;
+  color: var(--text-strong);
+  margin-right: 2px;
+}
+
+.hx-stat.is-streak strong {
+  color: var(--behind);
+}
+
+/* Hero */
+.hx-hero {
+  display: grid;
+  grid-template-columns: 1fr 24rem;
+  gap: var(--space-7);
+  align-items: stretch;
+  padding: var(--space-6) 0;
+  border-bottom: 1px solid var(--rule-strong);
+}
+
+.hx-hero-main {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.hx-hero-title {
+  font-size: clamp(3rem, 6.5vw, 5.25rem);
+  font-weight: 700;
+  text-transform: uppercase;
+  line-height: 0.88;
+}
+
+.hx-hero-meta {
+  margin-top: var(--space-3);
+  font-size: 1.125rem;
+  color: var(--text-dim);
+}
+
+.hx-goal {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-5) 0;
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--gold);
+  background: color-mix(in oklab, var(--gold), var(--ground) 92%);
+}
+
+.hx-goal span {
+  display: grid;
+  font-size: 1.125rem;
+}
+
+.hx-goal strong {
+  font-family: var(--font-clock);
+  font-size: 0.875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+/* Week chart */
+.hx-weeks {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.hx-weeks figcaption {
+  color: var(--text-dim);
+}
+
+.hx-weeks figcaption strong {
+  font-family: var(--font-clock);
+  font-size: 2.5rem;
+  color: var(--gold);
+  margin-right: var(--space-1);
+}
+
+.hx-weeks-bars {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: var(--space-2);
+  min-height: 11rem;
+  margin-top: var(--space-3);
+  border-bottom: 1px solid var(--rule-strong);
+}
+
+.hx-week {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 3px;
+  position: relative;
+  padding-bottom: 1.4rem;
+}
+
+.hx-week-bar {
+  width: 100%;
+  background: color-mix(in oklab, var(--ahead), var(--ground) 45%);
+  border-radius: 2px 2px 0 0;
+}
+
+.hx-week:last-child .hx-week-bar {
+  background: var(--ahead);
+}
+
+.hx-week-medals {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hx-week-medals span {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+.hx-week-label {
+  position: absolute;
+  bottom: 0;
+  font-size: 0.75rem;
+  color: var(--text-faint);
+}
+
+/* Segmented medal bar */
+.hx-mbar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3px;
+  margin-top: var(--space-1);
+}
+
+.hx-mbar span {
+  height: 5px;
+  border-radius: 1px;
+  background: var(--rule);
+}
+
+.hx-mbar .is-easy.is-won {
+  background: #c98a52;
+}
+.hx-mbar .is-normal.is-won {
+  background: #c3ccd8;
+}
+.hx-mbar .is-hard.is-won {
+  background: var(--gold);
+}
+.hx-mbar .is-star.is-won {
+  background: #8fd8ff;
+}
+
+.hx-genres {
+  margin-top: var(--space-6);
+}
+
+.hx-genres .hm-bar {
+  height: 6px;
+  border-radius: 1px;
+}
+
+.hx-genres .hm-genre-game {
+  padding: var(--space-3) var(--space-2);
+  margin: 0 calc(-1 * var(--space-2));
+}
+
+.hx-next {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: 0.875rem;
+  color: var(--text-dim);
+}
+
+/* Trophy road */
+.hx-rank {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  color: var(--text-dim);
+}
+
+.hx-rank strong {
+  font-family: var(--font-clock);
+  font-size: 1.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.hx-road {
+  position: relative;
+  height: 10px;
+  margin: var(--space-7) var(--space-4) var(--space-7);
+  background: var(--rule);
+  border-radius: 5px;
+}
+
+.hx-road-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: linear-gradient(90deg, #c98a52, var(--gold));
+  border-radius: 5px;
+}
+
+.hx-milestone {
+  position: absolute;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  background: var(--ground);
+  border: 2px solid var(--rule-strong);
+  border-radius: 50%;
+}
+
+.hx-milestone.is-reached {
+  border-color: var(--gold);
+  background: var(--gold);
+}
+
+.hx-milestone-name,
+.hx-milestone-at {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.hx-milestone-name {
+  bottom: 1.4rem;
+  font-family: var(--font-clock);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.hx-milestone.is-reached .hx-milestone-name {
+  color: var(--gold);
+}
+
+.hx-milestone-at {
+  top: 1.4rem;
+  font-size: 0.8rem;
+  color: var(--text-faint);
+}
+
+.hx-road-you {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  padding: 2px 8px;
+  font-family: var(--font-clock);
+  font-weight: 700;
+  color: var(--ground);
+  background: var(--text-strong);
+  border-radius: 3px;
+}
+
+.hx-recent ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.hx-recent li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.hx-recent-what strong {
+  margin-right: var(--space-1);
+}
+
+.hx-recent-when {
+  font-size: 0.875rem;
+  color: var(--text-faint);
+}
+
+/* Quest board */
+.hx-chips {
+  display: flex;
+  gap: var(--space-6);
+  margin: 0;
+}
+
+.hx-chips dt {
+  font-size: 0.8125rem;
+  color: var(--text-faint);
+}
+
+.hx-chips dd {
+  margin: 0;
+  font-family: var(--font-clock);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.hx-chips small {
+  font-size: 1rem;
+  color: var(--text-faint);
+}
+
+.hx-chips div:nth-child(2) dd {
+  color: var(--behind);
+}
+
+.hx-quest {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-2);
+  margin: 0 calc(-1 * var(--space-2));
+  border-bottom: 1px solid var(--rule);
+}
+
+.hx-quest:hover {
+  background: var(--panel);
+}
+
+.hx-quest span {
+  display: grid;
+  font-size: 0.875rem;
+  color: var(--text-dim);
+}
+
+.hx-quest strong {
+  font-size: 1.0625rem;
+  color: var(--text);
+}
+
+.hx-cal-title {
+  margin-top: var(--space-5);
+}
+
+.hx-cal {
+  display: grid;
+  grid-template-rows: repeat(7, 0.95rem);
+  grid-auto-columns: 0.95rem;
+  justify-content: start;
+  grid-auto-flow: column;
+  gap: 3px;
+  margin-top: var(--space-3);
+}
+
+.hx-cal span,
+.hx-cal-key span {
+  aspect-ratio: 1;
+  border-radius: 2px;
+  background: var(--rule);
+}
+
+.hx-cal .is-1,
+.hx-cal-key .is-1 {
+  background: color-mix(in oklab, var(--ahead), var(--ground) 60%);
+}
+
+.hx-cal .is-2 {
+  background: var(--ahead-deep);
+}
+
+.hx-cal .is-3,
+.hx-cal-key .is-3 {
+  background: var(--gold);
+}
+
+.hx-cal-key {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  font-size: 0.8125rem;
+  color: var(--text-faint);
+}
+
+.hx-cal-key span {
+  display: inline-block;
+  width: 0.7rem;
+}
