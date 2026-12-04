@@ -5,6 +5,7 @@ import { capitalGames } from './capitals'
 import { cellGames } from './cell'
 import { constellationGames } from './constellations'
 import { countryGames } from './countries'
+import { dinosaurGames } from './dinosaurs'
 import { elementGames } from './elements'
 import { flagGames } from './flags'
 import { languageGames } from './languages'
@@ -39,6 +40,7 @@ export const games: GameDefinition[] = [
   ...teethGames,
   ...planetGames,
   ...cellGames,
+  ...dinosaurGames,
   ...constellationGames,
 ]
 

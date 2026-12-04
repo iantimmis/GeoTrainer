@@ -1,0 +1,50 @@
+export type Period = 'Triassic' | 'Jurassic' | 'Cretaceous'
+
+/** Well-known dinosaurs: name, the period it lived in, its group, and roughly when (millions of years ago). */
+export const dinosaurs: [name: string, period: Period, group: string, mya: number][] = [
+  ['Eoraptor', 'Triassic', 'Early dinosaur', 231],
+  ['Herrerasaurus', 'Triassic', 'Early dinosaur', 230],
+  ['Plateosaurus', 'Triassic', 'Prosauropod', 214],
+  ['Coelophysis', 'Triassic', 'Theropod', 210],
+  ['Dilophosaurus', 'Jurassic', 'Theropod', 193],
+  ['Megalosaurus', 'Jurassic', 'Theropod', 166],
+  ['Brachiosaurus', 'Jurassic', 'Sauropod', 154],
+  ['Ceratosaurus', 'Jurassic', 'Theropod', 153],
+  ['Stegosaurus', 'Jurassic', 'Stegosaur', 152],
+  ['Kentrosaurus', 'Jurassic', 'Stegosaur', 152],
+  ['Diplodocus', 'Jurassic', 'Sauropod', 152],
+  ['Apatosaurus', 'Jurassic', 'Sauropod', 152],
+  ['Brontosaurus', 'Jurassic', 'Sauropod', 151],
+  ['Allosaurus', 'Jurassic', 'Theropod', 150],
+  ['Archaeopteryx', 'Jurassic', 'Early bird', 150],
+  ['Compsognathus', 'Jurassic', 'Theropod', 150],
+  ['Utahraptor', 'Cretaceous', 'Raptor', 130],
+  ['Iguanodon', 'Cretaceous', 'Ornithopod', 125],
+  ['Baryonyx', 'Cretaceous', 'Spinosaur', 125],
+  ['Microraptor', 'Cretaceous', 'Raptor', 120],
+  ['Deinonychus', 'Cretaceous', 'Raptor', 112],
+  ['Giganotosaurus', 'Cretaceous', 'Theropod', 98],
+  ['Spinosaurus', 'Cretaceous', 'Spinosaur', 97],
+  ['Argentinosaurus', 'Cretaceous', 'Sauropod', 94],
+  ['Maiasaura', 'Cretaceous', 'Hadrosaur', 77],
+  ['Parasaurolophus', 'Cretaceous', 'Hadrosaur', 76],
+  ['Velociraptor', 'Cretaceous', 'Raptor', 75],
+  ['Protoceratops', 'Cretaceous', 'Ceratopsian', 75],
+  ['Oviraptor', 'Cretaceous', 'Theropod', 75],
+  ['Styracosaurus', 'Cretaceous', 'Ceratopsian', 75],
+  ['Carnotaurus', 'Cretaceous', 'Theropod', 71],
+  ['Gallimimus', 'Cretaceous', 'Ostrich mimic', 70],
+  ['Therizinosaurus', 'Cretaceous', 'Theropod', 70],
+  ['Tyrannosaurus', 'Cretaceous', 'Tyrannosaur', 67],
+  ['Triceratops', 'Cretaceous', 'Ceratopsian', 67],
+  ['Ankylosaurus', 'Cretaceous', 'Ankylosaur', 67],
+  ['Pachycephalosaurus', 'Cretaceous', 'Bone-head', 67],
+  ['Edmontosaurus', 'Cretaceous', 'Hadrosaur', 67],
+]
+
+/** Nicknames and short forms that also count. */
+export const dinosaurAliases: Record<string, string[]> = {
+  Tyrannosaurus: ['T. rex', 'T rex', 'Trex', 'Tyrannosaurus rex'],
+  Velociraptor: ['Raptor'],
+  Brontosaurus: ['Thunder lizard'],
+}
