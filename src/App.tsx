@@ -4,6 +4,7 @@ import { modesFor } from './game/modes'
 import { lastPlayed } from './game/records'
 import { findGame } from './games'
 import { Hub } from './hub/Hub'
+import { HomeMockup, homeDesign } from './hub/HomeMockups'
 import { GameScreen } from './play/GameScreen'
 
 export default function App() {
@@ -14,7 +15,7 @@ export default function App() {
     window.scrollTo(0, 0)
   }, [page])
   const game = route.name === 'play' ? findGame(route.gameId) : undefined
-  if (!game || route.name !== 'play') return <Hub />
+  if (!game || route.name !== 'play') return homeDesign ? <HomeMockup /> : <Hub />
   // A bare game link opens in the mode and level last played, or Type on Easy.
   const last = lastPlayed(game.id, game.places.length)
   const wanted = route.mode ?? last?.mode ?? 'type'
