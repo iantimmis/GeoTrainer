@@ -290,7 +290,7 @@ function GenreShelves({ shelves }: { shelves: Shelf[] }) {
   const design = genreDesign()
   const [tab, setTab] = useState(shelves[0]?.group)
 
-  if (design === 6 || design === 7) return <BentoPreview look={design === 6 ? 1 : 2} />
+  if (design >= 6 && design <= 9) return <BentoPreview look={design % 2 === 0 ? 1 : 2} stack={design >= 8} />
 
   if (design === 4) {
     const open = shelves.find((s) => s.group === tab) ?? shelves[0]
@@ -361,9 +361,9 @@ function fakeMedals(name: string): Set<Medal> {
 const tileColumns = (n: number) => (n >= 9 ? 3 : n >= 5 ? 2 : 1)
 
 /** Design preview only: ~200 invented games in ~40 categories, as bento tiles grouped by family. */
-function BentoPreview({ look }: { look: 1 | 2 }) {
+function BentoPreview({ look, stack = false }: { look: 1 | 2; stack?: boolean }) {
   return (
-    <main className={`bento is-b${look}`} id="games">
+    <main className={`bento is-b${look}${stack ? ' is-stack' : ''}`} id="games">
       {fakeFamilies.map((family) => {
         const all = family.categories.flatMap((c) => c.games)
         const got = all.reduce((n, [name]) => n + fakeMedals(name).size, 0)
@@ -377,7 +377,7 @@ function BentoPreview({ look }: { look: 1 | 2 }) {
             </header>
             <div className="bento-grid">
               {family.categories.map((cat) => {
-                const cols = tileColumns(cat.games.length)
+                const cols = stack ? 4 : tileColumns(cat.games.length)
                 const rows = Math.ceil(cat.games.length / cols)
                 const catGot = cat.games.reduce((n, [name]) => n + fakeMedals(name).size, 0)
                 const of = cat.games.length * 4
@@ -385,7 +385,9 @@ function BentoPreview({ look }: { look: 1 | 2 }) {
                   <section
                     key={cat.name}
                     className="bento-tile"
-                    style={{ gridColumn: `span ${cols}`, gridRow: `span ${rows + 2}` } as CSSProperties}
+                    style={
+                      stack ? undefined : ({ gridColumn: `span ${cols}`, gridRow: `span ${rows + 2}` } as CSSProperties)
+                    }
                   >
                     <header className="bento-tile-head">
                       <h3 className="bento-tile-title">{cat.name}</h3>
