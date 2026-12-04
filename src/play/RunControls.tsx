@@ -137,7 +137,7 @@ function SentenceControls(props: Props) {
   const region = game.region?.label === 'World' ? 'the world' : spelled(game.region?.label ?? '')
   return (
     <div className="run-controls">
-      <p className="choice-sentence">
+      <div className="choice-sentence">
         Name{' '}
         {family ? (
           <Dropdown
@@ -172,7 +172,7 @@ function SentenceControls(props: Props) {
           buttonClassName="choice-word"
           wide
         />
-      </p>
+      </div>
       <p className="choice-rules">
         {modes.find((m) => m.id === mode)?.blurb} {describeLevel(level, mode)}
       </p>

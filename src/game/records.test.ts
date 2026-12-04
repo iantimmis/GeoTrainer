@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { awardMedals, getRecord, isBetter, lastPlayed, medalsOf, recordRun } from './records'
+import { awardMedals, getRecord, isBetter, lastPlayed, medalsOf, recentWins, recordRun } from './records'
 
 const memory = new Map<string, string>()
 beforeEach(() => {
@@ -42,5 +42,15 @@ describe('records', () => {
     recordRun('us', 'drag', 'normal', { correct: 50, total: 50, ms: 1 })
     recordRun('us', 'drag', 'hard', { correct: 49, total: 50, ms: 1 })
     expect([...medalsOf('us', 50)]).toEqual(['normal'])
+  })
+
+  it('keeps when each medal was won, newest first', () => {
+    awardMedals('us', 'click', 'easy', { correct: 50, total: 50, ms: 1, misses: 1 }, 1000)
+    awardMedals('us', 'click', 'normal', { correct: 50, total: 50, ms: 1, misses: 0 }, 2000)
+    expect(recentWins(5)).toEqual([
+      { gameId: 'us', medal: 'star', at: 2000 },
+      { gameId: 'us', medal: 'normal', at: 2000 },
+      { gameId: 'us', medal: 'easy', at: 1000 },
+    ])
   })
 })
