@@ -9,5 +9,5 @@ it('formats like a speedrun timer', () => {
 })
 
 it('formats a record as score then time', () => {
-  expect(formatRecord({ correct: 43, total: 50, ms: 372_000 })).toBe('43/50 · 6:12.00')
+  expect(formatRecord({ correct: 43, total: 50, ms: 372_000 })).toBe('43/50 in 6:12.00')
 })

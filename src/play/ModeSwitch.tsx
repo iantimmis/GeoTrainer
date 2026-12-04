@@ -24,8 +24,8 @@ export function ModeSwitch({ game, mode, level, locked }: Props) {
   if (locked) {
     return (
       <p className="mode-label">
-        {game.region && `${game.region.label} · `}
-        {modes.find((m) => m.id === mode)?.label} · {levels.find((l) => l.id === level)?.label}
+        {game.region && `${game.region.label} / `}
+        {modes.find((m) => m.id === mode)?.label} / {levels.find((l) => l.id === level)?.label}
       </p>
     )
   }
