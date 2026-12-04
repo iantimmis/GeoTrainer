@@ -1,5 +1,6 @@
 import type { GameDefinition } from '../game/types'
 import { boneGames } from './bones'
+import { brainGames } from './brain'
 import { capitalGames } from './capitals'
 import { constellationGames } from './constellations'
 import { countryGames } from './countries'
@@ -32,6 +33,7 @@ export const games: GameDefinition[] = [
   ...boneGames,
   ...muscleGames,
   ...organGames,
+  ...brainGames,
   ...planetGames,
   ...constellationGames,
 ]
