@@ -19,9 +19,9 @@ const LEGACY_KEY = 'geotrainer:bests'
 export type Medal = Level | 'star'
 export const MEDALS: Medal[] = ['easy', 'normal', 'hard', 'star']
 export const MEDAL_NAMES: Record<Medal, string> = {
-  easy: 'Bronze',
-  normal: 'Silver',
-  hard: 'Gold',
+  easy: 'Bronze medal',
+  normal: 'Silver medal',
+  hard: 'Gold medal',
   star: 'Perfect star',
 }
 
