@@ -125,7 +125,7 @@ export const countryGames: GameDefinition[] = [
     id,
     title: `Countries of ${name}`,
     group: 'Geography',
-    region: { family: 'Countries', label },
+    region: { family: 'Countries by name', label },
     noun: 'country',
     places,
     board: {
@@ -139,7 +139,7 @@ export const countryGames: GameDefinition[] = [
     id: 'world',
     title: 'Every country in the world',
     group: 'Geography',
-    region: { family: 'Countries', label: 'World' },
+    region: { family: 'Countries by name', label: 'World' },
     noun: 'country',
     places: countries,
     board: {

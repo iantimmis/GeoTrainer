@@ -21,7 +21,7 @@ async function loadLanguageMap(): Promise<MapData> {
 export const languageGames: GameDefinition[] = [
   {
     id: 'languages',
-    title: 'World languages by country',
+    title: 'Countries by language',
     group: 'Geography',
     noun: 'language',
     places: languageNames.map((name) => ({
