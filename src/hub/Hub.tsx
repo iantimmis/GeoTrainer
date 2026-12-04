@@ -1,3 +1,4 @@
+import { SITE_NAME } from '../app/brand'
 import { hrefFor } from '../app/router'
 import { lastPlayed, lastRegion, MEDALS, recentWins, type Medal } from '../game/records'
 import { formatRecord } from '../game/time'
@@ -138,6 +139,30 @@ function LatestMedals() {
   )
 }
 
+/** Design preview only: ?hero=1 or 4, with r for a Random game button. */
+function heroVariant() {
+  const v = new URLSearchParams(window.location.search).get('hero') ?? ''
+  return { style: v.startsWith('4') ? 'minimal' : v.startsWith('1') ? 'punchy' : '', random: v.endsWith('r') }
+}
+
+function RandomGame() {
+  const go = () => {
+    const game = games[Math.floor(Math.random() * games.length)]
+    window.location.assign(hrefFor({ name: 'play', gameId: game.id }))
+  }
+  return (
+    <button type="button" className="intro-go is-random" onClick={go}>
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+        <rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" strokeWidth="2" />
+        <circle cx="8.5" cy="8.5" r="1.6" fill="currentColor" />
+        <circle cx="15.5" cy="15.5" r="1.6" fill="currentColor" />
+        <circle cx="12" cy="12" r="1.6" fill="currentColor" />
+      </svg>
+      Random game
+    </button>
+  )
+}
+
 /** The home page: an intro, your rank on the trophy road, your latest medals, and every game by genre. */
 export function Hub() {
   const list = rows()
@@ -151,10 +176,11 @@ export function Hub() {
     .map((group) => ({ group, list: list.filter((r) => r.group === group) }))
     .filter((s) => s.list.length)
 
+  const hero = heroVariant()
   return (
     <div className="hub">
       <header className="hub-top">
-        <h1 className="wordmark">MemTrainer</h1>
+        {hero.style === 'minimal' ? <span /> : <h1 className="wordmark">{SITE_NAME}</h1>}
         <p className="hub-rank">
           <strong>{rank.name}</strong>
           {next && (
@@ -167,47 +193,64 @@ export function Hub() {
 
       <TrophyRoad won={won} total={total} />
 
-      <section className="hub-intro">
-        <div className="intro-main">
-          <h2 className="intro-title">How many can you name?</h2>
-          <p className="intro-lede">
-            Countries, flags, bones, elements, presidents, Pokémon. Pick a set, name every one against the clock, and
-            win medals as you get better. {list.length} games, {names.toLocaleString('en-US')} names to learn.
-          </p>
-          <ol className="intro-steps">
-            <li>
-              <span className="step-n tabular">1</span>
-              <strong>Pick a set</strong>
-              <span>Type, click, drag or pick names on a map, a wall of flags or a skeleton.</span>
-            </li>
-            <li>
-              <span className="step-n tabular">2</span>
-              <strong>Name them all</strong>
-              <span>Easy has no clock. Normal and Hard give you seconds a name.</span>
-            </li>
-            <li>
-              <span className="step-n tabular">3</span>
-              <strong>Win medals</strong>
-              <span className="step-medals">
-                {MEDAL_KEYS.map(({ medal, how }) => (
-                  <span key={medal}>
-                    <MedalIcon medal={medal} won size="sm" />
-                    {how.replace('Finish on ', '').replace('Finish with no wrong picks', 'No mistakes')}
-                  </span>
-                ))}
-              </span>
-            </li>
-          </ol>
-          <button
-            type="button"
-            className="intro-go"
-            onClick={() => document.getElementById('games')?.scrollIntoView({ behavior: 'smooth' })}
-          >
-            Pick a game
-          </button>
-        </div>
-        <LatestMedals />
-      </section>
+      {hero.style ? (
+        <section className={`hub-intro is-${hero.style}`}>
+          <div className="intro-main">
+            {hero.style === 'minimal' ? (
+              <h1 className="intro-name">{SITE_NAME}</h1>
+            ) : (
+              <>
+                <h2 className="intro-title">Train your memory.</h2>
+                <p className="intro-sub">Map it, name it, master it.</p>
+              </>
+            )}
+            {hero.random && <RandomGame />}
+          </div>
+          <LatestMedals />
+        </section>
+      ) : (
+        <section className="hub-intro">
+          <div className="intro-main">
+            <h2 className="intro-title">How many can you name?</h2>
+            <p className="intro-lede">
+              Countries, flags, bones, elements, presidents, Pokémon. Pick a set, name every one against the clock, and
+              win medals as you get better. {list.length} games, {names.toLocaleString('en-US')} names to learn.
+            </p>
+            <ol className="intro-steps">
+              <li>
+                <span className="step-n tabular">1</span>
+                <strong>Pick a set</strong>
+                <span>Type, click, drag or pick names on a map, a wall of flags or a skeleton.</span>
+              </li>
+              <li>
+                <span className="step-n tabular">2</span>
+                <strong>Name them all</strong>
+                <span>Easy has no clock. Normal and Hard give you seconds a name.</span>
+              </li>
+              <li>
+                <span className="step-n tabular">3</span>
+                <strong>Win medals</strong>
+                <span className="step-medals">
+                  {MEDAL_KEYS.map(({ medal, how }) => (
+                    <span key={medal}>
+                      <MedalIcon medal={medal} won size="sm" />
+                      {how.replace('Finish on ', '').replace('Finish with no wrong picks', 'No mistakes')}
+                    </span>
+                  ))}
+                </span>
+              </li>
+            </ol>
+            <button
+              type="button"
+              className="intro-go"
+              onClick={() => document.getElementById('games')?.scrollIntoView({ behavior: 'smooth' })}
+            >
+              Pick a game
+            </button>
+          </div>
+          <LatestMedals />
+        </section>
+      )}
 
       <main className="genres" id="games">
         {shelves.map(({ group, list }) => {
