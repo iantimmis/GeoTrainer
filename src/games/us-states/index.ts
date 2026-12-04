@@ -4,7 +4,7 @@ import { usStates } from './places'
 
 export const usStatesGame: GameDefinition = {
   id: 'us-states',
-  title: 'All 50 US states',
+  title: 'US states',
   group: 'Geography',
   noun: 'state',
   places: usStates,
