@@ -43,6 +43,7 @@ export function MapBoard({
   // Dots keep their size on screen as the map zooms, so they stop covering their neighbours.
   const markerRadius = (map.markerRadius ?? map.width / 140) / view.k
   const mapWidth = map.mapWidth ?? map.width
+  const sky = map.sky
   const stateOf = (id: string) =>
     found.has(id) ? 'is-found' : missed.has(id) ? 'is-missed' : skipped?.has(id) ? 'is-skipped' : 'is-open'
   const classFor = (id: string) =>
@@ -100,7 +101,7 @@ export function MapBoard({
     <div className="map-viewport">
       <svg
         ref={svg}
-        className={`map-board${borders ? '' : ' no-borders'}${onPick ? ' is-pickable' : ''}${zoomed ? ' is-zoomed' : ''}${map.bright ? ' is-bright' : ''}`}
+        className={`map-board${borders ? '' : ' no-borders'}${onPick ? ' is-pickable' : ''}${zoomed ? ' is-zoomed' : ''}${map.bright ? ' is-bright' : ''}${sky ? ' is-sky' : ''}`}
         data-board="map"
         viewBox={`0 0 ${map.width} ${map.height}`}
         role="img"
@@ -125,6 +126,14 @@ export function MapBoard({
             <stop offset="0.97" stopColor="#fff" />
             <stop offset="1" stopColor="#000" />
           </linearGradient>
+          <radialGradient id="sky-gradient" cx="0.5" cy="0.5" r="0.62">
+            <stop offset="0" stopColor="#16213f" />
+            <stop offset="0.55" stopColor="#0c1429" />
+            <stop offset="1" stopColor="#050913" />
+          </radialGradient>
+          <filter id="sky-glow" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="2.2" />
+          </filter>
           <mask id="map-fade-x" maskUnits="userSpaceOnUse">
             <rect width={mapWidth} height={map.height} fill="url(#fade-x)" />
           </mask>
@@ -133,12 +142,39 @@ export function MapBoard({
           </mask>
         </defs>
         <g transform={`translate(${view.x} ${view.y}) scale(${view.k})`}>
-          <g mask="url(#map-fade-x)">
-            <g mask="url(#map-fade-y)">
-              {layer(map.shapes, map.context, map.contextOnTop)}
-              {map.lines && <path className="map-lines" d={map.lines} />}
+          {sky ? (
+            <>
+              <path className="sky-backdrop" d={sky.outline} />
+              {layer(map.shapes, map.context)}
+              <g className="sky-stars" aria-hidden="true">
+                {sky.stars.map(({ r, color, d }) => (
+                  <path
+                    key={`${r} ${color}`}
+                    d={d}
+                    stroke={color}
+                    strokeWidth={r * 2}
+                    className={r >= 1.5 ? 'is-bright' : undefined}
+                  />
+                ))}
+              </g>
+              <g className="sky-figures" aria-hidden="true">
+                {sky.figures.map(({ id, d }) => (
+                  <g key={id} className={`sky-figure ${stateOf(id)}${id === latest ? ' is-latest' : ''}`}>
+                    <path className="sky-figure-glow" d={d} />
+                    <path className="sky-figure-line" d={d} />
+                  </g>
+                ))}
+              </g>
+              <path className="sky-rim" d={sky.outline} />
+            </>
+          ) : (
+            <g mask="url(#map-fade-x)">
+              <g mask="url(#map-fade-y)">
+                {layer(map.shapes, map.context, map.contextOnTop)}
+                {map.lines && <path className="map-lines" d={map.lines} />}
+              </g>
             </g>
-          </g>
+          )}
           {map.insets?.map(({ source, label }) => source && <path key={label} className="inset-source" d={source} />)}
           {map.insets?.map(({ label, box: [x, y, w, h], shapes, context }) => (
             <g key={label} className="map-inset">

@@ -72,6 +72,19 @@ const aliases: Record<string, string[]> = {
   'Coma Berenices': ["Berenice's Hair"],
 }
 
+/** A star's colour from its B-V index: hot blue-white through white to cool orange. */
+function tint(bv: number): string {
+  if (bv < 0) return '#cbdcff'
+  if (bv < 0.3) return '#e4ecff'
+  if (bv < 0.6) return '#fbf8ff'
+  if (bv < 1) return '#fff1d8'
+  if (bv < 1.4) return '#ffdcb0'
+  return '#ffc490'
+}
+
+/** Brighter stars (lower magnitude) are drawn bigger. */
+const radiusFor = (mag: number) => Math.round(Math.max(0.5, 2.4 - mag * 0.36) * 4) / 4
+
 async function loadAll(): Promise<Constellation[]> {
   const { default: data } = await import('../../data/constellations.json')
   return data as unknown as Constellation[]
@@ -79,11 +92,12 @@ async function loadAll(): Promise<Constellation[]> {
 
 /**
  * The whole sky on one map, mirrored east to west so it looks as it does
- * from the ground. The set's constellations are findable regions with their
- * stick figures drawn on top; the rest of the sky is context.
+ * from the ground: real stars down to magnitude 5.4, the set's constellations
+ * as findable regions with their stick figures over the stars, and the rest
+ * of the sky as context.
  */
 async function loadSky(inSet: (c: Constellation) => boolean): Promise<MapData> {
-  const all = await loadAll()
+  const [all, { default: catalog }] = await Promise.all([loadAll(), import('../../data/stars.json')])
   const projection = geoNaturalEarth1()
     .reflectX(true)
     .fitExtent(
@@ -95,17 +109,29 @@ async function loadSky(inSet: (c: Constellation) => boolean): Promise<MapData> {
     )
   const path = geoPath(projection)
   const shapes: MapData['shapes'] = []
+  const figures: { id: string; d: string }[] = []
   let context = ''
-  let lines = ''
   for (const c of all) {
     const region: MultiPolygon = { type: 'MultiPolygon', coordinates: c.bounds }
     const d = path(region) ?? ''
     if (inSet(c)) {
       shapes.push({ id: c.id, d })
-      lines += path({ type: 'MultiLineString', coordinates: c.lines }) ?? ''
+      figures.push({ id: c.id, d: path({ type: 'MultiLineString', coordinates: c.lines }) ?? '' })
     } else context += d
   }
-  return { width: WIDTH, height: HEIGHT, shapes, context, lines }
+  const batches = new Map<string, { r: number; color: string; d: string }>()
+  for (const [lon, lat, mag, bv] of catalog as [number, number, number, number][]) {
+    const at = projection([lon, lat])
+    if (!at) continue
+    const r = radiusFor(mag)
+    const color = tint(bv)
+    const key = `${r} ${color}`
+    const batch = batches.get(key) ?? batches.set(key, { r, color, d: '' }).get(key)!
+    batch.d += `M${at[0].toFixed(1)} ${at[1].toFixed(1)}h0`
+  }
+  const stars = [...batches.values()].sort((a, b) => a.r - b.r)
+  const outline = path({ type: 'Sphere' }) ?? ''
+  return { width: WIDTH, height: HEIGHT, shapes, context, sky: { outline, stars, figures } }
 }
 
 const placeOf = (c: { id: string; name: string }): Place => ({

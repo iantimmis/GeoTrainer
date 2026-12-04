@@ -26,7 +26,7 @@ pnpm build      # static site in dist/
 
 The country list in `src/data/countries.ts` is generated; edit `scripts/gen-countries.mjs` and run `node scripts/gen-countries.mjs`.
 
-Map data: [us-atlas](https://github.com/topojson/us-atlas) and [world-atlas](https://github.com/topojson/world-atlas) (Natural Earth). Flags: [flag-icons](https://github.com/lipis/flag-icons) (MIT).
+Map data: [us-atlas](https://github.com/topojson/us-atlas) and [world-atlas](https://github.com/topojson/world-atlas) (Natural Earth). Flags: [flag-icons](https://github.com/lipis/flag-icons) (MIT). Stars: [d3-celestial](https://github.com/ofrohn/d3-celestial) (BSD-3-Clause, © 2015 Olaf Frohn), from the HYG database.
 
 ## Design
 

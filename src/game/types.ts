@@ -32,6 +32,21 @@ export interface MapData {
   bright?: boolean
   /** Lines drawn over everything and never clickable, e.g. constellation stick figures. */
   lines?: string
+  /** Draw the map as a night sky: the sphere's outline, its stars, and each place's figure coloured by its state. */
+  sky?: SkyData
+}
+
+export interface SkyData {
+  /** Outline of the whole sky, filled as the backdrop. */
+  outline: string
+  /**
+   * Stars batched by size and colour, faintest first. Each path is a run of
+   * dots (zero-length round-capped lines), so `r` is a radius in screen pixels
+   * and stars keep their size as the map zooms.
+   */
+  stars: { r: number; color: string; d: string }[]
+  /** Each place's stick figure, drawn over the stars. */
+  figures: { id: string; d: string }[]
 }
 
 /**
