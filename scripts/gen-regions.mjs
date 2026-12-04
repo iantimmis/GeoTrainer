@@ -94,6 +94,65 @@ const area = (ring) =>
   ) / 2
 const round = (ring) => ring.map(([x, y]) => [Math.round(x * 100) / 100, Math.round(y * 100) / 100])
 
+const signed = (ring) =>
+  ring.reduce((s, [x, y], i) => s + x * ring[(i + 1) % ring.length][1] - ring[(i + 1) % ring.length][0] * y, 0) / 2
+
+/**
+ * Joins polygons into one shape by dropping the borders they share. Natural
+ * Earth's neighbours share exact vertices, so a shared edge shows up once in
+ * each direction and both copies cancel; the edges left over are chained back
+ * into rings. A ring wound the other way is a hole, kept in the shape around it.
+ */
+function dissolve(polys) {
+  const key = ([x, y]) => `${x.toFixed(6)},${y.toFixed(6)}`
+  const edges = new Map()
+  for (const poly of polys)
+    for (const ring of poly)
+      for (let i = 1; i < ring.length; i++) {
+        const [a, b] = [key(ring[i - 1]), key(ring[i])]
+        if (a === b) continue
+        if (edges.has(`${b}|${a}`)) edges.delete(`${b}|${a}`)
+        else edges.set(`${a}|${b}`, ring[i - 1])
+      }
+  const from = new Map()
+  for (const k of edges.keys()) {
+    const [a, b] = k.split('|')
+    from.set(a, [...(from.get(a) ?? []), b])
+  }
+  const point = new Map([...edges].map(([k, p]) => [k.split('|')[0], p]))
+  const rings = []
+  for (const start of from.keys()) {
+    while (from.get(start)?.length) {
+      const ring = []
+      let at = start
+      do {
+        ring.push(point.get(at))
+        at = from.get(at).pop()
+      } while (at !== start && from.get(at)?.length)
+      ring.push(ring[0])
+      if (ring.length >= 4) rings.push(ring)
+    }
+  }
+  // Outer rings come out the way Natural Earth winds them; holes the other way.
+  const outers = rings.filter((r) => signed(r) < 0).map((r) => [r])
+  for (const hole of rings.filter((r) => signed(r) > 0)) {
+    const [x, y] = hole[0]
+    const around = outers.find(([o]) => inside(o, x, y))
+    if (around) around.push(hole)
+  }
+  return outers
+}
+
+/** Whether a point is inside a ring, by counting crossings. */
+function inside(ring, x, y) {
+  let hit = false
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [[xi, yi], [xj, yj]] = [ring[i], ring[j]]
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) hit = !hit
+  }
+  return hit
+}
+
 function polygons(geometry) {
   return geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates
 }
@@ -101,7 +160,7 @@ function polygons(geometry) {
 const [input] = process.argv.slice(2)
 const all = JSON.parse(readFileSync(input, 'utf8')).features
 
-for (const { a3, out, tolerance, minArea, merge = {}, drop = [] } of COUNTRIES) {
+for (const { a3, out, tolerance, minArea, merge = {}, drop = [], dissolve: join = false } of COUNTRIES) {
   const byName = new Map()
   for (const f of all) {
     const p = f.properties
@@ -109,7 +168,8 @@ for (const { a3, out, tolerance, minArea, merge = {}, drop = [] } of COUNTRIES) 
     const name = merge[p.name] ?? p.name
     byName.set(name, [...(byName.get(name) ?? []), ...polygons(f.geometry)])
   }
-  const features = [...byName].map(([name, polys]) => {
+  const features = [...byName].map(([name, parts]) => {
+    const polys = join ? dissolve(parts) : parts
     const biggest = Math.max(...polys.map((p) => area(p[0])))
     const kept = polys
       .filter((p) => area(p[0]) >= minArea || area(p[0]) === biggest)
