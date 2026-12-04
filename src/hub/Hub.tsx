@@ -283,11 +283,35 @@ function ShelfHead({ group, list, icon = false }: Shelf & { icon?: boolean }) {
   )
 }
 
-const accent = (group: string) => ({ '--genre': GENRE_ACCENT[group] ?? 'var(--gold)' }) as CSSProperties
+/** Design preview only: each invented category as a genre, coloured by its family. */
+const FAKE_ACCENT: Record<string, string> = Object.fromEntries(
+  fakeFamilies.flatMap((f) => f.categories.map((c) => [c.name, f.accent])),
+)
+
+function fakeShelves(): Shelf[] {
+  return fakeFamilies.flatMap((f) =>
+    f.categories.map((c) => ({
+      group: c.name,
+      list: c.games.map(([title, n]) => ({
+        game: games[0],
+        title,
+        group: c.name,
+        size: `${n} names`,
+        medals: fakeMedals(title),
+      })),
+    })),
+  )
+}
+
+const accent = (group: string) =>
+  ({ '--genre': GENRE_ACCENT[group] ?? FAKE_ACCENT[group] ?? 'var(--gold)' }) as CSSProperties
 
 /** Every game by genre; the design preview flag picks how the genres are set apart. */
-function GenreShelves({ shelves }: { shelves: Shelf[] }) {
-  const design = genreDesign()
+function GenreShelves({ shelves: real }: { shelves: Shelf[] }) {
+  const flag = genreDesign()
+  // ?genres=10 and 11: designs 1 and 2 with the invented ~200-game catalogue.
+  const design = flag === 10 || flag === 11 ? flag - 9 : flag
+  const shelves = flag === 10 || flag === 11 ? fakeShelves() : real
   const [tab, setTab] = useState(shelves[0]?.group)
 
   if (design >= 6 && design <= 9) return <BentoPreview look={design % 2 === 0 ? 1 : 2} stack={design >= 8} />
