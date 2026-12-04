@@ -348,3 +348,20 @@ export const countryCurrency: Record<string, string> = {
   ZMB: 'ZMW',
   ZWE: 'ZWG',
 }
+
+/** Everyday names beyond the ISO code and, where it is unique, the bare unit ("yen", "rupiah"). */
+export const currencyAliases: Record<string, string[]> = {
+  USD: ['US dollar', 'American dollar'],
+  GBP: ['Pound sterling', 'Sterling', 'UK pound'],
+  CNY: ['Renminbi', 'RMB'],
+  XOF: ['CFA franc', 'West African franc'],
+  XAF: ['Central African franc'],
+  XCD: ['East Caribbean dollar'],
+  BAM: ['Convertible mark', 'Bosnian mark'],
+  TWD: ['Taiwan dollar', 'Taiwanese dollar'],
+  ILS: ['Shekel', 'New shekel', 'Israeli shekel'],
+  KRW: ['Korean won'],
+  ZWG: ['ZiG'],
+  SZL: ['Swazi lilangeni'],
+  VND: ['Dong', 'Vietnamese dong'],
+}
