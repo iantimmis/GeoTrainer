@@ -8,6 +8,7 @@ import { flagGames } from './flags'
 import { languageGames } from './languages'
 import { mountainGames } from './mountains'
 import { muscleGames } from './muscles'
+import { organGames } from './organs'
 import { planetGames } from './planets'
 import { pokemonGames } from './pokemon'
 import { presidentGames } from './presidents'
@@ -30,6 +31,7 @@ export const games: GameDefinition[] = [
   ...elementGames,
   ...boneGames,
   ...muscleGames,
+  ...organGames,
   ...planetGames,
   ...constellationGames,
 ]
