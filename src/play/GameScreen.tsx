@@ -4,6 +4,7 @@ import type { Level, Mode } from '../game/modes'
 import type { GameDefinition } from '../game/types'
 import { useClock, useRun } from '../game/useRun'
 import { BackLink } from './BackLink'
+import { regionsOf } from '../games'
 import { choicesFor } from './choices'
 import { DragTray } from './DragTray'
 import { FlagBoard } from './FlagBoard'
@@ -13,6 +14,7 @@ import { MapStage } from './MapStage'
 import { MEDAL_NAMES, medalsOf, rememberRegion, type RunRecord } from '../game/records'
 import { Medals } from './Medals'
 import { ModeSwitch } from './ModeSwitch'
+import { ControlsMockup, mockDesign, SetupBoard } from './ControlsMockups'
 import { OutlineShape } from './OutlineBoard'
 import { RecallBoard } from './RecallBoard'
 import { useOutlines } from './useOutlines'
@@ -120,6 +122,7 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
     if (!finished) input.current?.focus()
   }, [finished])
 
+  const regionsCount = regionsOf(game).length
   const names = new Map(game.places.map((p) => [p.id, p.name]))
   const hints = new Map(game.places.map((p) => [p.id, p.hint]))
   const latest = run.splits.at(-1)?.id
@@ -159,7 +162,8 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
   return (
     <div className={`game game-${run.status} game-mode-${mode}`}>
       <section className={`game-board is-${isRecall ? 'recall' : game.board.kind}`} aria-label="Board">
-        {isOutline && !finished && (
+        {mockDesign === 5 && run.status === 'ready' && <SetupBoard game={game} mode={mode} level={level} />}
+        {isOutline && !finished && mockDesign !== 5 && (
           <div className="outline-stage">
             <OutlineShape key={target} className="outline-shape" paths={target ? outlines?.get(target) : undefined} />
           </div>
@@ -174,7 +178,7 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
             group={game.board.kind === 'map' ? game.board.outlines?.region : undefined}
           />
         )}
-        {game.board.kind === 'map' && !(isOutline && !finished) && !isRecall && (
+        {game.board.kind === 'map' && !(isOutline && !finished) && !isRecall && !(mockDesign === 5 && run.status === 'ready') && (
           <MapStage
             load={game.board.load}
             globe={game.board.globe}
@@ -246,8 +250,12 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
       <aside className="run-panel">
         <header className="run-head">
           <BackLink />
-          <h1 className="run-title">{game.title}</h1>
-          <ModeSwitch game={game} mode={mode} level={level} locked={run.status === 'running'} />
+          {!(mockDesign === 3 && run.status !== 'running' && regionsCount > 1) && <h1 className="run-title">{game.title}</h1>}
+          {mockDesign && run.status !== 'running' ? (
+            <ControlsMockup game={game} mode={mode} level={level} />
+          ) : (
+            <ModeSwitch game={game} mode={mode} level={level} locked={run.status === 'running'} />
+          )}
         </header>
 
         <div className="run-live">
@@ -263,7 +271,7 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
               {best === undefined ? 'No best yet' : `Best ${formatRecord(best)}`}
             </span>
           </div>
-          <div className="run-medals">
+          <div className="run-medals" hidden={!!mockDesign}>
             {/* Read after the run is saved, so a medal it won shows straight away. */}
             <Medals key={newMedals.join()} earned={medalsOf(game.id, game.places.length)} />
           </div>
