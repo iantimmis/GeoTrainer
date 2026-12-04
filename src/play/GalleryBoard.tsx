@@ -8,6 +8,8 @@ interface Props {
   found: ReadonlySet<string>
   latest?: string
   missed: ReadonlySet<string>
+  /** Places never reached when the run ended: drawn gray, apart from the wrong ones. */
+  skipped?: ReadonlySet<string>
   wrong?: string
   highlight?: string
   /** Show each picture's silhouette before it is named; hard mode hides them. */
@@ -24,6 +26,7 @@ export function GalleryBoard({
   found,
   latest,
   missed,
+  skipped,
   wrong,
   highlight,
   silhouettes,
@@ -35,7 +38,13 @@ export function GalleryBoard({
       aria-label={`${found.size} of ${places.length} named`}
     >
       {places.map((p) => {
-        const state = found.has(p.id) ? 'is-found' : missed.has(p.id) ? 'is-missed' : 'is-open'
+        const state = found.has(p.id)
+          ? 'is-found'
+          : missed.has(p.id)
+            ? 'is-missed'
+            : skipped?.has(p.id)
+              ? 'is-skipped'
+              : 'is-open'
         const classes = [
           'gallery-slot',
           state,

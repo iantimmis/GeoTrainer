@@ -58,6 +58,11 @@
   animation: recall-flood 900ms var(--ease-out);
 }
 
+.recall-slot.is-skipped {
+  color: var(--text-dim);
+  background: var(--skipped-deep);
+}
+
 .recall-slot.is-missed {
   color: var(--text);
   background: var(--behind-deep);

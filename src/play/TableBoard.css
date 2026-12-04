@@ -115,6 +115,11 @@
   color: color-mix(in oklab, var(--text-strong), transparent 30%);
 }
 
+.table-cell.is-skipped .table-button {
+  color: var(--text-dim);
+  background: var(--skipped-deep);
+}
+
 .table-cell.is-missed .table-button {
   color: var(--text);
   background: repeating-linear-gradient(

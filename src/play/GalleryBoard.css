@@ -57,6 +57,18 @@
   opacity: 0;
 }
 
+.gallery-slot.is-skipped .gallery-image {
+  opacity: 0.5;
+}
+
+.gallery-slot.is-skipped {
+  border-bottom-color: var(--skipped-deep);
+}
+
+.gallery-slot.is-skipped .gallery-name {
+  color: var(--skipped);
+}
+
 .gallery-slot.is-missed .gallery-image {
   opacity: 0.5;
 }
