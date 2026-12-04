@@ -3,7 +3,7 @@ import { hrefFor } from '../app/router'
 import { describeLevel, levels, modes, modesFor, type Level, type Mode } from '../game/modes'
 import { getRecord, type Medal } from '../game/records'
 import type { GameDefinition } from '../game/types'
-import { regionsOf } from '../games'
+import { isWhole, regionsOf, unitOf } from '../games'
 import { coverageFor, medalsFor } from '../games/medals'
 import { Dropdown, type DropdownOption } from './Dropdown'
 import { MedalIcon } from './MedalIcon'
@@ -48,12 +48,14 @@ function useChoices({ game, mode, level }: Props) {
   const offered = modes.filter((m) => modesFor(game.board).includes(m.id))
   const medals = medalsFor(game)
   const family = regions.length > 1
+  const pictures = game.board.kind === 'gallery' && !!game.board.picturesByLevel
+  const units = `${unitOf(game)}s`
 
   /** What a level's medal needs, or that it is won. */
   const medalStatus = (l: Level) => {
     if (medals.has(l)) return `${MEDAL_OF[l]} won.`
     const cover = coverageFor(game, l)
-    if (cover && cover.done > 0) return `${cover.done} of ${cover.of} continents have ${MEDAL_OF[l].toLowerCase()}.`
+    if (cover && cover.done > 0) return `${cover.done} of ${cover.of} ${units} have ${MEDAL_OF[l].toLowerCase()}.`
     return `Finish it for ${MEDAL_OF[l].toLowerCase()}.`
   }
 
@@ -81,7 +83,7 @@ function useChoices({ game, mode, level }: Props) {
     const record = getRecord(game.id, mode, l.id, game.places.length)
     return {
       id: l.id,
-      label: `${l.label}: ${describeLevel(l.id, mode)} ${medalStatus(l.id)}`,
+      label: `${l.label}: ${describeLevel(l.id, mode, pictures)} ${medalStatus(l.id)}`,
       content: (
         <span className="choice-level">
           <MedalIcon medal={l.id} won={medals.has(l.id)} />
@@ -90,13 +92,13 @@ function useChoices({ game, mode, level }: Props) {
             {record ? `${record.correct}/${record.total}` : 'No best'}
           </span>
           <span className="choice-note">
-            {describeLevel(l.id, mode)} {medalStatus(l.id)}
+            {describeLevel(l.id, mode, pictures)} {medalStatus(l.id)}
           </span>
         </span>
       ),
     }
   })
-  return { go, regions, family, offered, medals, medalStatus, regionOptions, modeOptions, levelOptions }
+  return { go, regions, family, pictures, offered, medals, medalStatus, regionOptions, modeOptions, levelOptions }
 }
 
 /** Each medal named, with how it is won or that it is. */
@@ -111,7 +113,7 @@ function MedalLegend({ game, medals }: { game: GameDefinition; medals: ReadonlyS
             <MedalIcon medal={medal} won={won} />
             <span className="medal-key-name">{name}</span>
             <span className="medal-key-how">
-              {won ? 'Won' : cover && cover.done > 0 ? `${how}: ${cover.done} of ${cover.of} continents` : how}
+              {won ? 'Won' : cover && cover.done > 0 ? `${how}: ${cover.done} of ${cover.of} ${unitOf(game)}s` : how}
             </span>
           </li>
         )
@@ -120,21 +122,28 @@ function MedalLegend({ game, medals }: { game: GameDefinition; medals: ReadonlyS
   )
 }
 
-/** Regions add up to the World rather than to more medals. */
-function WorldNote({ show }: { show: boolean }) {
-  return show ? (
+/** Parts add up to the whole (World, All) rather than to more medals. */
+function WorldNote({ game, show }: { game: GameDefinition; show: boolean }) {
+  if (!show) return null
+  const whole = regionsOf(game).find(isWhole)?.region?.label === 'World' ? 'the World' : 'All'
+  const unit = unitOf(game)
+  return (
     <p className="world-note">
-      Finish the World on a difficulty and every continent gets that medal too. Finish every continent and the World
-      gets it.
+      Finish {whole} on a difficulty and every {unit} gets that medal too. Finish every {unit} and {whole} gets it.
     </p>
-  ) : null
+  )
 }
 
 /** "Name the world by clicking places on Easy": three words you can change, then the medals and how to win them. */
 function SentenceControls(props: Props) {
   const { game, mode, level } = props
-  const { go, family, medals, regionOptions, modeOptions, levelOptions } = useChoices(props)
-  const region = game.region?.label === 'World' ? 'the world' : spelled(game.region?.label ?? '')
+  const { go, family, pictures, medals, regionOptions, modeOptions, levelOptions } = useChoices(props)
+  const region =
+    game.region?.label === 'World'
+      ? 'the world'
+      : game.region?.label === 'All'
+        ? 'all of them'
+        : spelled(game.region?.label ?? '')
   return (
     <div className="run-controls">
       <div className="choice-sentence">
@@ -174,10 +183,10 @@ function SentenceControls(props: Props) {
         />
       </div>
       <p className="choice-rules">
-        {modes.find((m) => m.id === mode)?.blurb} {describeLevel(level, mode)}
+        {modes.find((m) => m.id === mode)?.blurb} {describeLevel(level, mode, pictures)}
       </p>
       <MedalLegend game={game} medals={medals} />
-      <WorldNote show={family} />
+      <WorldNote game={game} show={family} />
     </div>
   )
 }
@@ -185,7 +194,7 @@ function SentenceControls(props: Props) {
 /** Region, Mode and Difficulty as three labelled pickers in a row, with the medals in one line underneath. */
 function PickerControls(props: Props) {
   const { game, mode, level } = props
-  const { go, family, offered, medals, regionOptions, modeOptions, levelOptions } = useChoices(props)
+  const { go, family, pictures, offered, medals, regionOptions, modeOptions, levelOptions } = useChoices(props)
   return (
     <div className="run-controls">
       <div className={`choice-pickers${family ? ' has-region' : ''}`}>
@@ -240,7 +249,7 @@ function PickerControls(props: Props) {
         </div>
       </div>
       <p className="choice-rules">
-        {modes.find((m) => m.id === mode)?.blurb} {describeLevel(level, mode)}
+        {modes.find((m) => m.id === mode)?.blurb} {describeLevel(level, mode, pictures)}
       </p>
       <p className="medal-line">
         <span className="medal-line-icons" aria-hidden="true">
@@ -253,7 +262,7 @@ function PickerControls(props: Props) {
           Hard. Finish without a wrong pick for the star.
         </span>
       </p>
-      <WorldNote show={family} />
+      <WorldNote game={game} show={family} />
     </div>
   )
 }

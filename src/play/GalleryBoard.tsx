@@ -12,13 +12,13 @@ interface Props {
   skipped?: ReadonlySet<string>
   wrong?: string
   highlight?: string
-  /** Show each picture's silhouette before it is named; hard mode hides them. */
-  silhouettes: boolean
+  /** How an unnamed picture shows: in full, as a silhouette, or not at all. */
+  reveal: 'picture' | 'silhouette' | 'none'
   /** When set, open slots can be clicked. */
   onPick?: (id: string) => void
 }
 
-/** Numbered slots in set order; each picture is a silhouette until named, then shows in full. */
+/** Numbered slots in set order; each picture shows in full, as a silhouette or not at all until named. */
 export function GalleryBoard({
   places,
   imageUrl,
@@ -29,14 +29,11 @@ export function GalleryBoard({
   skipped,
   wrong,
   highlight,
-  silhouettes,
+  reveal,
   onPick,
 }: Props) {
   return (
-    <ol
-      className={`gallery-board${silhouettes ? '' : ' no-silhouettes'}`}
-      aria-label={`${found.size} of ${places.length} named`}
-    >
+    <ol className={`gallery-board is-${reveal}`} aria-label={`${found.size} of ${places.length} named`}>
       {places.map((p) => {
         const state = found.has(p.id)
           ? 'is-found'

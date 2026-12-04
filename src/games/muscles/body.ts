@@ -41,12 +41,23 @@ const p = (s: Side, dx: number, y: number): Pt => s([[dx, y]])[0]
 
 function silhouette(mid: number): string {
   const torso = polygon([
-    [mid - 80, 170], [mid + 80, 170], [mid + 82, 260], [mid + 62, 400], [mid + 74, 462],
-    [mid - 74, 462], [mid - 62, 400], [mid - 82, 260],
+    [mid - 80, 170],
+    [mid + 80, 170],
+    [mid + 82, 260],
+    [mid + 62, 400],
+    [mid + 74, 462],
+    [mid - 74, 462],
+    [mid - 62, 400],
+    [mid - 82, 260],
   ])
   return (
     ellipse([mid, 75], 44, 55) +
-    polygon([[mid - 20, 118], [mid + 20, 118], [mid + 22, 176], [mid - 22, 176]]) +
+    polygon([
+      [mid - 20, 118],
+      [mid + 20, 118],
+      [mid + 22, 176],
+      [mid - 22, 176],
+    ]) +
     torso +
     both(
       mid,
@@ -64,27 +75,194 @@ function silhouette(mid: number): string {
 /** Muscles seen from the front, then from the back. Later shapes sit on top of earlier ones. */
 const front: [string, string][] = [
   ['sternocleidomastoid', both(FRONT, (s) => band(p(s, 20, 124), p(s, 6, 170), 8))],
-  ['pectoralis-major', both(FRONT, (s) => polygon(s([[4, 190], [60, 182], [78, 198], [74, 232], [56, 256], [28, 262], [4, 252]])))],
-  ['deltoid', both(FRONT, (s) => polygon(s([[64, 174], [86, 172], [100, 188], [104, 222], [96, 252], [84, 236], [74, 200]])))],
-  ['serratus-anterior', both(FRONT, (s) => polygon(s([[58, 266], [76, 244], [78, 292], [62, 300]])))],
-  ['rectus-abdominis', both(FRONT, (s) => polygon(s([[3, 268], [26, 268], [24, 418], [3, 424]])))],
-  ['external-oblique', both(FRONT, (s) => polygon(s([[30, 276], [56, 304], [74, 304], [62, 398], [30, 418]])))],
+  [
+    'pectoralis-major',
+    both(FRONT, (s) =>
+      polygon(
+        s([
+          [4, 190],
+          [60, 182],
+          [78, 198],
+          [74, 232],
+          [56, 256],
+          [28, 262],
+          [4, 252],
+        ]),
+      ),
+    ),
+  ],
+  [
+    'deltoid',
+    both(FRONT, (s) =>
+      polygon(
+        s([
+          [64, 174],
+          [86, 172],
+          [100, 188],
+          [104, 222],
+          [96, 252],
+          [84, 236],
+          [74, 200],
+        ]),
+      ),
+    ),
+  ],
+  [
+    'serratus-anterior',
+    both(FRONT, (s) =>
+      polygon(
+        s([
+          [58, 266],
+          [76, 244],
+          [78, 292],
+          [62, 300],
+        ]),
+      ),
+    ),
+  ],
+  [
+    'rectus-abdominis',
+    both(FRONT, (s) =>
+      polygon(
+        s([
+          [3, 268],
+          [26, 268],
+          [24, 418],
+          [3, 424],
+        ]),
+      ),
+    ),
+  ],
+  [
+    'external-oblique',
+    both(FRONT, (s) =>
+      polygon(
+        s([
+          [30, 276],
+          [56, 304],
+          [74, 304],
+          [62, 398],
+          [30, 418],
+        ]),
+      ),
+    ),
+  ],
   ['biceps', both(FRONT, (s) => band(p(s, 92, 248), p(s, 100, 330), 20))],
   ['brachioradialis', both(FRONT, (s) => band(p(s, 102, 350), p(s, 112, 440), 13))],
-  ['adductors', both(FRONT, (s) => polygon(s([[4, 456], [22, 462], [26, 560], [16, 604], [6, 520]])))],
-  ['quadriceps', both(FRONT, (s) => polygon(s([[24, 462], [66, 454], [72, 520], [62, 640], [44, 664], [30, 642], [26, 560]])))],
+  [
+    'adductors',
+    both(FRONT, (s) =>
+      polygon(
+        s([
+          [4, 456],
+          [22, 462],
+          [26, 560],
+          [16, 604],
+          [6, 520],
+        ]),
+      ),
+    ),
+  ],
+  [
+    'quadriceps',
+    both(FRONT, (s) =>
+      polygon(
+        s([
+          [24, 462],
+          [66, 454],
+          [72, 520],
+          [62, 640],
+          [44, 664],
+          [30, 642],
+          [26, 560],
+        ]),
+      ),
+    ),
+  ],
   ['sartorius', both(FRONT, (s) => band(p(s, 64, 458), p(s, 22, 650), 9))],
   ['tibialis-anterior', both(FRONT, (s) => band(p(s, 50, 704), p(s, 40, 856), 11))],
 ]
 
 const back: [string, string][] = [
-  ['latissimus-dorsi', both(BACK, (s) => polygon(s([[30, 248], [76, 212], [82, 252], [68, 330], [44, 398], [6, 404], [6, 330]])))],
-  ['trapezius', both(BACK, (s) => polygon(s([[0, 132], [18, 150], [80, 176], [62, 198], [28, 250], [0, 330]])))],
-  ['deltoid', both(BACK, (s) => polygon(s([[64, 180], [86, 172], [100, 188], [104, 222], [96, 252], [82, 230], [72, 200]])))],
+  [
+    'latissimus-dorsi',
+    both(BACK, (s) =>
+      polygon(
+        s([
+          [30, 248],
+          [76, 212],
+          [82, 252],
+          [68, 330],
+          [44, 398],
+          [6, 404],
+          [6, 330],
+        ]),
+      ),
+    ),
+  ],
+  [
+    'trapezius',
+    both(BACK, (s) =>
+      polygon(
+        s([
+          [0, 132],
+          [18, 150],
+          [80, 176],
+          [62, 198],
+          [28, 250],
+          [0, 330],
+        ]),
+      ),
+    ),
+  ],
+  [
+    'deltoid',
+    both(BACK, (s) =>
+      polygon(
+        s([
+          [64, 180],
+          [86, 172],
+          [100, 188],
+          [104, 222],
+          [96, 252],
+          [82, 230],
+          [72, 200],
+        ]),
+      ),
+    ),
+  ],
   ['triceps', both(BACK, (s) => band(p(s, 90, 236), p(s, 98, 336), 22))],
   ['gluteus-maximus', both(BACK, (s) => ellipse(p(s, 34, 470), 34, 38))],
-  ['hamstrings', both(BACK, (s) => polygon(s([[10, 514], [64, 506], [66, 580], [56, 650], [40, 662], [20, 650], [12, 580]])))],
-  ['soleus', both(BACK, (s) => polygon(s([[24, 772], [58, 772], [52, 850], [44, 868], [34, 850]])))],
+  [
+    'hamstrings',
+    both(BACK, (s) =>
+      polygon(
+        s([
+          [10, 514],
+          [64, 506],
+          [66, 580],
+          [56, 650],
+          [40, 662],
+          [20, 650],
+          [12, 580],
+        ]),
+      ),
+    ),
+  ],
+  [
+    'soleus',
+    both(BACK, (s) =>
+      polygon(
+        s([
+          [24, 772],
+          [58, 772],
+          [52, 850],
+          [44, 868],
+          [34, 850],
+        ]),
+      ),
+    ),
+  ],
   ['gastrocnemius', both(BACK, (s) => ellipse(p(s, 40, 742), 22, 52))],
 ]
 

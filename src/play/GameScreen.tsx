@@ -219,7 +219,13 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
             skipped={skipped}
             wrong={wrong}
             highlight={hover}
-            silhouettes={rules.borders}
+            reveal={
+              game.board.picturesByLevel
+                ? ({ easy: 'picture', normal: 'silhouette', hard: 'none' } as const)[level]
+                : rules.borders
+                  ? 'silhouette'
+                  : 'none'
+            }
             onPick={(isClick || isDrag) && !finished ? pick : undefined}
           />
         )}

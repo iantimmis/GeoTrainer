@@ -7,7 +7,9 @@ const [game] = presidentGames
 
 it('covers all 47 terms with 45 people', () => {
   expect(presidents.length).toBe(45)
-  expect(presidents.flatMap(([, terms]) => terms).sort((a, b) => a - b)).toEqual(Array.from({ length: 47 }, (_, i) => i + 1))
+  expect(presidents.flatMap(([, terms]) => terms).sort((a, b) => a - b)).toEqual(
+    Array.from({ length: 47 }, (_, i) => i + 1),
+  )
 })
 
 it('accepts surnames only where they name one president', () => {

@@ -28,3 +28,9 @@ it('offers Blank map for countries as a typed mode', () => {
   expect(modesFor({ kind: 'map' })).not.toContain('blank')
   expect(describeLevel('easy', 'blank')).toBe('No time limit.')
 })
+
+it('describes what a picture gallery shows on each level', () => {
+  expect(describeLevel('easy', 'type', true)).toBe('No time limit. Pictures shown.')
+  expect(describeLevel('normal', 'click', true)).toBe('8 seconds a place. 3 tries each. Silhouettes only.')
+  expect(describeLevel('hard', 'type', true)).toBe('4 seconds a place. No pictures.')
+})

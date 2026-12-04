@@ -44,16 +44,20 @@ export const levels: { id: Level; label: string }[] = [
 const isMultipleChoice = (mode?: Mode) => mode === 'choice' || mode === 'outline'
 
 /** One-line summary of a level's rules in a mode, for the picker. */
-export function describeLevel(level: Level, mode?: Mode): string {
+/** A level's rules in a sentence or two; `pictures` is for galleries that show more on easier levels. */
+export function describeLevel(level: Level, mode?: Mode, pictures = false): string {
+  const shown = pictures
+    ? ` ${{ easy: 'Pictures shown.', normal: 'Silhouettes only.', hard: 'No pictures.' }[level]}`
+    : ''
   // Typing has no wrong answers to count, so typed modes say nothing about tries.
   const tries = mode && isTyped(mode) ? '' : isMultipleChoice(mode) || level === 'hard' ? ' 1 try.' : ' 3 tries each.'
   switch (level) {
     case 'easy':
-      return `No time limit.${tries}`
+      return `No time limit.${tries}${shown}`
     case 'normal':
-      return `8 seconds a place.${tries}`
+      return `8 seconds a place.${tries}${shown}`
     case 'hard':
-      return `4 seconds a place.${tries}${mode === 'recall' ? '' : ' No borders.'}`
+      return `4 seconds a place.${tries}${pictures ? shown : mode === 'recall' ? '' : ' No borders.'}`
   }
 }
 
