@@ -711,3 +711,24 @@
   align-content: space-between;
   padding-bottom: var(--space-2);
 }
+
+/* Stacked previews (?genres=8 and 9): one category per full-width row, no gaps */
+.is-stack .bento-grid {
+  grid-template-columns: 1fr;
+  grid-auto-rows: auto;
+}
+
+.is-stack .bento-tile {
+  grid-template-rows: none;
+  grid-template-columns: 14rem 1fr;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.is-stack .bento-tile-head {
+  grid-row: auto;
+}
+
+.is-stack .bento-list {
+  grid-row: auto;
+}
