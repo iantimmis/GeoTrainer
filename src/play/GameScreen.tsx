@@ -10,13 +10,22 @@ import { FlagBoard } from './FlagBoard'
 import { GalleryBoard } from './GalleryBoard'
 import { nextOpen, shuffled } from './flagCursor'
 import { MapStage } from './MapStage'
-import { rememberRegion } from '../game/records'
+import { MEDAL_NAMES, medalsOf, rememberRegion, type RunRecord } from '../game/records'
+import { Medals } from './Medals'
 import { ModeSwitch } from './ModeSwitch'
 import { OutlineShape } from './OutlineBoard'
 import { useOutlines } from './useOutlines'
 import { SplitName } from './SplitName'
 import { TableBoard } from './TableBoard'
 import './GameScreen.css'
+
+/** How a new best beat the old one: "+4 correct", "3.2 s faster", or the first run on record. */
+function improvement(now: RunRecord, before: RunRecord | undefined): string {
+  if (!before) return 'New best, your first on record'
+  if (now.correct > before.correct) return `New best, +${now.correct - before.correct} correct`
+  const saved = before.ms - now.ms
+  return `New best, ${saved < 60_000 ? `${(saved / 1000).toFixed(1)} s` : formatTime(saved)} faster`
+}
 
 /** "a state", "an element". */
 const article = (noun: string) => (/^[aeiou]/i.test(noun) ? 'an' : 'a')
@@ -49,7 +58,10 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
     target,
     tries,
     best,
+    bestBefore,
+    result,
     newBest,
+    newMedals,
     type,
     submit,
     attempt,
@@ -232,6 +244,10 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
               {best === undefined ? 'No best yet' : `Best ${formatRecord(best)}`}
             </span>
           </div>
+          <div className="run-medals">
+            {/* Read after the run is saved, so a medal it won shows straight away. */}
+            <Medals key={newMedals.join()} earned={medalsOf(game.id, game.places.length)} />
+          </div>
 
           {!finished && isClick ? (
             <div className="run-prompt">
@@ -339,8 +355,15 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
               <p className="run-verdict">
                 {run.status === 'timeUp' && 'Time’s up. '}
                 {missed.length === 0 ? 'Complete.' : `${found.size} of ${game.places.length} named.`}
-                {newBest && ' New personal best.'}
               </p>
+              {(newBest || newMedals.length > 0) && (
+                <div className="run-moment">
+                  {newBest && result && <p className="run-moment-best">{improvement(result, bestBefore)}</p>}
+                  {newMedals.length > 0 && (
+                    <p className="run-moment-medals">{newMedals.map((m) => MEDAL_NAMES[m]).join(' and ')} won</p>
+                  )}
+                </div>
+              )}
               <button type="button" className="run-button is-primary" onClick={playAgain} autoFocus>
                 Play again
               </button>

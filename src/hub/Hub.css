@@ -50,7 +50,7 @@
 
 .shelf-row {
   display: grid;
-  grid-template-columns: 1fr 8rem 11rem;
+  grid-template-columns: 1fr 8rem 8.5rem 11rem;
   align-items: baseline;
   gap: var(--space-4);
   padding: var(--space-3) var(--space-2);
@@ -78,6 +78,11 @@
   color: var(--text-dim);
 }
 
+.shelf-medals {
+  align-self: center;
+  justify-self: start;
+}
+
 .shelf-best {
   text-align: right;
   font-family: var(--font-clock);
@@ -100,6 +105,12 @@
 
   .shelf-row {
     grid-template-columns: 1fr auto;
+    row-gap: var(--space-1);
+  }
+
+  /* Medals tuck under the name on a phone. */
+  .shelf-medals {
+    grid-row: 2;
   }
 
   .shelf-count {

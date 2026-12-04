@@ -382,10 +382,52 @@
 
 .run-result {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
   margin-top: var(--space-4);
+}
+
+/* The new-best moment: what the run beat, and any medal it won, under the verdict. */
+.run-moment {
+  order: 3;
+  flex-basis: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid color-mix(in oklab, var(--gold), transparent 55%);
+  border-radius: 3px;
+  background: color-mix(in oklab, var(--gold), transparent 90%);
+  animation: moment-in 700ms var(--ease-out);
+}
+
+.run-moment-best {
+  font-family: var(--font-clock);
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.run-moment-medals {
+  margin-top: var(--space-1);
+  color: var(--text);
+}
+
+.run-moment-best + .run-moment-medals {
+  color: var(--text-dim);
+}
+
+@keyframes moment-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+    box-shadow: 0 0 2.5em color-mix(in oklab, var(--gold), transparent 40%);
+  }
+}
+
+.run-medals {
+  margin-top: var(--space-2);
 }
 
 .run-verdict {

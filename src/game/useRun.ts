@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'r
 import { buildAnswerIndex, matchAnswer, startsAnotherName } from './answers'
 import type { Level, Mode } from './modes'
 import { rulesFor } from './modes'
-import { getRecord, isBetter, recordRun, type RunRecord } from './records'
+import { awardMedals, getRecord, isBetter, recordRun, type Medal, type RunRecord } from './records'
 import { elapsed, initialRun, isOver, runReducer, type RunState } from './run'
 import type { GameDefinition } from './types'
 
@@ -28,6 +28,8 @@ export function useRun(game: GameDefinition, { mode, level, pickTarget }: Option
   // The best as it stood when this run began, so a new record can be shown against it.
   const [bestBefore, setBestBefore] = useState(() => getRecord(game.id, mode, level, total))
   const hold = useRef<number | undefined>(undefined)
+  // Medals this run won for the first time, shown when it ends.
+  const [newMedals, setNewMedals] = useState<Medal[]>([])
 
   const found = useMemo(() => new Set(run.splits.map((s) => s.id)), [run.splits])
   const resolved = useMemo(() => new Set([...found, ...run.forfeited]), [found, run.forfeited])
@@ -105,6 +107,7 @@ export function useRun(game: GameDefinition, { mode, level, pickTarget }: Option
     setTyped('')
     setTries({})
     setBestBefore(getRecord(game.id, mode, level, total))
+    setNewMedals([])
     dispatch({ type: 'reset', total })
   }, [game.id, level, mode, total])
 
@@ -116,8 +119,14 @@ export function useRun(game: GameDefinition, { mode, level, pickTarget }: Option
 
   const correct = result?.correct
   const ms = result?.ms
+  const misses = run.misses
   useEffect(() => {
-    if (correct && ms !== undefined) recordRun(game.id, mode, level, { correct, total, ms })
+    if (!correct || ms === undefined) return
+    // Medals first: once the run is on record it would already count as an earned level medal.
+    setNewMedals(awardMedals(game.id, mode, level, { correct, total, ms, misses }))
+    recordRun(game.id, mode, level, { correct, total, ms })
+    // Only the end of a run settles its record; misses cannot change after that.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [correct, game.id, level, mode, ms, total])
 
   return {
@@ -130,7 +139,10 @@ export function useRun(game: GameDefinition, { mode, level, pickTarget }: Option
     target,
     tries: target ? (tries[target] ?? 0) : 0,
     best,
+    bestBefore,
+    result,
     newBest,
+    newMedals,
     type,
     submit,
     attempt,
