@@ -1,5 +1,5 @@
 /** How the player answers. */
-export type Mode = 'type' | 'click' | 'drag' | 'choice' | 'outline'
+export type Mode = 'type' | 'click' | 'drag' | 'choice' | 'outline' | 'recall'
 
 /** How forgiving a run is. */
 export type Level = 'easy' | 'normal' | 'hard'
@@ -10,19 +10,24 @@ export const modes: { id: Mode; label: string; blurb: string }[] = [
   { id: 'drag', label: 'Drag', blurb: 'Drag each name onto its place.' },
   { id: 'choice', label: 'Choice', blurb: 'A flag comes up; pick its country from four.' },
   { id: 'outline', label: 'Outline', blurb: 'An outline comes up on its own; pick its name from four.' },
+  { id: 'recall', label: 'No map', blurb: 'No map at all: type every name from memory.' },
 ]
 
 /** Modes that are playable today; the rest are still being built. */
-export const playableModes: Mode[] = ['type', 'click', 'drag', 'choice', 'outline']
+export const playableModes: Mode[] = ['type', 'click', 'drag', 'choice', 'outline', 'recall']
+
+/** Modes where the player types names rather than clicking, dragging or picking. */
+export const isTyped = (mode: Mode) => mode === 'type' || mode === 'recall'
 
 /**
  * Multiple choice needs one thing to show at a time: a flag (Choice), or a
- * shape cut out of a map that opts in, like countries (Outline).
+ * shape cut out of a map that opts in, like countries (Outline). Countries
+ * also offer No map, a pure recall test.
  */
 export function modesFor(board: { kind: string; outlines?: unknown }): Mode[] {
+  const countries = board.kind === 'map' && !!board.outlines
   return playableModes.filter(
-    (m) =>
-      (m !== 'choice' || board.kind === 'flags') && (m !== 'outline' || (board.kind === 'map' && !!board.outlines)),
+    (m) => (m !== 'choice' || board.kind === 'flags') && ((m !== 'outline' && m !== 'recall') || countries),
   )
 }
 
@@ -37,14 +42,16 @@ const isMultipleChoice = (mode?: Mode) => mode === 'choice' || mode === 'outline
 
 /** One-line summary of a level's rules in a mode, for the picker. */
 export function describeLevel(level: Level, mode?: Mode): string {
-  const tries = isMultipleChoice(mode) || level === 'hard' ? '1 try.' : '3 tries each.'
+  // Typing has no wrong answers to count, so typed modes say nothing about tries.
+  const tries =
+    mode && isTyped(mode) ? '' : isMultipleChoice(mode) || level === 'hard' ? ' 1 try.' : ' 3 tries each.'
   switch (level) {
     case 'easy':
-      return `No time limit. ${tries}`
+      return `No time limit.${tries}`
     case 'normal':
-      return `8 seconds a place. ${tries}`
+      return `8 seconds a place.${tries}`
     case 'hard':
-      return `4 seconds a place. ${tries} No borders.`
+      return `4 seconds a place.${tries}${mode === 'recall' ? '' : ' No borders.'}`
   }
 }
 

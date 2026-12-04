@@ -15,7 +15,8 @@
 }
 
 .game-board.is-flags,
-.game-board.is-gallery {
+.game-board.is-gallery,
+.game-board.is-recall {
   place-items: start stretch;
   overflow-y: auto;
 }

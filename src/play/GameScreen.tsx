@@ -14,6 +14,7 @@ import { MEDAL_NAMES, medalsOf, rememberRegion, type RunRecord } from '../game/r
 import { Medals } from './Medals'
 import { ModeSwitch } from './ModeSwitch'
 import { OutlineShape } from './OutlineBoard'
+import { RecallBoard } from './RecallBoard'
 import { useOutlines } from './useOutlines'
 import { SplitName } from './SplitName'
 import { TableBoard } from './TableBoard'
@@ -39,6 +40,8 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
   const isClick = mode === 'click'
   const isDrag = mode === 'drag'
   const isOutline = mode === 'outline'
+  // No map: the names fill a list of blanks instead of a board.
+  const isRecall = mode === 'recall'
   // Outline mode is multiple choice too, with a shape in place of a flag.
   const isChoice = mode === 'choice' || isOutline
   // Drag mode: the chip picked up by a tap, and the place under a dragged chip.
@@ -154,13 +157,22 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
 
   return (
     <div className={`game game-${run.status} game-mode-${mode}`}>
-      <section className={`game-board is-${game.board.kind}`} aria-label="Board">
+      <section className={`game-board is-${isRecall ? 'recall' : game.board.kind}`} aria-label="Board">
         {isOutline && !finished && (
           <div className="outline-stage">
             <OutlineShape key={target} className="outline-shape" paths={target ? outlines?.get(target) : undefined} />
           </div>
         )}
-        {game.board.kind === 'map' && !(isOutline && !finished) && (
+        {isRecall && (
+          <RecallBoard
+            places={game.places}
+            found={found}
+            latest={latest}
+            missed={shownMissed}
+            group={game.board.kind === 'map' ? game.board.outlines?.region : undefined}
+          />
+        )}
+        {game.board.kind === 'map' && !(isOutline && !finished) && !isRecall && (
           <MapStage
             load={game.board.load}
             globe={game.board.globe}
