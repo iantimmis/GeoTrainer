@@ -1,119 +1,399 @@
 .hub {
-  max-width: 64rem;
+  max-width: 76rem;
   margin: 0 auto;
-  padding: var(--space-7) var(--space-5) var(--space-8);
+  padding: var(--space-6) var(--space-5) var(--space-8);
 }
 
-.hub-header {
-  padding-bottom: var(--space-6);
+.hub a {
+  text-decoration: none;
+}
+
+.hub-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  padding-bottom: var(--space-4);
   border-bottom: 1px solid var(--rule-strong);
 }
 
 .wordmark {
-  font-size: clamp(3rem, 9vw, 5.5rem);
+  font-size: 2rem;
   font-weight: 700;
-  letter-spacing: -0.02em;
   text-transform: uppercase;
-  line-height: 0.9;
+  line-height: 1;
 }
 
-.hub-lede {
-  margin-top: var(--space-4);
-  max-width: 44ch;
-  font-size: 1.125rem;
+.hub-rank {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
   color: var(--text-dim);
 }
 
-.hub-empty {
-  padding-top: var(--space-6);
-  color: var(--text-dim);
+.hub-rank strong {
+  font-family: var(--font-clock);
+  font-size: 1.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--gold);
 }
 
-.shelf {
-  margin-top: var(--space-7);
+/* Trophy road */
+.road {
+  position: relative;
+  height: 10px;
+  margin: var(--space-7) var(--space-4);
+  background: var(--rule);
+  border-radius: 5px;
 }
 
-.shelf-title {
-  font-size: 1.5rem;
+.road-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: linear-gradient(90deg, #c98a52, var(--gold));
+  border-radius: 5px;
+  transition: width 600ms var(--ease-out);
+}
+
+.road-rank {
+  position: absolute;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  background: var(--ground);
+  border: 2px solid var(--rule-strong);
+  border-radius: 50%;
+}
+
+.road-rank.is-reached {
+  border-color: var(--gold);
+  background: var(--gold);
+}
+
+.road-rank-name,
+.road-rank-at {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.road-rank-name {
+  bottom: 1.4rem;
+  font-family: var(--font-clock);
   font-weight: 600;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
-  letter-spacing: 0.02em;
+  color: var(--text-dim);
+}
+
+.road-rank.is-reached .road-rank-name {
+  color: var(--gold);
+}
+
+.road-rank-at {
+  top: 1.4rem;
+  font-size: 0.8rem;
+  color: var(--text-faint);
+}
+
+.road-you {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  padding: 2px 8px;
+  font-family: var(--font-clock);
+  font-weight: 700;
+  color: var(--ground);
+  background: var(--text-strong);
+  border-radius: 3px;
+}
+
+/* Intro */
+.hub-intro {
+  display: grid;
+  grid-template-columns: 1fr 24rem;
+  gap: var(--space-7);
+  padding: var(--space-5) 0 var(--space-6);
+  border-bottom: 1px solid var(--rule-strong);
+}
+
+.intro-title {
+  font-size: clamp(2.75rem, 6.5vw, 5.25rem);
+  font-weight: 700;
+  text-transform: uppercase;
+  line-height: 0.88;
+}
+
+.intro-lede {
+  max-width: 40ch;
+  margin-top: var(--space-4);
+  font-size: 1.25rem;
+  line-height: 1.45;
+  color: var(--text-dim);
+}
+
+.intro-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-4);
+  margin: var(--space-5) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.intro-steps li {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  padding-top: var(--space-3);
+  border-top: 2px solid var(--rule-strong);
+}
+
+.intro-steps li:nth-child(3) {
+  border-top-color: var(--gold);
+}
+
+.step-n {
+  font-family: var(--font-clock);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--text-faint);
+}
+
+.intro-steps strong {
+  font-size: 1.125rem;
+}
+
+.intro-steps li > span:last-child {
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--text-dim);
+}
+
+.step-medals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+}
+
+.step-medals > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.intro-go {
+  padding: var(--space-4) var(--space-6);
+  font-family: var(--font-clock);
+  font-size: 1.375rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ground);
+  background: var(--ahead);
+  border: 0;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: background-color 180ms var(--ease-out);
+}
+
+.intro-go:hover {
+  background: color-mix(in oklab, var(--ahead), white 15%);
+}
+
+/* Latest medals */
+.latest-title,
+.genre-meta {
+  font-family: var(--font-clock);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.latest-title {
   padding-bottom: var(--space-2);
   border-bottom: 1px solid var(--rule-strong);
 }
 
-.shelf-list {
+.latest-empty {
+  padding-top: var(--space-3);
+  color: var(--text-faint);
+}
+
+.latest-list {
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
-.shelf-row {
+.latest-list li {
   display: grid;
-  grid-template-columns: 1fr 8rem 8.5rem 11rem;
-  align-items: baseline;
-  gap: var(--space-4);
-  padding: var(--space-3) var(--space-2);
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
   border-bottom: 1px solid var(--rule);
-  text-decoration: none;
-  transition: background-color 180ms var(--ease-out);
 }
 
-.shelf-row:hover {
-  background: var(--panel);
+.latest-what strong {
+  margin-right: var(--space-1);
 }
 
-.shelf-row:hover .shelf-name {
-  color: var(--text-strong);
-}
-
-.shelf-name {
-  font-size: 1.25rem;
-  font-weight: 500;
-  transition: color 180ms var(--ease-out);
-}
-
-.shelf-count {
-  text-align: right;
-  color: var(--text-dim);
-}
-
-.shelf-medals {
-  align-self: center;
-  justify-self: start;
-}
-
-.shelf-best {
-  text-align: right;
-  font-family: var(--font-clock);
-  font-size: 1.25rem;
-  font-weight: 600;
-  color: var(--gold);
-}
-
-.shelf-best.is-empty {
-  font-family: var(--font-ui);
-  font-size: 0.95rem;
-  font-weight: 400;
+.latest-when {
+  font-size: 0.875rem;
   color: var(--text-faint);
 }
 
-@media (max-width: 30rem) {
+/* Genre columns */
+.genres {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--space-5);
+  margin-top: var(--space-6);
+  scroll-margin-top: var(--space-5);
+}
+
+.genre-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.genre-bar {
+  height: 6px;
+  margin-top: var(--space-2);
+  background: var(--rule);
+  border-radius: 1px;
+}
+
+.genre-bar span {
+  display: block;
+  height: 100%;
+  background: var(--gold);
+  border-radius: 1px;
+}
+
+.genre-meta {
+  margin: var(--space-1) 0 var(--space-3);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--text-faint);
+}
+
+.genre-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.genre-game {
+  display: grid;
+  gap: 2px;
+  margin: 0 calc(-1 * var(--space-2));
+  padding: var(--space-3) var(--space-2);
+  border-top: 1px solid var(--rule);
+  transition: background-color 180ms var(--ease-out);
+}
+
+.genre-game:hover {
+  background: var(--panel);
+}
+
+.genre-name {
+  font-size: 1.125rem;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.genre-game:hover .genre-name {
+  color: var(--text-strong);
+}
+
+.genre-sub {
+  font-size: 0.875rem;
+  color: var(--text-faint);
+}
+
+.genre-best {
+  font-size: 0.875rem;
+  color: var(--ahead);
+}
+
+.medal-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3px;
+  margin-top: var(--space-1);
+}
+
+.medal-bar span {
+  height: 5px;
+  border-radius: 1px;
+  background: var(--rule-strong);
+}
+
+.medal-bar .is-easy.is-won {
+  background: #c98a52;
+}
+
+.medal-bar .is-normal.is-won {
+  background: #c3ccd8;
+}
+
+.medal-bar .is-hard.is-won {
+  background: var(--gold);
+}
+
+.medal-bar .is-star.is-won {
+  background: #8fd8ff;
+}
+
+@media (max-width: 64rem) {
+  .hub-intro {
+    grid-template-columns: 1fr;
+    gap: var(--space-5);
+  }
+
+  .genres {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 40rem) {
   .hub {
-    padding-top: var(--space-6);
+    padding: var(--space-5) var(--space-4) var(--space-7);
   }
 
-  .shelf-row {
-    grid-template-columns: 1fr auto;
-    row-gap: var(--space-1);
-  }
-
-  /* Medals tuck under the name on a phone. */
-  .shelf-medals {
-    grid-row: 2;
-  }
-
-  .shelf-count {
+  .hub-rank span {
     display: none;
+  }
+
+  /* The road keeps only the first and last rank names on a phone. */
+  .road {
+    margin: var(--space-6) var(--space-3);
+  }
+
+  .road-rank:nth-child(3) .road-rank-name,
+  .road-rank:nth-child(4) .road-rank-name,
+  .road-rank:nth-child(5) .road-rank-name {
+    display: none;
+  }
+
+  .intro-steps {
+    grid-template-columns: 1fr;
+  }
+
+  .genres {
+    grid-template-columns: 1fr;
+    gap: var(--space-6);
   }
 }

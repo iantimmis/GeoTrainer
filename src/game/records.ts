@@ -25,7 +25,21 @@ export const MEDAL_NAMES: Record<Medal, string> = {
   star: 'Perfect star',
 }
 
-type Store = { records: Record<string, RunRecord>; last: Record<string, string>; medals?: Record<string, Medal[]> }
+/** A medal as it was won, for the home page's latest medals. */
+export interface MedalWin {
+  gameId: string
+  medal: Medal
+  /** When it was won, in ms since the epoch. */
+  at: number
+}
+
+type Store = {
+  records: Record<string, RunRecord>
+  last: Record<string, string>
+  medals?: Record<string, Medal[]>
+  /** Medals in the order they were won (only since dates were kept). */
+  wins?: MedalWin[]
+}
 
 const keyFor = (gameId: string, mode: Mode, level: Level) => `${gameId}:${mode}:${level}`
 
@@ -125,12 +139,24 @@ export function medalsWon(mode: Mode, level: Level, run: RunRecord & { misses: n
 }
 
 /** Award a finished run's medals; returns the ones that are new. */
-export function awardMedals(gameId: string, mode: Mode, level: Level, run: RunRecord & { misses: number }): Medal[] {
+export function awardMedals(
+  gameId: string,
+  mode: Mode,
+  level: Level,
+  run: RunRecord & { misses: number },
+  now = Date.now(),
+): Medal[] {
   const had = medalsOf(gameId, run.total)
   const fresh = medalsWon(mode, level, run).filter((m) => !had.has(m))
   if (fresh.length === 0) return []
   const store = read()
   store.medals = { ...store.medals, [gameId]: [...(store.medals?.[gameId] ?? []), ...fresh] }
+  store.wins = [...(store.wins ?? []), ...fresh.map((medal) => ({ gameId, medal, at: now }))]
   write(store)
   return fresh
+}
+
+/** The medals won most recently, newest first. */
+export function recentWins(count: number): MedalWin[] {
+  return [...(read().wins ?? [])].reverse().slice(0, count)
 }
