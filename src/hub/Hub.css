@@ -355,3 +355,211 @@
     gap: var(--space-6);
   }
 }
+
+/* Genre design previews (?genres=1 to 5) */
+.genre-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.genre-icon {
+  width: 1.4rem;
+  height: 1.4rem;
+  flex: none;
+  color: var(--genre);
+}
+
+/* 1: colour-coded columns */
+.is-d1 .genre {
+  padding-top: var(--space-3);
+  border-top: 3px solid var(--genre);
+}
+
+.is-d1 .genre-title {
+  color: var(--genre);
+}
+
+.is-d1 .genre-bar span,
+.is-d2 .genre-bar span,
+.is-d3 .genre-bar span,
+.is-d4 .genre-bar span,
+.is-d5 .genre-bar span {
+  background: var(--genre);
+}
+
+.is-d1 .genre-game:hover {
+  background: color-mix(in oklab, var(--genre), transparent 90%);
+}
+
+/* 2: tinted panels */
+.is-d2 {
+  gap: var(--space-3);
+}
+
+.is-d2 .genre {
+  padding: var(--space-4) var(--space-3) var(--space-2);
+  background: color-mix(in oklab, var(--genre) 7%, var(--panel));
+  border: 1px solid color-mix(in oklab, var(--genre), transparent 70%);
+  border-radius: 8px;
+}
+
+.is-d2 .genre-icon {
+  width: 2rem;
+  height: 2rem;
+  padding: 0.3rem;
+  background: color-mix(in oklab, var(--genre), transparent 82%);
+  border-radius: 6px;
+}
+
+.is-d2 .genre-game {
+  border-top-color: color-mix(in oklab, var(--genre), transparent 82%);
+}
+
+/* 3: stacked bands */
+.is-d3 {
+  grid-template-columns: 1fr;
+  gap: 0;
+}
+
+.is-d3 .genre {
+  display: grid;
+  grid-template-columns: 15rem 1fr;
+  gap: var(--space-5);
+  padding: var(--space-5) var(--space-4);
+  border-left: 4px solid var(--genre);
+}
+
+.is-d3 .genre:nth-child(odd) {
+  background: color-mix(in oklab, var(--genre) 5%, transparent);
+}
+
+.is-d3 .genre-icon {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+.is-d3 .genre-title {
+  font-size: 1.75rem;
+}
+
+.is-d3 .genre-list {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0 var(--space-4);
+  align-content: start;
+}
+
+.is-d3 .genre-game {
+  margin: 0;
+}
+
+/* 4: tabs */
+.is-d4 {
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+}
+
+.genre-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.genre-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  font: inherit;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--text-dim);
+  background: transparent;
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.genre-tab .genre-icon {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.genre-tab.is-on {
+  color: var(--ground);
+  background: var(--genre);
+  border-color: var(--genre);
+}
+
+.genre-tab.is-on .genre-icon {
+  color: var(--ground);
+}
+
+.genre-tab-count {
+  font-size: 0.875rem;
+  opacity: 0.75;
+}
+
+.is-d4 .genre-head {
+  display: none;
+}
+
+.is-d4 .genre-list {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-3);
+}
+
+.is-d4 .genre-game {
+  margin: 0;
+  padding: var(--space-3);
+  height: 100%;
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-top: 3px solid var(--genre);
+  border-radius: 6px;
+}
+
+/* 5: icon tiles */
+.is-d5 .genre-head {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  margin-bottom: var(--space-2);
+  background: linear-gradient(160deg, color-mix(in oklab, var(--genre) 22%, var(--panel)), var(--panel) 75%);
+  border-radius: 10px;
+}
+
+.is-d5 .genre-title {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.is-d5 .genre-icon {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+.is-d5 .genre-bar {
+  width: 100%;
+  margin: 0;
+}
+
+.is-d5 .genre-meta {
+  margin: 0;
+}
+
+.is-d5 .genre-game {
+  border-top: 0;
+  border-left: 2px solid transparent;
+  margin: 0;
+  padding-left: var(--space-3);
+}
+
+.is-d5 .genre-game:hover {
+  border-left-color: var(--genre);
+  background: color-mix(in oklab, var(--genre), transparent 92%);
+}
