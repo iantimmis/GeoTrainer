@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { GlobeData, MapData, Place } from '../game/types'
 import { GlobeBoard } from './GlobeBoard'
 import { MapBoard } from './MapBoard'
@@ -15,6 +15,8 @@ interface Props {
   highlight?: string
   borders: boolean
   onPick?: (id: string) => void
+  /** Draw only what has been named (or missed): the rest of the map stays empty. */
+  blank?: boolean
 }
 
 type View = 'map' | 'globe'
@@ -47,11 +49,40 @@ function useLoaded<T>(load: (() => Promise<T>) | undefined) {
 }
 
 /** Loads a game's map (or globe) and shows it filling in. */
-export function MapStage({ load, globe, ...board }: Props) {
+export function MapStage({ load, globe, blank = false, ...board }: Props) {
   const [view, setView] = useState<View>(storedView)
   const showGlobe = view === 'globe' && globe !== undefined
   const map = useLoaded(showGlobe ? undefined : load)
   const sphere = useLoaded(showGlobe ? globe : undefined)
+
+  // Blank map: only named (or missed) places are drawn, with no land around them.
+  const { found, missed } = board
+  const shown = (id: string) => found.has(id) || missed.has(id)
+  const mapData = useMemo(
+    () =>
+      map.value && blank
+        ? {
+            ...map.value,
+            context: undefined,
+            shapes: map.value.shapes.filter((s) => shown(s.id)),
+            insets: map.value.insets?.map((inset) => ({
+              ...inset,
+              context: undefined,
+              shapes: inset.shapes.filter((s) => shown(s.id)),
+            })),
+          }
+        : map.value,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [map.value, blank, found, missed],
+  )
+  const globeData = useMemo(
+    () =>
+      sphere.value && blank
+        ? { ...sphere.value, context: undefined, shapes: sphere.value.shapes.filter((s) => shown(s.id)) }
+        : sphere.value,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [sphere.value, blank, found, missed],
+  )
 
   const choose = (next: View) => {
     setView(next)
@@ -80,6 +111,6 @@ export function MapStage({ load, globe, ...board }: Props) {
 
   if (showGlobe ? sphere.failed : map.failed)
     return <p className="map-status">The map didn’t load. Check your connection and reload the page.</p>
-  if (showGlobe) return sphere.value ? <GlobeBoard globe={sphere.value} controls={controls} {...board} /> : null
-  return map.value ? <MapBoard map={map.value} controls={controls} {...board} /> : null
+  if (showGlobe) return globeData ? <GlobeBoard globe={globeData} controls={controls} {...board} /> : null
+  return mapData ? <MapBoard map={mapData} controls={controls} {...board} /> : null
 }

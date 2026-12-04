@@ -81,6 +81,8 @@ export function GlobeBoard({
   const gesture = useRef<{ startX: number; startY: number; spinning: boolean; pinch?: number }>(undefined)
   const swallowClick = useRef(false)
   const spin = useRef<number>(undefined)
+  /** Where a running spin is heading. */
+  const heading = useRef<[number, number]>(undefined)
   // While the globe moves it is drawn from rough shapes, so spinning stays smooth.
   const [moving, setMoving] = useState(false)
   const settle = useRef<number>(undefined)
@@ -119,6 +121,7 @@ export function GlobeBoard({
   /** Turn smoothly until `target` faces the player. */
   const spinTo = (target: [number, number]) => {
     stopSpin()
+    heading.current = target
     const from = view.center
     const along = geoInterpolate(from, target)
     const start = performance.now()
@@ -138,7 +141,9 @@ export function GlobeBoard({
     if (!latest || onPick || gesture.current) return
     const shape = globe.shapes.find((s) => s.id === latest)
     const point = shape && pointOf(shape)
-    if (point && geoDistance(point, view.center) > ((55 / 180) * Math.PI) / Math.sqrt(view.k)) spinTo(point)
+    // Mid-spin, judge against where the globe is heading, so a quick run of finds ends on the newest one.
+    const facingNow = spin.current !== undefined && heading.current ? heading.current : view.center
+    if (point && geoDistance(point, facingNow) > ((55 / 180) * Math.PI) / Math.sqrt(view.k)) spinTo(point)
     // Only a new find should turn the globe, not every spin of it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [latest])

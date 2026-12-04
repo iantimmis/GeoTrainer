@@ -176,6 +176,7 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
           <MapStage
             load={game.board.load}
             globe={game.board.globe}
+            blank={mode === 'blank'}
             places={game.places}
             found={found}
             latest={latest}
