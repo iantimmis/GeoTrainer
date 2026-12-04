@@ -563,3 +563,151 @@
   border-left-color: var(--genre);
   background: color-mix(in oklab, var(--genre), transparent 92%);
 }
+
+/* Bento previews (?genres=6 and 7): an invented catalogue of ~200 games */
+.bento {
+  display: grid;
+  gap: var(--space-6);
+  margin-top: var(--space-6);
+}
+
+.bento-family-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.bento-family-title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--genre);
+}
+
+.bento-family-meta {
+  font-size: 0.875rem;
+  color: var(--text-faint);
+}
+
+.bento-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  grid-auto-rows: 2.6rem;
+  grid-auto-flow: dense;
+  gap: var(--space-3);
+}
+
+.bento-tile {
+  display: grid;
+  grid-template-rows: subgrid;
+  min-width: 0;
+}
+
+.bento-tile-head {
+  grid-row: span 2;
+  display: grid;
+  align-content: start;
+  gap: 4px;
+}
+
+.bento-tile-title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text-strong);
+}
+
+.bento-tile-meta {
+  font-size: 0.8125rem;
+  color: var(--text-faint);
+}
+
+.bento-tile .genre-bar span {
+  background: var(--genre);
+}
+
+.bento-list {
+  grid-row: 3 / -1;
+  display: grid;
+  grid-auto-rows: 2.6rem;
+  column-gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bento-game {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: var(--space-2);
+  height: 100%;
+  padding: 0 var(--space-2);
+  margin: 0 calc(-1 * var(--space-2));
+  border-top: 1px solid var(--rule);
+  transition: background-color 180ms var(--ease-out);
+}
+
+.bento-game-name {
+  overflow: hidden;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--text);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.bento-game-size {
+  font-size: 0.8125rem;
+  color: var(--text-faint);
+}
+
+/* b1: columns, a coloured rule and title, no panel */
+.is-b1 .bento-tile {
+  padding-top: var(--space-3);
+  border-top: 3px solid var(--genre);
+}
+
+.is-b1 .bento-tile-title {
+  color: var(--genre);
+}
+
+.is-b1 .bento-game:hover {
+  background: color-mix(in oklab, var(--genre), transparent 90%);
+}
+
+/* b2: tinted panels */
+.is-b2 .bento-family-title {
+  padding: 0.15rem 0.6rem;
+  color: var(--bg, #0b1220);
+  background: var(--genre);
+  border-radius: 6px;
+}
+
+.is-b2 .bento-tile {
+  padding: var(--space-3) var(--space-3) var(--space-2);
+  background: color-mix(in oklab, var(--genre) 8%, var(--panel));
+  border: 1px solid color-mix(in oklab, var(--genre), transparent 70%);
+  border-radius: 10px;
+}
+
+.is-b2 .bento-game {
+  margin: 0;
+  border-top-color: color-mix(in oklab, var(--genre), transparent 80%);
+  border-radius: 4px;
+}
+
+.is-b2 .bento-game:hover {
+  background: color-mix(in oklab, var(--genre), transparent 86%);
+}
+
+.bento-game .medal-bar {
+  width: 3.5rem;
+  margin-top: 0;
+}
+
+.bento-tile-head {
+  align-content: space-between;
+  padding-bottom: var(--space-2);
+}
