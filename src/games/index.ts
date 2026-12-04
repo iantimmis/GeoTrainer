@@ -1,6 +1,7 @@
 import type { GameDefinition } from '../game/types'
 import { australiaGames } from './australia'
 import { ukGames } from './uk'
+import { islandGames } from './islands'
 import { boneGames } from './bones'
 import { canadaGames } from './canada'
 import { brainGames } from './brain'
@@ -36,6 +37,7 @@ export const games: GameDefinition[] = [
   ...mexicoGames,
   ...australiaGames,
   ...ukGames,
+  ...islandGames,
   ...languageGames,
   ...capitalGames,
   ...flagGames,
