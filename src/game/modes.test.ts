@@ -22,3 +22,9 @@ it('offers No map only for countries, and says nothing about tries when typing',
   expect(describeLevel('easy', 'recall')).toBe('No time limit.')
   expect(describeLevel('hard', 'recall')).toBe('4 seconds a place.')
 })
+
+it('offers Blank map for countries as a typed mode', () => {
+  expect(modesFor({ kind: 'map', outlines: {} })).toContain('blank')
+  expect(modesFor({ kind: 'map' })).not.toContain('blank')
+  expect(describeLevel('easy', 'blank')).toBe('No time limit.')
+})
