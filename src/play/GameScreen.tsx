@@ -241,9 +241,7 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
               </p>
               <div className="run-prompt-foot">
                 <span className="run-tries">
-                  {Number.isFinite(rules.triesPerPlace)
-                    ? `${rules.triesPerPlace - tries} ${rules.triesPerPlace - tries === 1 ? 'try' : 'tries'} left`
-                    : 'Unlimited tries'}
+                  {`${rules.triesPerPlace - tries} ${rules.triesPerPlace - tries === 1 ? 'try' : 'tries'} left`}
                 </span>
                 <button type="button" className="run-button" onClick={giveUp} disabled={run.status !== 'running'}>
                   Give up
@@ -256,9 +254,7 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
               <DragTray chips={chips} held={held} onHold={setHeld} onDrop={place} onHover={setHover} />
               <div className="run-prompt-foot">
                 <span className="run-tries">
-                  {Number.isFinite(rules.triesPerPlace)
-                    ? `${rules.triesPerPlace} ${rules.triesPerPlace === 1 ? 'try' : 'tries'} per name`
-                    : 'Unlimited tries'}
+                  {`${rules.triesPerPlace} ${rules.triesPerPlace === 1 ? 'try' : 'tries'} per name`}
                 </span>
                 <button type="button" className="run-button" onClick={giveUp} disabled={run.status !== 'running'}>
                   Give up
@@ -293,9 +289,7 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
               </ol>
               <div className="run-prompt-foot">
                 <span className="run-tries">
-                  {Number.isFinite(rules.triesPerPlace)
-                    ? `${rules.triesPerPlace - tries} ${rules.triesPerPlace - tries === 1 ? 'try' : 'tries'} left`
-                    : 'Unlimited tries'}
+                  {`${rules.triesPerPlace - tries} ${rules.triesPerPlace - tries === 1 ? 'try' : 'tries'} left`}
                 </span>
                 <span className="choice-actions">
                   <button type="button" className="run-button" onClick={skip}>

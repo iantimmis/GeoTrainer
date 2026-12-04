@@ -21,7 +21,8 @@ export const playableModes: Mode[] = ['type', 'click', 'drag', 'choice', 'outlin
  */
 export function modesFor(board: { kind: string; outlines?: unknown }): Mode[] {
   return playableModes.filter(
-    (m) => (m !== 'choice' || board.kind === 'flags') && (m !== 'outline' || (board.kind === 'map' && !!board.outlines)),
+    (m) =>
+      (m !== 'choice' || board.kind === 'flags') && (m !== 'outline' || (board.kind === 'map' && !!board.outlines)),
   )
 }
 
@@ -35,7 +36,7 @@ export const levels: { id: Level; label: string }[] = [
 export function describeLevel(level: Level): string {
   switch (level) {
     case 'easy':
-      return 'No time limit. Unlimited tries.'
+      return 'No time limit. 3 tries each.'
     case 'normal':
       return '8 seconds a place. 3 tries each.'
     case 'hard':
@@ -53,14 +54,14 @@ export interface Rules {
 }
 
 /**
- * Easy: no clock pressure, unlimited tries, borders shown.
+ * Easy: no clock pressure, 3 tries, borders shown.
  * Normal: 8 seconds a place, 3 tries, borders shown.
  * Hard: 4 seconds a place, 1 try, no borders.
  */
 export function rulesFor(level: Level, placeCount: number): Rules {
   switch (level) {
     case 'easy':
-      return { triesPerPlace: Infinity, borders: true }
+      return { triesPerPlace: 3, borders: true }
     case 'normal':
       return { timeLimitMs: placeCount * 8_000, triesPerPlace: 3, borders: true }
     case 'hard':

@@ -10,7 +10,7 @@ Recall games in the spirit of BradyYourTutor's videos: name every US state, ever
 - **Human body:** bones, muscles
 - **Pop culture:** the original 151 Pokémon
 
-Every game can be played Type, Click or Drag (flags add multiple choice, countries add Outline) at three difficulties (Easy: untimed; Normal: 8 s a place, 3 tries; Hard: 4 s a place, 1 try, no borders). Bests are kept per mode and difficulty, ranked by correct answers, then time.
+Every game can be played Type, Click or Drag (flags add multiple choice, countries add Outline) at three difficulties (Easy: untimed, 3 tries a place; Normal: 8 s a place, 3 tries; Hard: 4 s a place, 1 try, no borders). Bests are kept per mode and difficulty, ranked by correct answers, then time.
 
 Answers are forgiving: case, accents, punctuation, a leading "the", `&`/and and St./Saint don't matter, and common alternate names count (Ivory Coast, Czech Republic, DRC, UK…). Personal bests are stored in your browser.
 
