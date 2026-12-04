@@ -10,9 +10,8 @@ import { FlagBoard } from './FlagBoard'
 import { GalleryBoard } from './GalleryBoard'
 import { nextOpen, shuffled } from './flagCursor'
 import { MapStage } from './MapStage'
-import { MEDAL_NAMES, medalsOf, rememberRegion, type RunRecord } from '../game/records'
-import { Medals } from './Medals'
-import { ModeSwitch } from './ModeSwitch'
+import { MEDAL_NAMES, rememberRegion, type RunRecord } from '../game/records'
+import { RunControls } from './RunControls'
 import { OutlineShape } from './OutlineBoard'
 import { RecallBoard } from './RecallBoard'
 import { useOutlines } from './useOutlines'
@@ -247,7 +246,7 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
         <header className="run-head">
           <BackLink />
           <h1 className="run-title">{game.title}</h1>
-          <ModeSwitch game={game} mode={mode} level={level} locked={run.status === 'running'} />
+          <RunControls key={newMedals.join()} game={game} mode={mode} level={level} locked={run.status === 'running'} />
         </header>
 
         <div className="run-live">
@@ -262,10 +261,6 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
             <span className={`run-best tabular${best === undefined ? ' is-empty' : ''}${newBest ? ' is-new' : ''}`}>
               {best === undefined ? 'No best yet' : `Best ${formatRecord(best)}`}
             </span>
-          </div>
-          <div className="run-medals">
-            {/* Read after the run is saved, so a medal it won shows straight away. */}
-            <Medals key={newMedals.join()} earned={medalsOf(game.id, game.places.length)} />
           </div>
 
           {!finished && isClick ? (

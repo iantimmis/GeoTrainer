@@ -429,10 +429,6 @@
   }
 }
 
-.run-medals {
-  margin-top: var(--space-2);
-}
-
 .run-verdict {
   font-size: 1.1rem;
   font-weight: 500;
