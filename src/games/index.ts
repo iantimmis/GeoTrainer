@@ -14,6 +14,7 @@ import { planetGames } from './planets'
 import { pokemonGames } from './pokemon'
 import { presidentGames } from './presidents'
 import { seaGames } from './seas'
+import { teethGames } from './teeth'
 import { usStatesGame } from './us-states'
 
 /** Genres, the shelves on the hub, in display order. */
@@ -34,6 +35,7 @@ export const games: GameDefinition[] = [
   ...muscleGames,
   ...organGames,
   ...brainGames,
+  ...teethGames,
   ...planetGames,
   ...constellationGames,
 ]
