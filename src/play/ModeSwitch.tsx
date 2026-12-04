@@ -85,7 +85,7 @@ export function ModeSwitch({ game, mode, level, locked }: Props) {
           )
         })}
       </div>
-      <p className="mode-rules">{describeLevel(level)}</p>
+      <p className="mode-rules">{describeLevel(level, mode)}</p>
     </div>
   )
 }

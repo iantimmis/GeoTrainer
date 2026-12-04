@@ -32,15 +32,19 @@ export const levels: { id: Level; label: string }[] = [
   { id: 'hard', label: 'Hard' },
 ]
 
-/** One-line summary of a level's rules, for the picker. */
-export function describeLevel(level: Level): string {
+/** Multiple choice gives one pick a question at every level: with four options, more would give the answer away. */
+const isMultipleChoice = (mode?: Mode) => mode === 'choice' || mode === 'outline'
+
+/** One-line summary of a level's rules in a mode, for the picker. */
+export function describeLevel(level: Level, mode?: Mode): string {
+  const tries = isMultipleChoice(mode) || level === 'hard' ? '1 try.' : '3 tries each.'
   switch (level) {
     case 'easy':
-      return 'No time limit. 3 tries each.'
+      return `No time limit. ${tries}`
     case 'normal':
-      return '8 seconds a place. 3 tries each.'
+      return `8 seconds a place. ${tries}`
     case 'hard':
-      return '4 seconds a place. 1 try. No borders.'
+      return `4 seconds a place. ${tries} No borders.`
   }
 }
 
@@ -55,15 +59,17 @@ export interface Rules {
 
 /**
  * Easy: no clock pressure, 3 tries, borders shown.
+ * Choice and Outline allow 1 try at every level.
  * Normal: 8 seconds a place, 3 tries, borders shown.
  * Hard: 4 seconds a place, 1 try, no borders.
  */
-export function rulesFor(level: Level, placeCount: number): Rules {
+export function rulesFor(level: Level, placeCount: number, mode?: Mode): Rules {
+  const tries = isMultipleChoice(mode) ? 1 : 3
   switch (level) {
     case 'easy':
-      return { triesPerPlace: 3, borders: true }
+      return { triesPerPlace: tries, borders: true }
     case 'normal':
-      return { timeLimitMs: placeCount * 8_000, triesPerPlace: 3, borders: true }
+      return { timeLimitMs: placeCount * 8_000, triesPerPlace: tries, borders: true }
     case 'hard':
       return { timeLimitMs: placeCount * 4_000, triesPerPlace: 1, borders: false }
   }
