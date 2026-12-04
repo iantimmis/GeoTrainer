@@ -121,73 +121,25 @@
   border-bottom: 1px solid var(--rule-strong);
 }
 
+.intro-main {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--space-5);
+}
+
 .intro-title {
-  font-size: clamp(2.75rem, 6.5vw, 5.25rem);
+  font-size: clamp(3.25rem, 8vw, 6.75rem);
   font-weight: 700;
   text-transform: uppercase;
   line-height: 0.88;
 }
 
-.intro-lede {
-  max-width: 40ch;
-  margin-top: var(--space-4);
-  font-size: 1.25rem;
-  line-height: 1.45;
-  color: var(--text-dim);
-}
-
-.intro-steps {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-4);
-  margin: var(--space-5) 0;
-  padding: 0;
-  list-style: none;
-}
-
-.intro-steps li {
-  display: grid;
-  align-content: start;
-  gap: var(--space-1);
-  padding-top: var(--space-3);
-  border-top: 2px solid var(--rule-strong);
-}
-
-.intro-steps li:nth-child(3) {
-  border-top-color: var(--gold);
-}
-
-.step-n {
-  font-family: var(--font-clock);
-  font-size: 2rem;
-  font-weight: 700;
-  line-height: 1;
-  color: var(--text-faint);
-}
-
-.intro-steps strong {
-  font-size: 1.125rem;
-}
-
-.intro-steps li > span:last-child {
-  font-size: 0.875rem;
-  line-height: 1.4;
-  color: var(--text-dim);
-}
-
-.step-medals {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-3);
-}
-
-.step-medals > span {
+.intro-go {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
-}
-
-.intro-go {
+  gap: var(--space-3);
   padding: var(--space-4) var(--space-6);
   font-family: var(--font-clock);
   font-size: 1.375rem;
@@ -386,10 +338,6 @@
   .road-rank:nth-child(4) .road-rank-name,
   .road-rank:nth-child(5) .road-rank-name {
     display: none;
-  }
-
-  .intro-steps {
-    grid-template-columns: 1fr;
   }
 
   .genres {
