@@ -678,7 +678,6 @@ const resumeEntry = (list: Entry[]) => list.find((e) => e.last && nextMedal(e)) 
 /** What MemTrainer is, how a run works and what the medals mean, with a way in. */
 function ContinueHero({ list, children }: { list: Entry[]; children?: ReactNode }) {
   const names = list.reduce((n, e) => n + e.count, 0)
-  const quick = list.find((e) => e.title === 'Planets and moons') ?? list[0]
   return (
     <section className="hx-hero">
       <div className="hx-hero-main">
@@ -711,9 +710,6 @@ function ContinueHero({ list, children }: { list: Entry[]; children?: ReactNode 
           <a className="hm-go is-big" href="#games">
             Pick a game
           </a>
-          <a className="hx-quick" href={play(quick, undefined, 'easy')}>
-            Or try a quick one: {quick.title}, about {minutes(quick)} min
-          </a>
         </p>
       </div>
       {children}
@@ -737,20 +733,12 @@ function GenreColumns({ list, goal = false }: { list: Entry[]; goal?: boolean })
               {won} of {list.length * 4} medals
             </p>
             {list.map((e) => {
-              const next = nextMedal(e)
               return (
                 <a key={e.title} className="hm-genre-game" href={play(e)}>
                   <span className="hm-genre-name">{e.title}</span>
                   {goal ? (
-                    <span className="hx-next">
-                      {next ? (
-                        <>
-                          <MedalIcon medal={next.medal} won={false} size="sm" /> Next:{' '}
-                          {MEDAL_NAME[next.medal].toLowerCase()}
-                        </>
-                      ) : (
-                        'All four medals'
-                      )}
+                    <span className={`hx-best tabular${e.last ? '' : ' is-empty'}`}>
+                      {e.last ? `Best ${formatRecord(e.last.record)}` : 'No run yet'}
                     </span>
                   ) : (
                     <span className="hm-genre-sub">
@@ -862,14 +850,10 @@ function TrophyRoad({ list }: { list: Entry[] }) {
   )
 }
 
-/* 13. Quest board: stats, the game you were on, the three games nearest their next medal, a calendar of days played, and genre columns that say what each game wants next. */
+/* 13. Record board: stats, your best scores, a calendar of days played, and genre columns with each game's best. */
 function QuestBoard({ list }: { list: Entry[] }) {
   const p = playerLevel(list)
-  const c = resumeEntry(list)
-  const quests = list
-    .filter((e) => e !== c && e.last && nextMedal(e))
-    .concat(list.filter((e) => e !== c && !e.last))
-    .slice(0, 3)
+  const played = list.filter((e) => e.last)
   const named = list.reduce((n, e) => n + (e.last?.record.correct ?? 0), 0)
   return (
     <div className="hm hx">
@@ -897,23 +881,16 @@ function QuestBoard({ list }: { list: Entry[] }) {
       </header>
       <ContinueHero list={list}>
         <aside className="hx-side">
-          <h3 className="hm-col-title">Quests</h3>
-          {quests.map((e) => {
-            const next = nextMedal(e)!
-            return (
-              <a
-                key={e.title}
-                className="hx-quest"
-                href={play(e, undefined, next.medal === 'star' ? undefined : (next.medal as Level))}
-              >
-                <MedalIcon medal={next.medal} won={false} size="lg" />
-                <span>
-                  <strong>{e.title}</strong>
-                  {next.text}
-                </span>
-              </a>
-            )
-          })}
+          <h3 className="hm-col-title">Your bests</h3>
+          {played.map((e) => (
+            <a key={e.title} className="hx-quest" href={play(e)}>
+              <MedalBar e={e} />
+              <span>
+                <strong>{e.title}</strong>
+                {modeLabel(e.last!.mode)} on {levelLabel(e.last!.level)}: {formatRecord(e.last!.record)}
+              </span>
+            </a>
+          ))}
           <h3 className="hm-col-title hx-cal-title">Last 12 weeks</h3>
           <div className="hx-cal" aria-label="Days played in the last 12 weeks">
             {DAYS.map((d, i) => (

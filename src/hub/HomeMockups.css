@@ -1387,3 +1387,18 @@
 .hx-quick:hover {
   color: var(--text-strong) !important;
 }
+
+.hx-quest .hx-mbar {
+  flex: none;
+  width: 3.5rem;
+  margin: 0;
+}
+
+.hx-best {
+  font-size: 0.875rem;
+  color: var(--ahead);
+}
+
+.hx-best.is-empty {
+  color: var(--text-faint);
+}
