@@ -270,11 +270,16 @@ function PickerControls(props: Props) {
 /** Region, mode and difficulty, chosen on the game page; which design shows is set by a flag. */
 export function RunControls(props: Props) {
   if (props.locked) {
+    const region = props.game.region && regionsOf(props.game).length > 1 ? props.game.region.label : undefined
     return (
-      <p className="run-controls-label">
-        {props.game.region && regionsOf(props.game).length > 1 ? `${props.game.region.label} / ` : ''}
-        {modes.find((m) => m.id === props.mode)?.label} / {levels.find((l) => l.id === props.level)?.label}
-      </p>
+      <ul className="run-chips" aria-label="This run">
+        {region && <li className="run-chip">{region}</li>}
+        <li className="run-chip">{modes.find((m) => m.id === props.mode)?.label}</li>
+        <li className="run-chip">
+          <MedalIcon medal={props.level} won={medalsFor(props.game).has(props.level)} size="sm" />
+          {levels.find((l) => l.id === props.level)?.label}
+        </li>
+      </ul>
     )
   }
   return controlsStyle() === 'pickers' ? <PickerControls {...props} /> : <SentenceControls {...props} />

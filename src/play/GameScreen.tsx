@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { formatRecord, formatTime } from '../game/time'
+import { formatTime } from '../game/time'
 import type { Level, Mode } from '../game/modes'
 import type { GameDefinition } from '../game/types'
 import { useClock, useRun } from '../game/useRun'
@@ -11,6 +11,7 @@ import { GalleryBoard } from './GalleryBoard'
 import { nextOpen, shuffled } from './flagCursor'
 import { MapStage } from './MapStage'
 import { MEDAL_NAMES, rememberRegion, type RunRecord } from '../game/records'
+import { RecordBadge } from './RecordBadge'
 import { RunControls } from './RunControls'
 import { OutlineShape } from './OutlineBoard'
 import { RecallBoard } from './RecallBoard'
@@ -265,7 +266,7 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
               <strong>{found.size}</strong> / {game.places.length}
             </span>
             <span className={`run-best tabular${best === undefined ? ' is-empty' : ''}${newBest ? ' is-new' : ''}`}>
-              {best === undefined ? 'No best yet' : `Best ${formatRecord(best)}`}
+              {best === undefined ? 'No best yet' : <RecordBadge record={best} />}
             </span>
           </div>
 

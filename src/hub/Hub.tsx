@@ -1,10 +1,10 @@
 import { hrefFor } from '../app/router'
 import { lastPlayed, lastRegion, MEDALS, recentWins, type Medal } from '../game/records'
-import { formatRecord } from '../game/time'
 import type { GameDefinition } from '../game/types'
 import { findGame, games, groups, regionsOf } from '../games'
 import { medalsFor } from '../games/medals'
 import { MedalIcon } from '../play/MedalIcon'
+import { RecordBadge } from '../play/RecordBadge'
 import './Hub.css'
 
 /** Nouns that are their own plural. */
@@ -32,7 +32,7 @@ interface Row {
   size: string
   count: number
   medals: Set<Medal>
-  best?: string
+  best?: { record: { correct: number; total: number; ms: number }; region?: string }
 }
 
 /** One row per game, except a family of regional games (Countries of Africa, of Europe…) shows once. */
@@ -54,7 +54,7 @@ function rows(): Row[] {
       count: world.places.length,
       size: `${world.places.length} ${world.board.kind === 'flags' ? 'flags' : plural(world.noun)}`,
       medals: medalsFor(world),
-      best: last && `${formatRecord(last)}${family && opens.region ? ` on ${opens.region.label}` : ''}`,
+      best: last && { record: last, region: family ? opens.region?.label : undefined },
     })
   }
   return out
@@ -230,7 +230,11 @@ export function Hub() {
                     <a className="genre-game" href={hrefFor({ name: 'play', gameId: r.game.id })}>
                       <span className="genre-name">{r.title}</span>
                       <span className="genre-sub">{r.size}</span>
-                      {r.best && <span className="genre-best tabular">Best {r.best}</span>}
+                      {r.best && (
+                        <span className="genre-best">
+                          <RecordBadge record={r.best.record} region={r.best.region} />
+                        </span>
+                      )}
                       <MedalBar medals={r.medals} />
                     </a>
                   </li>
