@@ -6,7 +6,7 @@ const COLUMNS = 9
 export const presidentGames: GameDefinition[] = [
   {
     id: 'presidents',
-    title: 'US presidents in order',
+    title: 'US presidents',
     group: 'History',
     noun: 'president',
     places: presidents.map(([name, , , extra], i) => ({ id: String(i + 1), name, aliases: aliasesFor(name, extra) })),
