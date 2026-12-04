@@ -1,4 +1,4 @@
-import type { Level, Mode } from './modes'
+import { isTyped, type Level, type Mode } from './modes'
 
 /** The result a finished run leaves behind. */
 export interface RunRecord {
@@ -121,7 +121,7 @@ export function medalsOf(gameId: string, total: number): Set<Medal> {
 /** The medals a finished run wins, earned before or not. */
 export function medalsWon(mode: Mode, level: Level, run: RunRecord & { misses: number }): Medal[] {
   if (run.correct < run.total) return []
-  return mode !== 'type' && run.misses === 0 ? [level, 'star'] : [level]
+  return !isTyped(mode) && run.misses === 0 ? [level, 'star'] : [level]
 }
 
 /** Award a finished run's medals; returns the ones that are new. */

@@ -1,0 +1,81 @@
+.recall-board {
+  display: grid;
+  gap: var(--space-5);
+  width: 100%;
+  align-content: start;
+}
+
+.recall-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-bottom: var(--space-2);
+  margin-bottom: var(--space-3);
+  border-bottom: 1px solid var(--rule-strong);
+  font-family: var(--font-clock);
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.recall-count {
+  color: var(--text-dim);
+  font-size: 1rem;
+}
+
+.recall-slots {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: var(--space-1);
+}
+
+.recall-slot {
+  min-height: 1.9rem;
+  padding: var(--space-1) var(--space-2);
+  overflow: hidden;
+  font-size: 0.9rem;
+  line-height: 1.35;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  border-radius: 2px;
+}
+
+.recall-slot.is-blank {
+  background: color-mix(in oklab, var(--land), transparent 55%);
+}
+
+.recall-slot.is-found {
+  color: var(--text-strong);
+  background: var(--ahead-deep);
+}
+
+.recall-slot.is-latest {
+  animation: recall-flood 900ms var(--ease-out);
+}
+
+.recall-slot.is-missed {
+  color: var(--text);
+  background: var(--behind-deep);
+}
+
+@keyframes recall-flood {
+  from {
+    background: var(--ahead);
+    color: var(--ground);
+  }
+}
+
+@media (max-width: 52rem) {
+  .recall-slots {
+    grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+  }
+
+  .recall-slot {
+    font-size: 0.8rem;
+  }
+}

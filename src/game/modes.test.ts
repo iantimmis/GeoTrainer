@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { describeLevel, rulesFor } from './modes'
+import { describeLevel, modesFor, rulesFor } from './modes'
 
 it('gives Easy three tries a place and no clock', () => {
   expect(rulesFor('easy', 50)).toEqual({ triesPerPlace: 3, borders: true })
@@ -14,4 +14,11 @@ it('gives multiple choice one pick at every level', () => {
     expect(describeLevel(level, 'choice')).toContain('1 try.')
   }
   expect(rulesFor('easy', 50, 'click').triesPerPlace).toBe(3)
+})
+
+it('offers No map only for countries, and says nothing about tries when typing', () => {
+  expect(modesFor({ kind: 'map', outlines: {} })).toContain('recall')
+  expect(modesFor({ kind: 'map' })).not.toContain('recall')
+  expect(describeLevel('easy', 'recall')).toBe('No time limit.')
+  expect(describeLevel('hard', 'recall')).toBe('4 seconds a place.')
 })
