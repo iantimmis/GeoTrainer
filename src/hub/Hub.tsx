@@ -1,4 +1,5 @@
 import { SITE_NAME } from '../app/brand'
+import { fakeFamilies } from './fakeCatalogue'
 import { useState, type CSSProperties } from 'react'
 import { hrefFor } from '../app/router'
 import { lastPlayed, lastRegion, MEDALS, recentWins, type Medal } from '../game/records'
@@ -289,6 +290,8 @@ function GenreShelves({ shelves }: { shelves: Shelf[] }) {
   const design = genreDesign()
   const [tab, setTab] = useState(shelves[0]?.group)
 
+  if (design === 6 || design === 7) return <BentoPreview look={design === 6 ? 1 : 2} />
+
   if (design === 4) {
     const open = shelves.find((s) => s.group === tab) ?? shelves[0]
     return (
@@ -343,6 +346,74 @@ function GenreShelves({ shelves }: { shelves: Shelf[] }) {
           </ul>
         </section>
       ))}
+    </main>
+  )
+}
+
+/** Design preview only: a made-up medal set for an invented game, the same on every load. */
+function fakeMedals(name: string): Set<Medal> {
+  const h = [...name].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7)
+  const won = (h >> 3) % 5
+  return new Set<Medal>((['easy', 'normal', 'hard', 'star'] as Medal[]).slice(0, won === 4 && h % 3 ? 3 : won))
+}
+
+/** How many columns of games a category's tile holds, by how many games it has. */
+const tileColumns = (n: number) => (n >= 9 ? 3 : n >= 5 ? 2 : 1)
+
+/** Design preview only: ~200 invented games in ~40 categories, as bento tiles grouped by family. */
+function BentoPreview({ look }: { look: 1 | 2 }) {
+  return (
+    <main className={`bento is-b${look}`} id="games">
+      {fakeFamilies.map((family) => {
+        const all = family.categories.flatMap((c) => c.games)
+        const got = all.reduce((n, [name]) => n + fakeMedals(name).size, 0)
+        return (
+          <section key={family.name} className="bento-family" style={{ '--genre': family.accent } as CSSProperties}>
+            <header className="bento-family-head">
+              <h2 className="bento-family-title">{family.name}</h2>
+              <p className="bento-family-meta tabular">
+                {family.categories.length} categories, {all.length} games, {got} of {all.length * 4} medals
+              </p>
+            </header>
+            <div className="bento-grid">
+              {family.categories.map((cat) => {
+                const cols = tileColumns(cat.games.length)
+                const rows = Math.ceil(cat.games.length / cols)
+                const catGot = cat.games.reduce((n, [name]) => n + fakeMedals(name).size, 0)
+                const of = cat.games.length * 4
+                return (
+                  <section
+                    key={cat.name}
+                    className="bento-tile"
+                    style={{ gridColumn: `span ${cols}`, gridRow: `span ${rows + 2}` } as CSSProperties}
+                  >
+                    <header className="bento-tile-head">
+                      <h3 className="bento-tile-title">{cat.name}</h3>
+                      <p className="bento-tile-meta tabular">
+                        {cat.games.length} games, {catGot} of {of} medals
+                      </p>
+                      <div className="genre-bar" role="img" aria-label={`${catGot} of ${of} medals`}>
+                        <span style={{ width: `${(catGot / of) * 100}%` }} />
+                      </div>
+                    </header>
+                    <ul className="bento-list" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)` }}>
+                      {cat.games.map(([name, n]) => (
+                        <li key={name}>
+                          <a className="bento-game" href="#games">
+                            <span className="bento-game-name">{name}</span>
+                            <span className="bento-game-size tabular">{n}</span>
+                            <MedalBar medals={fakeMedals(name)} />
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                )
+              })}
+            </div>
+          </section>
+        )
+      })}
     </main>
   )
 }
