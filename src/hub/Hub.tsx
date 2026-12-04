@@ -8,11 +8,10 @@ import { MedalIcon } from '../play/MedalIcon'
 import { RecordBadge } from '../play/RecordBadge'
 import './Hub.css'
 
-/** Nouns that are their own plural. */
-const INVARIANT = new Set(['Pokémon'])
+/** Nouns whose plural isn't just an added s. */
+const IRREGULAR: Record<string, string> = { Pokémon: 'Pokémon', tooth: 'teeth' }
 
-const pluralOne = (noun: string) =>
-  INVARIANT.has(noun) ? noun : noun.endsWith('y') ? `${noun.slice(0, -1)}ies` : `${noun}s`
+const pluralOne = (noun: string) => IRREGULAR[noun] ?? (noun.endsWith('y') ? `${noun.slice(0, -1)}ies` : `${noun}s`)
 
 /** "planet or moon" → "planets or moons". */
 const plural = (noun: string) => noun.split(' or ').map(pluralOne).join(' or ')
