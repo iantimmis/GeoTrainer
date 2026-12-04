@@ -113,8 +113,8 @@ for (const { a3, out, tolerance, minArea, merge = {}, drop = [] } of COUNTRIES) 
     const biggest = Math.max(...polys.map((p) => area(p[0])))
     const kept = polys
       .filter((p) => area(p[0]) >= minArea || area(p[0]) === biggest)
-      .map((p) => [round(densify(simplify(p[0], tolerance)))])
-      .filter((p) => p[0].length >= 4)
+      .map((p) => p.map((ring) => round(densify(simplify(ring, tolerance)))).filter((ring) => ring.length >= 4))
+      .filter((p) => p.length > 0 && p[0].length >= 4)
     return {
       type: 'Feature',
       id: slug(name),
