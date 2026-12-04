@@ -66,7 +66,7 @@ export function Hub() {
                     <a className="shelf-row" href={hrefFor({ name: 'play', gameId: game.id })}>
                       <span className="shelf-name">
                         {title}
-                        {regions > 0 && <span className="shelf-region"> · {game.region?.label}</span>}
+                        {regions > 0 && <span className="shelf-region"> / {game.region?.label}</span>}
                       </span>
                       <span className="shelf-count tabular">
                         {regions > 0
