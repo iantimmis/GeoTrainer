@@ -159,7 +159,7 @@ function SentenceControls(props: Props) {
             wide
           />
         ) : (
-          'every one'
+          `every ${game.noun}`
         )}{' '}
         by{' '}
         <Dropdown
