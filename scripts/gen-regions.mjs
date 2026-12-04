@@ -6,7 +6,13 @@ import { readFileSync, writeFileSync } from 'node:fs'
 
 const COUNTRIES = [
   { a3: 'CAN', out: 'regions-ca.json', tolerance: 0.04, minArea: 0.08 },
-  { a3: 'MEX', out: 'regions-mx.json', tolerance: 0.012, minArea: 0.004 },
+  {
+    a3: 'MEX',
+    out: 'regions-mx.json',
+    tolerance: 0.012,
+    minArea: 0.004,
+    merge: { 'Distrito Federal': 'Mexico City' },
+  },
   {
     a3: 'AUS',
     out: 'regions-au.json',
