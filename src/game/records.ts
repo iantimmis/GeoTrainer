@@ -11,7 +11,21 @@ export interface RunRecord {
 const KEY = 'geotrainer:records'
 const LEGACY_KEY = 'geotrainer:bests'
 
-type Store = { records: Record<string, RunRecord>; last: Record<string, string> }
+/**
+ * Medals a game can earn, kept forever once won: one for naming every place
+ * on each level, and a star for a flawless run (every place, not one wrong
+ * click or pick, in a mode where you can miss).
+ */
+export type Medal = Level | 'star'
+export const MEDALS: Medal[] = ['easy', 'normal', 'hard', 'star']
+export const MEDAL_NAMES: Record<Medal, string> = {
+  easy: 'Bronze medal',
+  normal: 'Silver medal',
+  hard: 'Gold medal',
+  star: 'Perfect star',
+}
+
+type Store = { records: Record<string, RunRecord>; last: Record<string, string>; medals?: Record<string, Medal[]> }
 
 const keyFor = (gameId: string, mode: Mode, level: Level) => `${gameId}:${mode}:${level}`
 
@@ -67,10 +81,7 @@ export function recordRun(gameId: string, mode: Mode, level: Level, run: RunReco
 }
 
 /** The best record for the mode and level this game was last played in. */
-export function lastPlayed(
-  gameId: string,
-  total: number,
-): { mode: Mode; level: Level; record: RunRecord } | undefined {
+export function lastPlayed(gameId: string, total: number): { mode: Mode; level: Level; record: RunRecord } | undefined {
   const store = read()
   const key = store.last[gameId] ?? keyFor(gameId, 'type', 'easy')
   const record = complete(store.records[key], total)
@@ -91,4 +102,35 @@ export function rememberRegion(family: string, gameId: string) {
 
 export function lastRegion(family: string): string | undefined {
   return read().last[regionKey(family)]
+}
+
+/**
+ * Every medal a game has: the ones awarded, plus a level medal for any
+ * complete run already on record (runs from before medals existed count).
+ */
+export function medalsOf(gameId: string, total: number): Set<Medal> {
+  const store = read()
+  const medals = new Set<Medal>(store.medals?.[gameId] ?? [])
+  for (const [key, record] of Object.entries(store.records)) {
+    const [id, , level] = key.split(':') as [string, Mode, Level]
+    if (id === gameId && complete(record, total)?.correct === total) medals.add(level)
+  }
+  return medals
+}
+
+/** The medals a finished run wins, earned before or not. */
+export function medalsWon(mode: Mode, level: Level, run: RunRecord & { misses: number }): Medal[] {
+  if (run.correct < run.total) return []
+  return mode !== 'type' && run.misses === 0 ? [level, 'star'] : [level]
+}
+
+/** Award a finished run's medals; returns the ones that are new. */
+export function awardMedals(gameId: string, mode: Mode, level: Level, run: RunRecord & { misses: number }): Medal[] {
+  const had = medalsOf(gameId, run.total)
+  const fresh = medalsWon(mode, level, run).filter((m) => !had.has(m))
+  if (fresh.length === 0) return []
+  const store = read()
+  store.medals = { ...store.medals, [gameId]: [...(store.medals?.[gameId] ?? []), ...fresh] }
+  write(store)
+  return fresh
 }

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { getRecord, isBetter, lastPlayed, recordRun } from './records'
+import { awardMedals, getRecord, isBetter, lastPlayed, medalsOf, recordRun } from './records'
 
 const memory = new Map<string, string>()
 beforeEach(() => {
@@ -27,5 +27,20 @@ describe('records', () => {
   it('reads bests saved before modes existed as full easy typing runs', () => {
     memory.set('geotrainer:bests', JSON.stringify({ us: 250_000 }))
     expect(getRecord('us', 'type', 'easy', 50)).toEqual({ correct: 50, total: 50, ms: 250_000 })
+  })
+
+  it('awards a level medal for a complete run and a star for a flawless one, once', () => {
+    expect(awardMedals('us', 'click', 'easy', { correct: 49, total: 50, ms: 1, misses: 0 })).toEqual([])
+    expect(awardMedals('us', 'click', 'easy', { correct: 50, total: 50, ms: 1, misses: 2 })).toEqual(['easy'])
+    expect(awardMedals('us', 'click', 'easy', { correct: 50, total: 50, ms: 1, misses: 0 })).toEqual(['star'])
+    // Typing has no wrong answers to count, so it never wins the star.
+    expect(awardMedals('us', 'type', 'hard', { correct: 50, total: 50, ms: 1, misses: 0 })).toEqual(['hard'])
+    expect([...medalsOf('us', 50)].sort()).toEqual(['easy', 'hard', 'star'])
+  })
+
+  it('counts complete runs from before medals existed', () => {
+    recordRun('us', 'drag', 'normal', { correct: 50, total: 50, ms: 1 })
+    recordRun('us', 'drag', 'hard', { correct: 49, total: 50, ms: 1 })
+    expect([...medalsOf('us', 50)]).toEqual(['normal'])
   })
 })
