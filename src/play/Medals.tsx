@@ -8,29 +8,17 @@ const HOW: Record<Medal, string> = {
   star: 'name every place without a wrong click or pick',
 }
 
-/**
- * Bronze, silver and gold for completing a set on Easy, Normal and Hard, and
- * a star for a flawless run. `counts` tallies medals across several games
- * (a family's regions); without it each medal is simply won or not.
- */
-export function Medals({
-  earned,
-  counts,
-  of,
-}: {
-  earned?: ReadonlySet<Medal>
-  counts?: Record<Medal, number>
-  of?: number
-}) {
+/** Bronze, silver and gold for completing a set on Easy, Normal and Hard, and a star for a flawless run. */
+export function Medals({ earned }: { earned: ReadonlySet<Medal> }) {
   return (
-    <span className="medals" role="img" aria-label={label(earned, counts, of)}>
+    <span className="medals" role="img" aria-label={label(earned)}>
       {MEDALS.map((m) => {
-        const n = counts ? counts[m] : earned?.has(m) ? 1 : 0
+        const n = earned.has(m) ? 1 : 0
         return (
           <span
             key={m}
             className={`medal is-${m}${n > 0 ? ' is-won' : ''}`}
-            title={`${MEDAL_NAMES[m]}: ${HOW[m]}${counts && of ? ` (${n} of ${of} regions)` : ''}`}
+            title={`${MEDAL_NAMES[m]}: ${n > 0 ? 'won' : HOW[m]}`}
           >
             {m === 'star' ? (
               <svg viewBox="0 0 12 12" aria-hidden="true">
@@ -41,7 +29,6 @@ export function Medals({
                 <circle cx="6" cy="6" r="4.6" />
               </svg>
             )}
-            {counts && n > 0 && <span className="medal-count tabular">{n}</span>}
           </span>
         )
       })}
@@ -49,9 +36,7 @@ export function Medals({
   )
 }
 
-function label(earned?: ReadonlySet<Medal>, counts?: Record<Medal, number>, of?: number): string {
-  const won = MEDALS.filter((m) => (counts ? counts[m] > 0 : earned?.has(m)))
-  if (won.length === 0) return 'No medals yet'
-  if (counts) return `Medals: ${won.map((m) => `${MEDAL_NAMES[m]} in ${counts[m]} of ${of} regions`).join(', ')}`
-  return `Medals: ${won.map((m) => MEDAL_NAMES[m]).join(', ')}`
+function label(earned: ReadonlySet<Medal>): string {
+  const won = MEDALS.filter((m) => earned.has(m))
+  return won.length === 0 ? 'No medals yet' : `Medals: ${won.map((m) => MEDAL_NAMES[m]).join(', ')}`
 }

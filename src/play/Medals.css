@@ -41,7 +41,3 @@
 .medal.is-star.is-won {
   --medal: #8fd8ff;
 }
-
-.medal-count {
-  font-weight: 600;
-}

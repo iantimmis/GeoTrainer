@@ -1,8 +1,9 @@
 import { hrefFor } from '../app/router'
-import { lastPlayed, lastRegion, MEDALS, medalsOf, type Medal } from '../game/records'
+import { lastPlayed, lastRegion } from '../game/records'
 import { formatRecord } from '../game/time'
 import type { GameDefinition } from '../game/types'
 import { games, groups, regionsOf } from '../games'
+import { medalsFor } from '../games/medals'
 import { Medals } from '../play/Medals'
 import './Hub.css'
 
@@ -35,13 +36,6 @@ function rowsOf(shelf: GameDefinition[]): { game: GameDefinition; title: string;
     rows.push({ game: last, title: family, regions: siblings.length })
   }
   return rows
-}
-
-/** Medals won across a family's regions, e.g. gold on 2 of 7. */
-function familyMedals(games: GameDefinition[]): Record<Medal, number> {
-  const counts = Object.fromEntries(MEDALS.map((m) => [m, 0])) as Record<Medal, number>
-  for (const g of games) for (const m of medalsOf(g.id, g.places.length)) counts[m]++
-  return counts
 }
 
 /** The game list, one shelf per genre. */
@@ -79,11 +73,7 @@ export function Hub() {
                           : `${game.places.length} ${game.board.kind === 'flags' ? 'flags' : plural(game.noun)}`}
                       </span>
                       <span className="shelf-medals">
-                        {regions > 0 ? (
-                          <Medals counts={familyMedals(regionsOf(game))} of={regions} />
-                        ) : (
-                          <Medals earned={medalsOf(game.id, game.places.length)} />
-                        )}
+                        <Medals earned={medalsFor(game)} />
                       </span>
                       <span className={`shelf-best tabular${best === undefined ? ' is-empty' : ''}`}>
                         {best === undefined ? 'no run yet' : formatRecord(best)}

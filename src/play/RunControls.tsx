@@ -1,0 +1,272 @@
+import { controlsStyle } from '../app/flags'
+import { hrefFor } from '../app/router'
+import { describeLevel, levels, modes, modesFor, type Level, type Mode } from '../game/modes'
+import { getRecord, type Medal } from '../game/records'
+import type { GameDefinition } from '../game/types'
+import { regionsOf } from '../games'
+import { coverageFor, medalsFor } from '../games/medals'
+import { Dropdown, type DropdownOption } from './Dropdown'
+import { MedalIcon } from './MedalIcon'
+import './RunControls.css'
+
+interface Props {
+  game: GameDefinition
+  mode: Mode
+  level: Level
+  /** While a run is live the choice is locked and shown as a label. */
+  locked: boolean
+}
+
+const MEDAL_OF: Record<Level, string> = { easy: 'Bronze', normal: 'Silver', hard: 'Gold' }
+
+const MODE_VERB: Record<Mode, string> = {
+  type: 'typing names',
+  click: 'clicking places',
+  drag: 'dragging names',
+  choice: 'picking from four',
+  outline: 'naming outlines',
+  recall: 'memory alone',
+  blank: 'filling a blank map',
+}
+
+const KEYS: { medal: Medal; name: string; how: string }[] = [
+  { medal: 'easy', name: 'Bronze', how: 'Finish on Easy' },
+  { medal: 'normal', name: 'Silver', how: 'Finish on Normal' },
+  { medal: 'hard', name: 'Gold', how: 'Finish on Hard' },
+  { medal: 'star', name: 'Star', how: 'No wrong picks' },
+]
+
+/** "N. America" reads as "North America" in a sentence. */
+const spelled = (label: string) => label.replace(/^N\. /, 'North ').replace(/^S\. /, 'South ')
+
+function useChoices({ game, mode, level }: Props) {
+  const go = (next: { gameId?: string; mode?: Mode; level?: Level }) =>
+    window.location.replace(
+      hrefFor({ name: 'play', gameId: next.gameId ?? game.id, mode: next.mode ?? mode, level: next.level ?? level }),
+    )
+  const regions = regionsOf(game)
+  const offered = modes.filter((m) => modesFor(game.board).includes(m.id))
+  const medals = medalsFor(game)
+  const family = regions.length > 1
+
+  /** What a level's medal needs, or that it is won. */
+  const medalStatus = (l: Level) => {
+    if (medals.has(l)) return `${MEDAL_OF[l]} won.`
+    const cover = coverageFor(game, l)
+    if (cover && cover.done > 0) return `${cover.done} of ${cover.of} continents have ${MEDAL_OF[l].toLowerCase()}.`
+    return `Finish it for ${MEDAL_OF[l].toLowerCase()}.`
+  }
+
+  const regionOptions: DropdownOption[] = regions.map((g) => ({
+    id: g.id,
+    label: g.title,
+    content: (
+      <span className="choice-row">
+        <span className="choice-name">{g.region?.label}</span>
+        <span className="choice-count tabular">{g.places.length}</span>
+      </span>
+    ),
+  }))
+  const modeOptions: DropdownOption[] = offered.map((m) => ({
+    id: m.id,
+    label: `${m.label}: ${m.blurb}`,
+    content: (
+      <>
+        <span className="choice-name">{m.label}</span>
+        <span className="choice-note">{m.blurb}</span>
+      </>
+    ),
+  }))
+  const levelOptions: DropdownOption[] = levels.map((l) => {
+    const record = getRecord(game.id, mode, l.id, game.places.length)
+    return {
+      id: l.id,
+      label: `${l.label}: ${describeLevel(l.id, mode)} ${medalStatus(l.id)}`,
+      content: (
+        <span className="choice-level">
+          <MedalIcon medal={l.id} won={medals.has(l.id)} />
+          <span className="choice-name">{l.label}</span>
+          <span className={`choice-best tabular${record ? '' : ' is-empty'}`}>
+            {record ? `${record.correct}/${record.total}` : 'No best'}
+          </span>
+          <span className="choice-note">
+            {describeLevel(l.id, mode)} {medalStatus(l.id)}
+          </span>
+        </span>
+      ),
+    }
+  })
+  return { go, regions, family, offered, medals, medalStatus, regionOptions, modeOptions, levelOptions }
+}
+
+/** Each medal named, with how it is won or that it is. */
+function MedalLegend({ game, medals }: { game: GameDefinition; medals: ReadonlySet<Medal> }) {
+  return (
+    <ul className="medal-legend" aria-label="Medals">
+      {KEYS.map(({ medal, name, how }) => {
+        const won = medals.has(medal)
+        const cover = medal === 'star' ? undefined : coverageFor(game, medal)
+        return (
+          <li key={medal} className={`medal-key${won ? ' is-won' : ''}`}>
+            <MedalIcon medal={medal} won={won} />
+            <span className="medal-key-name">{name}</span>
+            <span className="medal-key-how">
+              {won ? 'Won' : cover && cover.done > 0 ? `${how}: ${cover.done} of ${cover.of} continents` : how}
+            </span>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+/** Regions add up to the World rather than to more medals. */
+function WorldNote({ show }: { show: boolean }) {
+  return show ? (
+    <p className="world-note">
+      Finish the World on a difficulty and every continent gets that medal too. Finish every continent and the World
+      gets it.
+    </p>
+  ) : null
+}
+
+/** "Name the world by clicking places on Easy": three words you can change, then the medals and how to win them. */
+function SentenceControls(props: Props) {
+  const { game, mode, level } = props
+  const { go, family, medals, regionOptions, modeOptions, levelOptions } = useChoices(props)
+  const region = game.region?.label === 'World' ? 'the world' : spelled(game.region?.label ?? '')
+  return (
+    <div className="run-controls">
+      <p className="choice-sentence">
+        Name{' '}
+        {family ? (
+          <Dropdown
+            name="Region"
+            value={region}
+            options={regionOptions}
+            selected={game.id}
+            onSelect={(id) => go({ gameId: id })}
+            buttonClassName="choice-word"
+            wide
+          />
+        ) : (
+          'every one'
+        )}{' '}
+        by{' '}
+        <Dropdown
+          name="Mode"
+          value={MODE_VERB[mode]}
+          options={modeOptions}
+          selected={mode}
+          onSelect={(id) => go({ mode: id as Mode })}
+          buttonClassName="choice-word"
+          wide
+        />{' '}
+        on{' '}
+        <Dropdown
+          name="Difficulty"
+          value={levels.find((l) => l.id === level)?.label}
+          options={levelOptions}
+          selected={level}
+          onSelect={(id) => go({ level: id as Level })}
+          buttonClassName="choice-word"
+          wide
+        />
+      </p>
+      <p className="choice-rules">
+        {modes.find((m) => m.id === mode)?.blurb} {describeLevel(level, mode)}
+      </p>
+      <MedalLegend game={game} medals={medals} />
+      <WorldNote show={family} />
+    </div>
+  )
+}
+
+/** Region, Mode and Difficulty as three labelled pickers in a row, with the medals in one line underneath. */
+function PickerControls(props: Props) {
+  const { game, mode, level } = props
+  const { go, family, offered, medals, regionOptions, modeOptions, levelOptions } = useChoices(props)
+  return (
+    <div className="run-controls">
+      <div className={`choice-pickers${family ? ' has-region' : ''}`}>
+        {family && (
+          <div className="choice-picker">
+            <span className="choice-picker-label" aria-hidden="true">
+              Region
+            </span>
+            <Dropdown
+              name="Region"
+              value={<span className="choice-value">{game.region?.label}</span>}
+              options={regionOptions}
+              selected={game.id}
+              onSelect={(id) => go({ gameId: id })}
+              buttonClassName="choice-box"
+              wide
+            />
+          </div>
+        )}
+        <div className="choice-picker">
+          <span className="choice-picker-label" aria-hidden="true">
+            Mode
+          </span>
+          <Dropdown
+            name="Mode"
+            value={<span className="choice-value">{offered.find((m) => m.id === mode)?.label}</span>}
+            options={modeOptions}
+            selected={mode}
+            onSelect={(id) => go({ mode: id as Mode })}
+            buttonClassName="choice-box"
+            wide
+          />
+        </div>
+        <div className="choice-picker">
+          <span className="choice-picker-label" aria-hidden="true">
+            Difficulty
+          </span>
+          <Dropdown
+            name="Difficulty"
+            value={
+              <>
+                <MedalIcon medal={level} won={medals.has(level)} size="sm" />
+                <span className="choice-value">{levels.find((l) => l.id === level)?.label}</span>
+              </>
+            }
+            options={levelOptions}
+            selected={level}
+            onSelect={(id) => go({ level: id as Level })}
+            buttonClassName="choice-box"
+            wide
+          />
+        </div>
+      </div>
+      <p className="choice-rules">
+        {modes.find((m) => m.id === mode)?.blurb} {describeLevel(level, mode)}
+      </p>
+      <p className="medal-line">
+        <span className="medal-line-icons" aria-hidden="true">
+          {KEYS.map(({ medal }) => (
+            <MedalIcon key={medal} medal={medal} won={medals.has(medal)} size="sm" />
+          ))}
+        </span>
+        <span>
+          {medals.size} of 4 medals. Finish a difficulty to win its medal: bronze on Easy, silver on Normal, gold on
+          Hard. Finish without a wrong pick for the star.
+        </span>
+      </p>
+      <WorldNote show={family} />
+    </div>
+  )
+}
+
+/** Region, mode and difficulty, chosen on the game page; which design shows is set by a flag. */
+export function RunControls(props: Props) {
+  if (props.locked) {
+    return (
+      <p className="run-controls-label">
+        {props.game.region && regionsOf(props.game).length > 1 ? `${props.game.region.label} / ` : ''}
+        {modes.find((m) => m.id === props.mode)?.label} / {levels.find((l) => l.id === props.level)?.label}
+      </p>
+    )
+  }
+  return controlsStyle() === 'pickers' ? <PickerControls {...props} /> : <SentenceControls {...props} />
+}
