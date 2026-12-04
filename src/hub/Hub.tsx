@@ -1,4 +1,5 @@
 import { SITE_NAME } from '../app/brand'
+import { useState, type CSSProperties } from 'react'
 import { hrefFor } from '../app/router'
 import { lastPlayed, lastRegion, MEDALS, recentWins, type Medal } from '../game/records'
 import type { GameDefinition } from '../game/types'
@@ -137,6 +138,53 @@ function LatestMedals() {
   )
 }
 
+/** Design preview only: ?genres=1 to 5 picks how the genres are set apart. */
+const genreDesign = () => Number(new URLSearchParams(window.location.search).get('genres') ?? 0)
+
+const GENRE_ACCENT: Record<string, string> = {
+  Geography: '#4cc3d9',
+  History: '#e6a45e',
+  Science: '#a08cff',
+  'Human body': '#ff7d8a',
+  'Pop culture': '#f58ae0',
+}
+
+function GenreIcon({ group }: { group: string }) {
+  const common = {
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.8,
+    strokeLinecap: 'round' as const,
+    strokeLinejoin: 'round' as const,
+  }
+  return (
+    <svg className="genre-icon" viewBox="0 0 24 24" aria-hidden="true">
+      {group === 'Geography' && (
+        <>
+          <circle cx="12" cy="12" r="9" {...common} />
+          <ellipse cx="12" cy="12" rx="4" ry="9" {...common} />
+          <path d="M3.5 9h17M3.5 15h17" {...common} />
+        </>
+      )}
+      {group === 'History' && <path d="M4 20h16M5 9h14M12 3l8 4H4zM7 9v9M12 9v9M17 9v9" {...common} />}
+      {group === 'Science' && (
+        <>
+          <ellipse cx="12" cy="12" rx="10" ry="4" {...common} />
+          <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)" {...common} />
+          <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-60 12 12)" {...common} />
+          <circle cx="12" cy="12" r="1.6" fill="currentColor" />
+        </>
+      )}
+      {group === 'Human body' && (
+        <path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z" {...common} />
+      )}
+      {group === 'Pop culture' && (
+        <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" {...common} />
+      )}
+    </svg>
+  )
+}
+
 /** Drops you straight into any game. */
 function RandomGame() {
   const go = () => {
@@ -193,41 +241,108 @@ export function Hub() {
         <LatestMedals />
       </section>
 
-      <main className="genres" id="games">
-        {shelves.map(({ group, list }) => {
-          const got = list.reduce((n, r) => n + r.medals.size, 0)
-          const of = list.length * MEDALS.length
-          return (
-            <section key={group} className="genre" aria-labelledby={`genre-${group}`}>
-              <h2 id={`genre-${group}`} className="genre-title">
-                {group}
-              </h2>
-              <div className="genre-bar" role="img" aria-label={`${got} of ${of} medals`}>
-                <span style={{ width: `${(got / of) * 100}%` }} />
-              </div>
-              <p className="genre-meta tabular">
-                {got} of {of} medals
-              </p>
-              <ul className="genre-list">
-                {list.map((r) => (
-                  <li key={r.title}>
-                    <a className="genre-game" href={hrefFor({ name: 'play', gameId: r.game.id })}>
-                      <span className="genre-name">{r.title}</span>
-                      <span className="genre-sub">{r.size}</span>
-                      {r.best && (
-                        <span className="genre-best">
-                          <RecordBadge record={r.best.record} region={r.best.region} />
-                        </span>
-                      )}
-                      <MedalBar medals={r.medals} />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )
-        })}
-      </main>
+      <GenreShelves shelves={shelves} />
     </div>
+  )
+}
+
+type Shelf = { group: string; list: Row[] }
+
+function GameRow({ r }: { r: Row }) {
+  return (
+    <a className="genre-game" href={hrefFor({ name: 'play', gameId: r.game.id })}>
+      <span className="genre-name">{r.title}</span>
+      <span className="genre-sub">{r.size}</span>
+      {r.best && (
+        <span className="genre-best">
+          <RecordBadge record={r.best.record} region={r.best.region} />
+        </span>
+      )}
+      <MedalBar medals={r.medals} />
+    </a>
+  )
+}
+
+function ShelfHead({ group, list, icon = false }: Shelf & { icon?: boolean }) {
+  const got = list.reduce((n, r) => n + r.medals.size, 0)
+  const of = list.length * MEDALS.length
+  return (
+    <header className="genre-head">
+      <h2 id={`genre-${group}`} className="genre-title">
+        {icon && <GenreIcon group={group} />}
+        <span>{group}</span>
+      </h2>
+      <div className="genre-bar" role="img" aria-label={`${got} of ${of} medals`}>
+        <span style={{ width: `${(got / of) * 100}%` }} />
+      </div>
+      <p className="genre-meta tabular">
+        {list.length} {list.length === 1 ? 'game' : 'games'}, {got} of {of} medals
+      </p>
+    </header>
+  )
+}
+
+const accent = (group: string) => ({ '--genre': GENRE_ACCENT[group] ?? 'var(--gold)' }) as CSSProperties
+
+/** Every game by genre; the design preview flag picks how the genres are set apart. */
+function GenreShelves({ shelves }: { shelves: Shelf[] }) {
+  const design = genreDesign()
+  const [tab, setTab] = useState(shelves[0]?.group)
+
+  if (design === 4) {
+    const open = shelves.find((s) => s.group === tab) ?? shelves[0]
+    return (
+      <main className="genres is-d4" id="games">
+        <div className="genre-tabs" role="tablist">
+          {shelves.map(({ group, list }) => (
+            <button
+              key={group}
+              type="button"
+              role="tab"
+              aria-selected={group === open.group}
+              className={`genre-tab${group === open.group ? ' is-on' : ''}`}
+              style={accent(group)}
+              onClick={() => setTab(group)}
+            >
+              <GenreIcon group={group} />
+              <span>{group}</span>
+              <span className="genre-tab-count tabular">{list.length}</span>
+            </button>
+          ))}
+        </div>
+        <section className="genre" style={accent(open.group)} aria-labelledby={`genre-${open.group}`}>
+          <ShelfHead {...open} />
+          <ul className="genre-list">
+            {open.list.map((r) => (
+              <li key={r.title}>
+                <GameRow r={r} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      </main>
+    )
+  }
+
+  return (
+    <main className={`genres${design ? ` is-d${design}` : ''}`} id="games">
+      {shelves.map((shelf) => (
+        <section
+          key={shelf.group}
+          className="genre"
+          style={accent(shelf.group)}
+          aria-labelledby={`genre-${shelf.group}`}
+        >
+          <ShelfHead {...shelf} icon={design === 2 || design === 3 || design === 5} />
+          <ul className="genre-list">
+            {shelf.list.map((r) => (
+              <li key={r.title}>
+                <GameRow r={r} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </main>
   )
 }
