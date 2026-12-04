@@ -675,33 +675,46 @@ function WeekChart() {
 /** The game you were on, preferring one with a medal still to win. */
 const resumeEntry = (list: Entry[]) => list.find((e) => e.last && nextMedal(e)) ?? continueEntry(list)
 
+/** What MemTrainer is, how a run works and what the medals mean, with a way in. */
 function ContinueHero({ list, children }: { list: Entry[]; children?: ReactNode }) {
-  const c = resumeEntry(list)
-  const next = nextMedal(c)
+  const names = list.reduce((n, e) => n + e.count, 0)
+  const quick = list.find((e) => e.title === 'Planets and moons') ?? list[0]
   return (
     <section className="hx-hero">
       <div className="hx-hero-main">
-        <h2 className="hx-hero-title">{c.title}</h2>
-        <p className="hx-hero-meta">
-          {c.last
-            ? `Last played: ${modeLabel(c.last.mode)} on ${levelLabel(c.last.level)}. Best ${formatRecord(c.last.record)}.`
-            : 'Not played yet.'}
+        <h2 className="hx-hero-title">How many can you name?</h2>
+        <p className="hx-intro">
+          Countries, flags, bones, elements, presidents, Pokémon. Pick a set, name every one against the clock, and win
+          medals as you get better. {list.length} games, {names.toLocaleString('en-US')} names to learn.
         </p>
-        {next && (
-          <p className="hx-goal">
-            <MedalIcon medal={next.medal} won={false} size="lg" />
-            <span>
-              <strong>Next medal</strong>
-              {next.text}
+        <ol className="hx-steps">
+          <li>
+            <span className="hx-step-n tabular">1</span>
+            <strong>Pick a set</strong>
+            <span>Type, click, drag or pick names on a map, a wall of flags or a skeleton.</span>
+          </li>
+          <li>
+            <span className="hx-step-n tabular">2</span>
+            <strong>Name them all</strong>
+            <span>Easy has no clock. Normal and Hard give you seconds a name.</span>
+          </li>
+          <li>
+            <span className="hx-step-n tabular">3</span>
+            <strong>Win medals</strong>
+            <span className="hx-step-medals">
+              <MedalIcon medal="easy" won size="sm" /> Easy <MedalIcon medal="normal" won size="sm" /> Normal{' '}
+              <MedalIcon medal="hard" won size="sm" /> Hard <MedalIcon medal="star" won size="sm" /> No mistakes
             </span>
-          </p>
-        )}
-        <a
-          className="hm-go is-big"
-          href={play(c, c.last?.mode, next && next.medal !== 'star' ? (next.medal as Level) : undefined)}
-        >
-          {next ? `Go for ${MEDAL_NAME[next.medal].toLowerCase()}` : 'Play again'}
-        </a>
+          </li>
+        </ol>
+        <p className="hx-ctas">
+          <a className="hm-go is-big" href="#games">
+            Pick a game
+          </a>
+          <a className="hx-quick" href={play(quick, undefined, 'easy')}>
+            Or try a quick one: {quick.title}, about {minutes(quick)} min
+          </a>
+        </p>
       </div>
       {children}
     </section>
@@ -710,7 +723,7 @@ function ContinueHero({ list, children }: { list: Entry[]; children?: ReactNode 
 
 function GenreColumns({ list, goal = false }: { list: Entry[]; goal?: boolean }) {
   return (
-    <div className="hm-genres hx-genres">
+    <div className="hm-genres hx-genres" id="games">
       {byGroup(list).map(({ group, list }) => {
         const won = list.reduce((n, e) => n + e.medals.size, 0)
         const pct = Math.round((won / (list.length * 4)) * 100)
