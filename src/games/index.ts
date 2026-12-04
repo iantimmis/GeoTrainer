@@ -16,6 +16,7 @@ import { organGames } from './organs'
 import { planetGames } from './planets'
 import { pokemonGames } from './pokemon'
 import { presidentGames } from './presidents'
+import { rockGames } from './rocks'
 import { seaGames } from './seas'
 import { teethGames } from './teeth'
 import { usStatesGame } from './us-states'
@@ -43,6 +44,7 @@ export const games: GameDefinition[] = [
   ...cellGames,
   ...dinosaurGames,
   ...cloudGames,
+  ...rockGames,
   ...constellationGames,
 ]
 
