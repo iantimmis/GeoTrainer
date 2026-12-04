@@ -34,6 +34,8 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
+  /* On a short window the panel scrolls rather than squeezing the Missed list away. */
+  overflow-y: auto;
   background: var(--ground);
   border-left: 1px solid var(--rule-strong);
 }
@@ -460,7 +462,7 @@
   display: flex;
   flex-direction: column;
   flex: 1;
-  min-height: 0;
+  min-height: 12rem;
   border-bottom: 1px solid var(--rule-strong);
 }
 
@@ -490,6 +492,10 @@
 
 .missed-list li {
   padding: var(--space-1) 0;
+}
+
+.missed-list li.is-skipped {
+  color: var(--skipped);
 }
 
 /* Scrolling lists fade at the bottom instead of cutting a row in half. */

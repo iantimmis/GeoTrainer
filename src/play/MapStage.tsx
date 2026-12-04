@@ -11,6 +11,7 @@ interface Props {
   found: ReadonlySet<string>
   latest?: string
   missed: ReadonlySet<string>
+  skipped?: ReadonlySet<string>
   wrong?: string
   highlight?: string
   borders: boolean
@@ -56,8 +57,8 @@ export function MapStage({ load, globe, blank = false, ...board }: Props) {
   const sphere = useLoaded(showGlobe ? globe : undefined)
 
   // Blank map: only named (or missed) places are drawn, with no land around them.
-  const { found, missed } = board
-  const shown = (id: string) => found.has(id) || missed.has(id)
+  const { found, missed, skipped } = board
+  const shown = (id: string) => found.has(id) || missed.has(id) || !!skipped?.has(id)
   const mapData = useMemo(
     () =>
       map.value && blank
@@ -73,7 +74,7 @@ export function MapStage({ load, globe, blank = false, ...board }: Props) {
           }
         : map.value,
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [map.value, blank, found, missed],
+    [map.value, blank, found, missed, skipped],
   )
   const globeData = useMemo(
     () =>
@@ -81,7 +82,7 @@ export function MapStage({ load, globe, blank = false, ...board }: Props) {
         ? { ...sphere.value, context: undefined, shapes: sphere.value.shapes.filter((s) => shown(s.id)) }
         : sphere.value,
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [sphere.value, blank, found, missed],
+    [sphere.value, blank, found, missed, skipped],
   )
 
   const choose = (next: View) => {

@@ -97,6 +97,10 @@
   stroke: var(--behind);
 }
 
+.shape.is-marker.is-skipped {
+  stroke: var(--skipped);
+}
+
 .shape.is-context {
   fill: var(--context-land);
 }
@@ -111,6 +115,14 @@
 
 .shape.is-missed {
   fill: url(#missed-hatch);
+}
+
+.shape.is-skipped {
+  fill: var(--skipped-deep);
+}
+
+.no-borders .shape.is-skipped {
+  stroke: var(--skipped-deep);
 }
 
 .hatch-ground {
@@ -210,6 +222,11 @@
 
 .shape.is-ring.is-missed {
   stroke: var(--behind);
+}
+
+.shape.is-ring.is-skipped {
+  stroke: var(--skipped);
+  fill: transparent;
 }
 
 .is-pickable .shape.is-ring.is-open:hover,

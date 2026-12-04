@@ -28,6 +28,9 @@
   --ahead-deep: #1f8f50;
   --behind: #ff5b61;
   --behind-deep: #a8323a;
+  /* Places never reached when a run ends: named neither right nor wrong. */
+  --skipped: #a3a9b4;
+  --skipped-deep: #686d78;
   --gold: #f6c544;
 
   --focus: #8fb6ff;

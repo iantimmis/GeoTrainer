@@ -118,6 +118,15 @@
   border-top-color: var(--ahead);
 }
 
+.flag-tile.is-skipped .flag-image {
+  opacity: 0.55;
+}
+
+.flag-tile.is-skipped .flag-name {
+  color: var(--skipped);
+  border-top-color: var(--skipped-deep);
+}
+
 .flag-tile.is-missed .flag-image {
   opacity: 0.55;
 }

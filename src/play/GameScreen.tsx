@@ -124,8 +124,9 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
   const hints = new Map(game.places.map((p) => [p.id, p.hint]))
   const latest = run.splits.at(-1)?.id
   const missed = game.places.filter((p) => !found.has(p.id)).sort((a, b) => a.name.localeCompare(b.name))
-  // Mid-run only the places given away show as missed; at the end, everything unnamed does.
-  const shownMissed = new Set(finished ? missed.map((p) => p.id) : run.forfeited)
+  // Red is only for places answered wrong and given away; whatever was never reached ends gray.
+  const shownMissed = new Set(run.forfeited)
+  const skipped = new Set(finished ? missed.filter((p) => !shownMissed.has(p.id)).map((p) => p.id) : [])
 
   /** A new run deals a new order, so prompts, flags and name chips never repeat a run's sequence. */
   const playAgain = () => {
@@ -169,6 +170,7 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
             found={found}
             latest={latest}
             missed={shownMissed}
+            skipped={skipped}
             group={game.board.kind === 'map' ? game.board.outlines?.region : undefined}
           />
         )}
@@ -181,6 +183,7 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
             found={found}
             latest={latest}
             missed={shownMissed}
+            skipped={skipped}
             wrong={wrong}
             highlight={hover}
             borders={rules.borders}
@@ -195,6 +198,7 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
             current={isClick || isDrag ? undefined : target}
             latest={latest}
             missed={shownMissed}
+            skipped={skipped}
             wrong={wrong}
             highlight={hover}
             picking={isClick || isDrag}
@@ -213,6 +217,7 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
             found={found}
             latest={latest}
             missed={shownMissed}
+            skipped={skipped}
             wrong={wrong}
             highlight={hover}
             silhouettes={rules.borders}
@@ -229,6 +234,7 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
             found={found}
             latest={latest}
             missed={shownMissed}
+            skipped={skipped}
             wrong={wrong}
             highlight={hover}
             labels={rules.borders}
@@ -390,12 +396,15 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
               Missed
             </h2>
             <ul className="missed-list">
-              {missed.map((p) => (
-                <li key={p.id}>
-                  {p.name}
-                  {p.hint && <span className="split-hint">{p.hint}</span>}
-                </li>
-              ))}
+              {/* Wrong answers first, in red, then the ones never reached, in gray. */}
+              {[...missed.filter((p) => shownMissed.has(p.id)), ...missed.filter((p) => !shownMissed.has(p.id))].map(
+                (p) => (
+                  <li key={p.id} className={shownMissed.has(p.id) ? 'is-wrong' : 'is-skipped'}>
+                    {p.name}
+                    {p.hint && <span className="split-hint">{p.hint}</span>}
+                  </li>
+                ),
+              )}
             </ul>
           </section>
         )}

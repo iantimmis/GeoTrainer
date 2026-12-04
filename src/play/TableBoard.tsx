@@ -11,6 +11,8 @@ interface Props {
   found: ReadonlySet<string>
   latest?: string
   missed: ReadonlySet<string>
+  /** Places never reached when the run ended: drawn gray, apart from the wrong ones. */
+  skipped?: ReadonlySet<string>
   wrong?: string
   highlight?: string
   /** Show each cell's short label (an element's symbol) before it is named; hard mode hides it. */
@@ -29,6 +31,7 @@ export function TableBoard({
   found,
   latest,
   missed,
+  skipped,
   wrong,
   highlight,
   labels,
@@ -53,7 +56,13 @@ export function TableBoard({
         aria-label={`${found.size} of ${places.length} named`}
       >
         {cells.map(({ place: p, row, col, label, number }) => {
-          const state = found.has(p.id) ? 'is-found' : missed.has(p.id) ? 'is-missed' : 'is-open'
+          const state = found.has(p.id)
+            ? 'is-found'
+            : missed.has(p.id)
+              ? 'is-missed'
+              : skipped?.has(p.id)
+                ? 'is-skipped'
+                : 'is-open'
           const classes = [
             'table-cell',
             state,

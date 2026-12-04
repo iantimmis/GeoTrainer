@@ -11,6 +11,8 @@ interface Props {
   latest?: string
   /** Places shown as missed: given away mid-run, or everything unnamed once it ends. */
   missed: ReadonlySet<string>
+  /** Places never reached when the run ended: drawn gray, apart from the wrong ones. */
+  skipped?: ReadonlySet<string>
   /** A place just clicked or dropped on wrongly, which flashes. */
   wrong?: string
   /** The place under a dragged name. */
@@ -23,13 +25,26 @@ interface Props {
   controls?: ReactNode
 }
 
-export function MapBoard({ map, places, found, latest, missed, wrong, highlight, borders, onPick, controls }: Props) {
+export function MapBoard({
+  map,
+  places,
+  found,
+  latest,
+  missed,
+  skipped,
+  wrong,
+  highlight,
+  borders,
+  onPick,
+  controls,
+}: Props) {
   const names = new Map(places.map((p) => [p.id, p.hint ? `${p.name} (${p.hint})` : p.name]))
   const { svg, view, zoomed, handlers, zoomIn, zoomOut, reset } = useZoomPan(map.width, map.height)
   // Dots keep their size on screen as the map zooms, so they stop covering their neighbours.
   const markerRadius = (map.markerRadius ?? map.width / 140) / view.k
   const mapWidth = map.mapWidth ?? map.width
-  const stateOf = (id: string) => (found.has(id) ? 'is-found' : missed.has(id) ? 'is-missed' : 'is-open')
+  const stateOf = (id: string) =>
+    found.has(id) ? 'is-found' : missed.has(id) ? 'is-missed' : skipped?.has(id) ? 'is-skipped' : 'is-open'
   const classFor = (id: string) =>
     `shape ${stateOf(id)}${id === latest ? ' is-latest' : ''}${id === wrong ? ' is-wrong' : ''}${id === highlight ? ' is-highlight' : ''}`
   const pick = (id: string) => (onPick && stateOf(id) === 'is-open' ? () => onPick(id) : undefined)

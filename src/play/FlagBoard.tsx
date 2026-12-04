@@ -10,6 +10,8 @@ interface Props {
   current?: string
   latest?: string
   missed: ReadonlySet<string>
+  /** Places never reached when the run ended: drawn gray, apart from the wrong ones. */
+  skipped?: ReadonlySet<string>
   wrong?: string
   /** The flag under a dragged name. */
   highlight?: string
@@ -26,6 +28,7 @@ export function FlagBoard({
   current,
   latest,
   missed,
+  skipped,
   wrong,
   highlight,
   picking,
@@ -46,7 +49,13 @@ export function FlagBoard({
       )}
       <ul className="flag-board" aria-label={`Flags: ${found.size} of ${order.length} named`}>
         {order.map((p) => {
-          const state = found.has(p.id) ? 'is-found' : missed.has(p.id) ? 'is-missed' : 'is-open'
+          const state = found.has(p.id)
+            ? 'is-found'
+            : missed.has(p.id)
+              ? 'is-missed'
+              : skipped?.has(p.id)
+                ? 'is-skipped'
+                : 'is-open'
           const isCurrent = p.id === current
           const classes = [
             'flag-tile',

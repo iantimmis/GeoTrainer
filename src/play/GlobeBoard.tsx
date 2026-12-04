@@ -19,6 +19,8 @@ interface Props {
   found: ReadonlySet<string>
   latest?: string
   missed: ReadonlySet<string>
+  /** Places never reached when the run ended: drawn gray, apart from the wrong ones. */
+  skipped?: ReadonlySet<string>
   wrong?: string
   highlight?: string
   borders: boolean
@@ -67,6 +69,7 @@ export function GlobeBoard({
   found,
   latest,
   missed,
+  skipped,
   wrong,
   highlight,
   borders,
@@ -239,7 +242,8 @@ export function GlobeBoard({
     e.preventDefault()
   }
 
-  const stateOf = (id: string) => (found.has(id) ? 'is-found' : missed.has(id) ? 'is-missed' : 'is-open')
+  const stateOf = (id: string) =>
+    found.has(id) ? 'is-found' : missed.has(id) ? 'is-missed' : skipped?.has(id) ? 'is-skipped' : 'is-open'
   const classFor = (id: string) =>
     `shape ${stateOf(id)}${id === latest ? ' is-latest' : ''}${id === wrong ? ' is-wrong' : ''}${id === highlight ? ' is-highlight' : ''}`
   const pick = (id: string) => (onPick && stateOf(id) === 'is-open' ? () => onPick(id) : undefined)
