@@ -6,6 +6,7 @@ import { findGame, games, groups, regionsOf } from '../games'
 import { medalsFor } from '../games/medals'
 import { MedalIcon } from '../play/MedalIcon'
 import { RecordBadge } from '../play/RecordBadge'
+import { useColumnCount } from './useColumnCount'
 import './Hub.css'
 
 /** Nouns whose plural isn't just an added s. */
@@ -193,9 +194,7 @@ export function Hub() {
       </section>
 
       <main className="genres" id="games">
-        {shelves.map((shelf) => (
-          <GenrePanel key={shelf.group} {...shelf} />
-        ))}
+        <GenreColumns shelves={shelves} />
       </main>
     </div>
   )
@@ -234,4 +233,27 @@ function GenrePanel({ group, list }: { group: string; list: Row[] }) {
       </ul>
     </section>
   )
+}
+
+/**
+ * The genres in columns, each dropped into the shortest column so far, so a
+ * genre takes only the height it needs and the next starts right under it.
+ */
+function GenreColumns({ shelves }: { shelves: { group: string; list: Row[] }[] }) {
+  const count = useColumnCount()
+  const columns: (typeof shelves)[] = Array.from({ length: count }, () => [])
+  const heights: number[] = Array(count).fill(0)
+  for (const shelf of shelves) {
+    const i = heights.indexOf(Math.min(...heights))
+    columns[i].push(shelf)
+    // A genre's heading is about as tall as two games.
+    heights[i] += 2 + shelf.list.length
+  }
+  return columns.map((column, i) => (
+    <div key={i} className="genre-column">
+      {column.map((shelf) => (
+        <GenrePanel key={shelf.group} {...shelf} />
+      ))}
+    </div>
+  ))
 }

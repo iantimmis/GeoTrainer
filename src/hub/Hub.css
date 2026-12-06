@@ -217,9 +217,16 @@
 .genres {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
+  align-items: start;
   gap: var(--space-5);
   margin-top: var(--space-6);
   scroll-margin-top: var(--space-5);
+}
+
+.genre-column {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
 }
 
 .genre-title {
