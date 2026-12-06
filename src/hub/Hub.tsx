@@ -310,8 +310,11 @@ const accent = (group: string) =>
 function GenreShelves({ shelves: real }: { shelves: Shelf[] }) {
   const flag = genreDesign()
   // ?genres=10 and 11: designs 1 and 2 with the invented ~200-game catalogue.
-  const design = flag === 10 || flag === 11 ? flag - 9 : flag
-  const shelves = flag === 10 || flag === 11 ? fakeShelves() : real
+  // ?genres=10 to 13: designs 1 and 2 with the invented catalogue; 12 and 13 stack genres in columns.
+  const fake = flag >= 10 && flag <= 13
+  const design = fake ? ((flag - 10) % 2) + 1 : flag
+  const masonry = flag === 12 || flag === 13
+  const shelves = fake ? fakeShelves() : real
   const [tab, setTab] = useState(shelves[0]?.group)
 
   if (design >= 6 && design <= 9) return <BentoPreview look={design % 2 === 0 ? 1 : 2} stack={design >= 8} />
@@ -347,6 +350,39 @@ function GenreShelves({ shelves: real }: { shelves: Shelf[] }) {
             ))}
           </ul>
         </section>
+      </main>
+    )
+  }
+
+  const shelf = (s: Shelf) => (
+    <section key={s.group} className="genre" style={accent(s.group)} aria-labelledby={`genre-${s.group}`}>
+      <ShelfHead {...s} icon={design === 2 || design === 3 || design === 5} />
+      <ul className="genre-list">
+        {s.list.map((r) => (
+          <li key={r.title}>
+            <GameRow r={r} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+
+  if (masonry) {
+    // Each genre drops into the shortest column so far, so every one starts right under the last.
+    const columns: Shelf[][] = [[], [], [], [], []]
+    const heights = [0, 0, 0, 0, 0]
+    for (const s of shelves) {
+      const i = heights.indexOf(Math.min(...heights))
+      columns[i].push(s)
+      heights[i] += 2 + s.list.length
+    }
+    return (
+      <main className={`genres is-masonry is-d${design}`} id="games">
+        {columns.map((col, i) => (
+          <div key={i} className="genre-column">
+            {col.map(shelf)}
+          </div>
+        ))}
       </main>
     )
   }
