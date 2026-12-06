@@ -732,3 +732,18 @@
 .is-stack .bento-list {
   grid-row: auto;
 }
+
+/* Masonry previews (?genres=12 and 13): genres stack in five columns, each right under the last */
+.is-masonry {
+  align-items: start;
+}
+
+.genre-column {
+  display: grid;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+.is-masonry.is-d2 .genre-column {
+  gap: var(--space-3);
+}
