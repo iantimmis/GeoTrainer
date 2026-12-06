@@ -116,6 +116,8 @@ export type Board =
       label: (id: string) => string
       /** Easy shows each picture, Normal its silhouette, Hard nothing; otherwise silhouettes until Hard. */
       picturesByLevel?: boolean
+      /** Photos can't be shown as silhouettes, so Easy and Normal both show them and Hard shows none. */
+      photos?: boolean
     }
   | {
       kind: 'table'
