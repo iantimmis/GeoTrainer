@@ -229,6 +229,7 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
                     ? 'silhouette'
                     : 'none'
             }
+            photos={game.board.photos}
             onPick={(isClick || isDrag) && !finished ? pick : undefined}
           />
         )}
