@@ -6,6 +6,8 @@ import { findGame, games, groups, regionsOf } from '../games'
 import { medalsFor } from '../games/medals'
 import { MedalIcon } from '../play/MedalIcon'
 import { RecordBadge } from '../play/RecordBadge'
+import { GenreIcon } from './GenreIcon'
+import { genreAccent } from './genres'
 import { useColumnCount } from './useColumnCount'
 import './Hub.css'
 
@@ -205,9 +207,10 @@ function GenrePanel({ group, list }: { group: string; list: Row[] }) {
   const got = list.reduce((n, r) => n + r.medals.size, 0)
   const of = list.length * MEDALS.length
   return (
-    <section className="genre" aria-labelledby={`genre-${group}`}>
+    <section className="genre" style={genreAccent(group)} aria-labelledby={`genre-${group}`}>
       <h2 id={`genre-${group}`} className="genre-title">
-        {group}
+        <GenreIcon group={group} />
+        <span>{group}</span>
       </h2>
       <div className="genre-bar" role="img" aria-label={`${got} of ${of} medals`}>
         <span style={{ width: `${(got / of) * 100}%` }} />
