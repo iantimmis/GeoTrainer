@@ -30,12 +30,15 @@ pnpm build      # static site in dist/
 
 Each game lives in its own folder under `src/games` and is registered in `src/games/index.ts`. The site's name is set in `src/app/brand.ts`.
 
+The sea creature photos in `src/data/sea-creatures.json` come from `node scripts/gen-sea-creatures.mjs`.
+
 The country list in `src/data/countries.ts` is generated: edit `scripts/gen-countries.mjs`, then run `node scripts/gen-countries.mjs`.
 
 ## Credits
 
 - Map data: [us-atlas](https://github.com/topojson/us-atlas) and [world-atlas](https://github.com/topojson/world-atlas), from Natural Earth.
 - Flags: [flag-icons](https://github.com/lipis/flag-icons) (MIT).
+- Sea creature photos: the lead pictures of their [Wikipedia](https://en.wikipedia.org) articles, from Wikimedia Commons under each photo's own free licence.
 - Stars: [d3-celestial](https://github.com/ofrohn/d3-celestial) (BSD-3-Clause, © 2015 Olaf Frohn), from the HYG database.
 
 ## Design

@@ -48,7 +48,8 @@ function useChoices({ game, mode, level }: Props) {
   const offered = modes.filter((m) => modesFor(game.board).includes(m.id))
   const medals = medalsFor(game)
   const family = regions.length > 1
-  const pictures = game.board.kind === 'gallery' && !!game.board.picturesByLevel
+  const pictures =
+    game.board.kind === 'gallery' && (game.board.photos ? ('photos' as const) : !!game.board.picturesByLevel)
   const units = `${unitOf(game)}s`
 
   /** What a level's medal needs, or that it is won. */

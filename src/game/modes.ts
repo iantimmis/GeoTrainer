@@ -44,11 +44,13 @@ export const levels: { id: Level; label: string }[] = [
 const isMultipleChoice = (mode?: Mode) => mode === 'choice' || mode === 'outline'
 
 /** One-line summary of a level's rules in a mode, for the picker. */
-/** A level's rules in a sentence or two; `pictures` is for galleries that show more on easier levels. */
-export function describeLevel(level: Level, mode?: Mode, pictures = false): string {
-  const shown = pictures
-    ? ` ${{ easy: 'Pictures shown.', normal: 'Silhouettes only.', hard: 'No pictures.' }[level]}`
-    : ''
+/**
+ * A level's rules in a sentence or two; `pictures` is for galleries that show
+ * more on easier levels, and 'photos' for ones whose pictures can't be silhouetted.
+ */
+export function describeLevel(level: Level, mode?: Mode, pictures: boolean | 'photos' = false): string {
+  const middle = pictures === 'photos' ? 'Pictures shown.' : 'Silhouettes only.'
+  const shown = pictures ? ` ${{ easy: 'Pictures shown.', normal: middle, hard: 'No pictures.' }[level]}` : ''
   // Typing has no wrong answers to count, so typed modes say nothing about tries.
   const tries = mode && isTyped(mode) ? '' : isMultipleChoice(mode) || level === 'hard' ? ' 1 try.' : ' 3 tries each.'
   switch (level) {

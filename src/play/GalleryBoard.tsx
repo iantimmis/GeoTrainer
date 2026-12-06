@@ -14,6 +14,8 @@ interface Props {
   highlight?: string
   /** How an unnamed picture shows: in full, as a silhouette, or not at all. */
   reveal: 'picture' | 'silhouette' | 'none'
+  /** Photos fill wider slots, cropped, rather than sitting whole in square ones. */
+  photos?: boolean
   /** When set, open slots can be clicked. */
   onPick?: (id: string) => void
 }
@@ -30,10 +32,14 @@ export function GalleryBoard({
   wrong,
   highlight,
   reveal,
+  photos = false,
   onPick,
 }: Props) {
   return (
-    <ol className={`gallery-board is-${reveal}`} aria-label={`${found.size} of ${places.length} named`}>
+    <ol
+      className={`gallery-board is-${reveal}${photos ? ' is-photos' : ''}`}
+      aria-label={`${found.size} of ${places.length} named`}
+    >
       {places.map((p) => {
         const state = found.has(p.id)
           ? 'is-found'

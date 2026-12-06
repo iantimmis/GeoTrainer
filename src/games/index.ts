@@ -4,6 +4,7 @@ import { ukGames } from './uk'
 import { islandGames } from './islands'
 import { currencyGames } from './currencies'
 import { caribbeanGames } from './caribbean'
+import { seaCreatureGames } from './sea-creatures'
 import { boneGames } from './bones'
 import { canadaGames } from './canada'
 import { brainGames } from './brain'
@@ -59,6 +60,7 @@ export const games: GameDefinition[] = [
   ...dinosaurGames,
   ...cloudGames,
   ...rockGames,
+  ...seaCreatureGames,
   ...constellationGames,
 ]
 

@@ -33,4 +33,5 @@ it('describes what a picture gallery shows on each level', () => {
   expect(describeLevel('easy', 'type', true)).toBe('No time limit. Pictures shown.')
   expect(describeLevel('normal', 'click', true)).toBe('8 seconds a place. 3 tries each. Silhouettes only.')
   expect(describeLevel('hard', 'type', true)).toBe('4 seconds a place. No pictures.')
+  expect(describeLevel('normal', 'type', 'photos')).toBe('8 seconds a place. Pictures shown.')
 })
