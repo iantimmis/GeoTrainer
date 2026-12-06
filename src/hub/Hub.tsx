@@ -193,40 +193,45 @@ export function Hub() {
       </section>
 
       <main className="genres" id="games">
-        {shelves.map(({ group, list }) => {
-          const got = list.reduce((n, r) => n + r.medals.size, 0)
-          const of = list.length * MEDALS.length
-          return (
-            <section key={group} className="genre" aria-labelledby={`genre-${group}`}>
-              <h2 id={`genre-${group}`} className="genre-title">
-                {group}
-              </h2>
-              <div className="genre-bar" role="img" aria-label={`${got} of ${of} medals`}>
-                <span style={{ width: `${(got / of) * 100}%` }} />
-              </div>
-              <p className="genre-meta tabular">
-                {got} of {of} medals
-              </p>
-              <ul className="genre-list">
-                {list.map((r) => (
-                  <li key={r.title}>
-                    <a className="genre-game" href={hrefFor({ name: 'play', gameId: r.game.id })}>
-                      <span className="genre-name">{r.title}</span>
-                      <span className="genre-sub">{r.size}</span>
-                      {r.best && (
-                        <span className="genre-best">
-                          <RecordBadge record={r.best.record} region={r.best.region} />
-                        </span>
-                      )}
-                      <MedalBar medals={r.medals} />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )
-        })}
+        {shelves.map((shelf) => (
+          <GenrePanel key={shelf.group} {...shelf} />
+        ))}
       </main>
     </div>
+  )
+}
+
+/** One genre: its name, its medal progress and every game in it. */
+function GenrePanel({ group, list }: { group: string; list: Row[] }) {
+  const got = list.reduce((n, r) => n + r.medals.size, 0)
+  const of = list.length * MEDALS.length
+  return (
+    <section className="genre" aria-labelledby={`genre-${group}`}>
+      <h2 id={`genre-${group}`} className="genre-title">
+        {group}
+      </h2>
+      <div className="genre-bar" role="img" aria-label={`${got} of ${of} medals`}>
+        <span style={{ width: `${(got / of) * 100}%` }} />
+      </div>
+      <p className="genre-meta tabular">
+        {got} of {of} medals
+      </p>
+      <ul className="genre-list">
+        {list.map((r) => (
+          <li key={r.title}>
+            <a className="genre-game" href={hrefFor({ name: 'play', gameId: r.game.id })}>
+              <span className="genre-name">{r.title}</span>
+              <span className="genre-sub">{r.size}</span>
+              {r.best && (
+                <span className="genre-best">
+                  <RecordBadge record={r.best.record} region={r.best.region} />
+                </span>
+              )}
+              <MedalBar medals={r.medals} />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }
