@@ -239,7 +239,7 @@ function ModelCanvas({
       if (gesture.current.spread) cam.distance = clampDistance(cam.distance * (gesture.current.spread / s))
       gesture.current.spread = s
     } else {
-      cam.yaw -= dx * 0.009
+      cam.yaw += dx * 0.009
       cam.pitch = Math.max(-1.4, Math.min(1.4, cam.pitch + dy * 0.009))
     }
     setHover(undefined)
