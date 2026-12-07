@@ -1,4 +1,5 @@
 import type { Feature, FeatureCollection, Geometry } from 'geojson'
+import type { Camera, ModelPart } from '../model3d/renderer'
 
 /** One thing the player has to name: a state, a country, a flag. */
 export interface Place {
@@ -88,7 +89,16 @@ export interface GameDefinition {
   board: Board
 }
 
-/** What the player watches fill in: a map, a wall of flags, a numbered gallery of pictures, or a table of cells. */
+/** A 3D model to turn around, made of named parts. */
+export interface ModelData {
+  parts: ModelPart[]
+  /** Outer parts that the see-through and deep views fade or hide, to show what is inside. */
+  shell: ReadonlySet<string>
+  /** Where the camera starts. */
+  camera: Camera
+}
+
+/** What the player watches fill in: a map, a wall of flags, a numbered gallery of pictures, a table of cells, or a 3D model. */
 export type Board =
   | {
       kind: 'map'
@@ -129,6 +139,10 @@ export type Board =
       spacerAfter?: number
       /** A place's 1-based grid position, the short label shown before it is named, and its number. */
       cell: (id: string) => { row: number; col: number; label: string; number: string }
+    }
+  | {
+      kind: 'model'
+      load: () => Promise<ModelData>
     }
 
 /** A magnified view of a crowded area, drawn in a box over the main map. */

@@ -1,0 +1,55 @@
+.model-viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.model-board {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  /* Every drag and pinch on the model turns or zooms it. */
+  touch-action: none;
+  user-select: none;
+}
+
+.model-board:active {
+  cursor: grabbing;
+}
+
+.model-board.is-pointing {
+  cursor: pointer;
+}
+
+/* The name of the part under the pointer, once the run is over. */
+.model-tip {
+  position: absolute;
+  padding: var(--space-1) var(--space-2);
+  font-family: var(--font-clock);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  pointer-events: none;
+  background: color-mix(in oklab, var(--panel), transparent 10%);
+  border: 1px solid var(--rule-strong);
+  border-radius: 3px;
+  transform: translate(-50%, calc(-100% - 0.75rem));
+}
+
+@media (max-width: 40rem) {
+  .model-viewport {
+    height: 70svh;
+  }
+}
+
+/* Three view buttons sit flush, like the map's two. */
+.model-viewport .map-view-button:not(:first-child) {
+  border-left: 0;
+}
+
+.model-viewport .map-view-button:not(:first-child, :last-child) {
+  border-radius: 0;
+}
