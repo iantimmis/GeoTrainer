@@ -1,3 +1,4 @@
+import { areaPlaces, loadBrainAreas } from './areas'
 import type { GameDefinition, Place } from '../../game/types'
 import { loadBrain } from './brain'
 
@@ -26,5 +27,13 @@ export const brainGames: GameDefinition[] = [
     noun: 'part',
     places: parts,
     board: { kind: 'map', load: loadBrain },
+  },
+  {
+    id: 'brain-areas',
+    title: 'Areas of the brain',
+    group: 'Human body',
+    noun: 'area',
+    places: areaPlaces,
+    board: { kind: 'map', load: loadBrainAreas },
   },
 ]

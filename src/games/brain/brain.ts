@@ -19,14 +19,14 @@ const B_BOTTOM = 88
 const CX = 220
 
 /** A point on the cerebrum's outline at angle `deg` (0 is the back, 90 the top, 180 the front). */
-function rim(deg: number, dx = SIDE): Pt {
+export function rim(deg: number, dx = SIDE): Pt {
   const t = (deg * Math.PI) / 180
   const s = Math.sin(t)
   return [dx + CX + A * Math.cos(t) * (1 - 0.06 * s), CY - (s > 0 ? B_TOP : B_BOTTOM) * s]
 }
 
 /** Outline points from one angle to another, going round counter-clockwise. */
-function arc(from: number, to: number, dx = SIDE): Pt[] {
+export function arc(from: number, to: number, dx = SIDE): Pt[] {
   const end = to < from ? to + 360 : to
   const pts: Pt[] = []
   for (let d = from; d <= end; d += 4) pts.push(rim(d, dx))
@@ -37,9 +37,9 @@ function arc(from: number, to: number, dx = SIDE): Pt[] {
 const at = (dx: number, [x, y]: Pt): Pt => [dx + x, y]
 
 // Where the lobes meet, in the side view.
-const M: Pt = [205, 178]
-const J: Pt = [276, 166]
-const Q: Pt = [330, 178]
+export const M: Pt = [205, 178]
+export const J: Pt = [276, 166]
+export const Q: Pt = [330, 178]
 
 const lobes: Record<string, string> = {
   'frontal-lobe': polygon([...arc(80, 200), M]),
@@ -48,7 +48,7 @@ const lobes: Record<string, string> = {
   'occipital-lobe': polygon([...arc(320, 35), Q]),
 }
 
-function hindbrain(dx: number, pons: Pt): Record<string, string> {
+export function hindbrain(dx: number, pons: Pt): Record<string, string> {
   return {
     'spinal-cord': band([at(dx, [276, 326]), at(dx, [286, 410])], 16),
     'medulla-oblongata': band([at(dx, [262, 282]), at(dx, [276, 328])], 22),
