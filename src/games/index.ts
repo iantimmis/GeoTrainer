@@ -24,6 +24,7 @@ import { organGames } from './organs'
 import { planetGames } from './planets'
 import { pokemonGames } from './pokemon'
 import { presidentGames } from './presidents'
+import { dynastyGames } from './dynasties'
 import { rockGames } from './rocks'
 import { seaGames } from './seas'
 import { teethGames } from './teeth'
@@ -35,6 +36,7 @@ export const groups = ['Geography', 'History', 'Science', 'Human body', 'Pop cul
 export const games: GameDefinition[] = [
   usStatesGame,
   ...presidentGames,
+  ...dynastyGames,
   ...countryGames,
   ...canadaGames,
   ...mexicoGames,
