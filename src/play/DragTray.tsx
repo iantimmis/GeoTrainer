@@ -1,3 +1,4 @@
+import { pointPickers } from './pointPickers'
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import type { Place } from '../game/types'
 import './DragTray.css'
@@ -21,9 +22,12 @@ interface Drag {
   moved: boolean
 }
 
-/** Read the place under a screen point from the boards' data-place attributes. */
+/** Read the place under a screen point from the boards' data-place attributes, or ask a 3D board. */
 function placeAt(x: number, y: number): string | undefined {
-  const el = document.elementFromPoint(x, y)?.closest('[data-place]')
+  const target = document.elementFromPoint(x, y)
+  const picker = target && pointPickers.get(target)
+  if (picker) return picker(x, y)
+  const el = target?.closest('[data-place]')
   return el?.getAttribute('data-place') ?? undefined
 }
 
