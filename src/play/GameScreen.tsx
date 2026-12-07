@@ -10,6 +10,7 @@ import { FlagBoard } from './FlagBoard'
 import { GalleryBoard } from './GalleryBoard'
 import { nextOpen, shuffled } from './flagCursor'
 import { MapStage } from './MapStage'
+import { ModelBoard } from './ModelBoard'
 import { MEDAL_NAMES, rememberRegion, type RunRecord } from '../game/records'
 import { RecordBadge } from './RecordBadge'
 import { RunControls } from './RunControls'
@@ -230,6 +231,21 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
                     : 'none'
             }
             photos={game.board.photos}
+            onPick={(isClick || isDrag) && !finished ? pick : undefined}
+          />
+        )}
+        {game.board.kind === 'model' && !isRecall && (
+          <ModelBoard
+            load={game.board.load}
+            places={game.places}
+            found={found}
+            latest={latest}
+            missed={shownMissed}
+            skipped={skipped}
+            wrong={wrong}
+            highlight={hover}
+            tints={rules.borders}
+            reveal={finished}
             onPick={(isClick || isDrag) && !finished ? pick : undefined}
           />
         )}

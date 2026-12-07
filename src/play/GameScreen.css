@@ -25,6 +25,11 @@
   place-items: center stretch;
 }
 
+/* The model fills the whole board, so there is room to turn it. */
+.game-board.is-model {
+  place-items: stretch;
+}
+
 .map-status {
   color: var(--text-dim);
 }
