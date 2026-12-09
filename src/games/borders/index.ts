@@ -19,6 +19,7 @@ export const borderGames: GameDefinition[] = countries
       label: c.name,
       unit: 'country',
       phrase: `the borders of ${c.name}`,
+      tour: true,
     },
     noun: 'country',
     places: c.borders!.map((id) => byId.get(id)!),
