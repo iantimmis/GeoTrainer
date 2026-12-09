@@ -15,4 +15,6 @@ export interface Country extends Place {
   capitalAliases?: string[]
   /** Rough center, used to place a marker when a country has no drawable shape. */
   latlng: [number, number]
+  /** Countries it shares a land border with, by id; unset for islands. */
+  borders?: string[]
 }
