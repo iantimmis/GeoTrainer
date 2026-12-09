@@ -45,10 +45,18 @@ export function Dropdown({ value, name, options, selected, onSelect, buttonClass
       root.current?.querySelector<HTMLButtonElement>('button')?.focus()
       return
     }
-    if (!open || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return
-    e.preventDefault()
+    if (!open) return
     const items = [...(list.current?.querySelectorAll<HTMLButtonElement>('[role="option"]') ?? [])]
     const at = items.indexOf(document.activeElement as HTMLButtonElement)
+    // A letter jumps to the next option starting with it, for long lists like every country.
+    if (/^[a-z]$/i.test(e.key) && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      const starts = (b: HTMLButtonElement) => b.textContent?.trim().toLowerCase().startsWith(e.key.toLowerCase())
+      const next = [...items.slice(at + 1), ...items.slice(0, at + 1)].find(starts)
+      next?.focus()
+      return
+    }
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
+    e.preventDefault()
     items[(at + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length]?.focus()
   }
 
