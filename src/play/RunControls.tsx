@@ -131,7 +131,8 @@ function MedalLegend({ game, medals }: { game: GameDefinition; medals: ReadonlyS
 
 /** Parts add up to the whole (World, All) rather than to more medals. */
 function WorldNote({ game, show }: { game: GameDefinition; show: boolean }) {
-  if (!show) return null
+  // A family with no whole (one game per country) has nothing to add up to.
+  if (!show || !regionsOf(game).some(isWhole)) return null
   const whole = regionsOf(game).find(isWhole)?.region?.label === 'World' ? 'the World' : 'All'
   const unit = unitOf(game)
   return (
