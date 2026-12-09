@@ -19,6 +19,9 @@ import { RecallBoard } from './RecallBoard'
 import { useOutlines } from './useOutlines'
 import { SplitName } from './SplitName'
 import { TableBoard } from './TableBoard'
+import { advanceTour, tourPosition } from '../game/tour'
+import { hrefFor } from '../app/router'
+import { regionsOf } from '../games'
 import './GameScreen.css'
 
 /** How a new best beat the old one: "+4 correct", "3.2 s faster", or the first run on record. */
@@ -28,6 +31,8 @@ function improvement(now: RunRecord, before: RunRecord | undefined): string {
   const saved = before.ms - now.ms
   return `New best, ${saved < 60_000 ? `${(saved / 1000).toFixed(1)} s` : formatTime(saved)} faster`
 }
+
+const capitalized = (word: string) => word[0].toUpperCase() + word.slice(1)
 
 /** "a state", "an element". */
 const article = (noun: string) => (/^[aeiou]/i.test(noun) ? 'an' : 'a')
@@ -128,6 +133,23 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
   // Red is only for places answered wrong and given away; whatever was never reached ends gray.
   const shownMissed = new Set(run.forfeited)
   const skipped = new Set(finished ? missed.filter((p) => !shownMissed.has(p.id)).map((p) => p.id) : [])
+
+  // A tour (every country's borders) moves on to its next game when a run ends.
+  const tour = game.region?.tour ? { family: game.region.family, ids: regionsOf(game).map((g) => g.id) } : undefined
+  const position = tour && tourPosition(tour.family, tour.ids, game.id)
+  const next = () => {
+    if (!tour) return
+    const id = advanceTour(tour.family, tour.ids, game.id)
+    window.location.replace(hrefFor({ name: 'play', gameId: id, mode, level }))
+  }
+  // A clean sweep moves on by itself after a moment; a miss waits, so the answers can be read.
+  const complete = finished && missed.length === 0
+  useEffect(() => {
+    if (!tour || !complete) return
+    const timer = window.setTimeout(next, 1600)
+    return () => window.clearTimeout(timer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [complete])
 
   /** A new run deals a new order, so prompts, flags and name chips never repeat a run's sequence. */
   const playAgain = () => {
@@ -272,6 +294,11 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
         <header className="run-head">
           <BackLink />
           <h1 className="run-title">{game.title}</h1>
+          {position && (
+            <p className="run-tour tabular">
+              {capitalized(game.region?.unit ?? game.noun)} {position.at} of {position.of}
+            </p>
+          )}
           <RunControls key={newMedals.join()} game={game} mode={mode} level={level} locked={run.status === 'running'} />
         </header>
 
@@ -404,9 +431,20 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
                   )}
                 </div>
               )}
-              <button type="button" className="run-button is-primary" onClick={playAgain} autoFocus>
-                Play again
-              </button>
+              {tour ? (
+                <span className="run-actions">
+                  <button type="button" className="run-button" onClick={playAgain}>
+                    Play again
+                  </button>
+                  <button type="button" className="run-button is-primary" onClick={next} autoFocus>
+                    Next {game.region?.unit ?? game.noun}
+                  </button>
+                </span>
+              ) : (
+                <button type="button" className="run-button is-primary" onClick={playAgain} autoFocus>
+                  Play again
+                </button>
+              )}
             </div>
           )}
         </div>

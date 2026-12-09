@@ -87,6 +87,8 @@ export interface GameDefinition {
     unit?: string
     /** How the game page names one part in a sentence, e.g. "the neighbours of France"; the label alone unless given. */
     phrase?: string
+    /** Play the family one game after another in a shuffled order, with no picker. */
+    tour?: boolean
   }
   /** What the input asks for, e.g. "state" → "Type a state". */
   noun: string

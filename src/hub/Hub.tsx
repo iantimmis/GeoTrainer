@@ -2,6 +2,7 @@ import { SITE_NAME } from '../app/brand'
 import { hrefFor } from '../app/router'
 import { lastPlayed, lastRegion, MEDALS, recentWins, type Medal } from '../game/records'
 import type { GameDefinition } from '../game/types'
+import { currentInTour } from '../game/tour'
 import { findGame, games, groups, isWhole, regionsOf, unitOf } from '../games'
 import { medalsFor } from '../games/medals'
 import { MedalIcon } from '../play/MedalIcon'
@@ -47,7 +48,14 @@ function rows(): Row[] {
     if (family) seen.add(family)
     const regions = regionsOf(game)
     const world = regions[0]
-    const opens = family ? (regions.find((g) => g.id === lastRegion(family)) ?? world) : game
+    const tour =
+      family && game.region?.tour
+        ? currentInTour(
+            family,
+            regions.map((g) => g.id),
+          )
+        : undefined
+    const opens = family ? (regions.find((g) => g.id === (tour ?? lastRegion(family))) ?? world) : game
     const last = lastPlayed(opens.id, opens.places.length)?.record
     out.push({
       game: opens,

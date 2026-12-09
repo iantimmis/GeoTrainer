@@ -53,7 +53,8 @@ function useChoices({ game, mode, level }: Props) {
   const regions = regionsOf(game)
   const offered = modes.filter((m) => modesFor(game.board).includes(m.id))
   const medals = medalsFor(game)
-  const family = regions.length > 1
+  // A tour moves through its games by itself, so it has no region picker.
+  const family = regions.length > 1 && !game.region?.tour
   const pictures =
     game.board.kind === 'gallery' && (game.board.photos ? ('photos' as const) : !!game.board.picturesByLevel)
   const units = `${unitOf(game)}s`
@@ -168,7 +169,7 @@ function SentenceControls(props: Props) {
             wide
           />
         ) : (
-          `every ${game.noun}`
+          (game.region?.tour && game.region.phrase) || `every ${game.noun}`
         )}{' '}
         by{' '}
         <Dropdown
