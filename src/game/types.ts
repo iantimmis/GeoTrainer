@@ -1,5 +1,6 @@
 import type { Feature, FeatureCollection, Geometry } from 'geojson'
 import type { Camera, ModelPart } from '../model3d/renderer'
+import type { Mode } from './modes'
 
 /** One thing the player has to name: a state, a country, a flag. */
 export interface Place {
@@ -27,6 +28,8 @@ export interface MapData {
   insets?: Inset[]
   /** Land that is drawn for context but is not part of the set. */
   context?: string
+  /** The one place the set is about, drawn highlighted over the context, e.g. the country whose neighbours you name. */
+  focus?: string
   /** Draw the context over the findable shapes, e.g. land over seas so coasts stay crisp. */
   contextOnTop?: boolean
   /** Draw open shapes brighter, for thin areas (e.g. mountain ranges) that must stand out from the land around them. */
@@ -82,6 +85,8 @@ export interface GameDefinition {
     whole?: boolean
     /** What one part of the family is called: "continent" unless given. */
     unit?: string
+    /** How the game page names one part in a sentence, e.g. "the neighbours of France"; the label alone unless given. */
+    phrase?: string
   }
   /** What the input asks for, e.g. "state" → "Type a state". */
   noun: string
@@ -103,6 +108,8 @@ export type Board =
   | {
       kind: 'map'
       load: () => Promise<MapData>
+      /** The modes offered, first as the default; otherwise worked out from the board. */
+      modes?: Mode[]
       /** Offer a globe view beside the flat map. */
       globe?: () => Promise<GlobeData>
       /**

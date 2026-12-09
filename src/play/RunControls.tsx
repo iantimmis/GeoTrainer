@@ -39,6 +39,12 @@ const KEYS: { medal: Medal; name: string; how: string }[] = [
 /** "N. America" reads as "North America" in a sentence. */
 const spelled = (label: string) => label.replace(/^N\. /, 'North ').replace(/^S\. /, 'South ')
 
+/** What the region picker is headed: Region for continents, else the family's own unit, e.g. Country. */
+const pickerLabel = (game: GameDefinition) => {
+  const unit = unitOf(game)
+  return unit === 'continent' ? 'Region' : unit[0].toUpperCase() + unit.slice(1)
+}
+
 function useChoices({ game, mode, level }: Props) {
   const go = (next: { gameId?: string; mode?: Mode; level?: Level }) =>
     window.location.replace(
@@ -125,7 +131,8 @@ function MedalLegend({ game, medals }: { game: GameDefinition; medals: ReadonlyS
 
 /** Parts add up to the whole (World, All) rather than to more medals. */
 function WorldNote({ game, show }: { game: GameDefinition; show: boolean }) {
-  if (!show) return null
+  // A family with no whole (one game per country) has nothing to add up to.
+  if (!show || !regionsOf(game).some(isWhole)) return null
   const whole = regionsOf(game).find(isWhole)?.region?.label === 'World' ? 'the World' : 'All'
   const unit = unitOf(game)
   return (
@@ -140,18 +147,19 @@ function SentenceControls(props: Props) {
   const { game, mode, level } = props
   const { go, family, pictures, medals, regionOptions, modeOptions, levelOptions } = useChoices(props)
   const region =
-    game.region?.label === 'World'
+    game.region?.phrase ??
+    (game.region?.label === 'World'
       ? 'the world'
       : game.region?.label === 'All'
         ? 'all of them'
-        : spelled(game.region?.label ?? '')
+        : spelled(game.region?.label ?? ''))
   return (
     <div className="run-controls">
       <div className="choice-sentence">
         Name{' '}
         {family ? (
           <Dropdown
-            name="Region"
+            name={pickerLabel(game)}
             value={region}
             options={regionOptions}
             selected={game.id}
@@ -202,10 +210,10 @@ function PickerControls(props: Props) {
         {family && (
           <div className="choice-picker">
             <span className="choice-picker-label" aria-hidden="true">
-              Region
+              {pickerLabel(game)}
             </span>
             <Dropdown
-              name="Region"
+              name={pickerLabel(game)}
               value={<span className="choice-value">{game.region?.label}</span>}
               options={regionOptions}
               selected={game.id}

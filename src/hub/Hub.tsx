@@ -2,7 +2,7 @@ import { SITE_NAME } from '../app/brand'
 import { hrefFor } from '../app/router'
 import { lastPlayed, lastRegion, MEDALS, recentWins, type Medal } from '../game/records'
 import type { GameDefinition } from '../game/types'
-import { findGame, games, groups, regionsOf } from '../games'
+import { findGame, games, groups, isWhole, regionsOf, unitOf } from '../games'
 import { medalsFor } from '../games/medals'
 import { MedalIcon } from '../play/MedalIcon'
 import { RecordBadge } from '../play/RecordBadge'
@@ -53,7 +53,11 @@ function rows(): Row[] {
       game: opens,
       title: family ?? game.title,
       group: game.group,
-      size: `${world.places.length} ${world.board.kind === 'flags' ? 'flags' : plural(world.noun)}`,
+      // A family with no whole (one game per country) is sized by how many games it holds.
+      size:
+        family && !regions.some(isWhole)
+          ? `${regions.length} ${plural(unitOf(world))}`
+          : `${world.places.length} ${world.board.kind === 'flags' ? 'flags' : plural(world.noun)}`,
       medals: medalsFor(world),
       best: last && { record: last, region: family ? opens.region?.label : undefined },
     })

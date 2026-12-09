@@ -171,6 +171,7 @@ export function MapBoard({
             <g mask="url(#map-fade-x)">
               <g mask="url(#map-fade-y)">
                 {layer(map.shapes, map.context, map.contextOnTop)}
+                {map.focus && <path className="shape is-focus" d={map.focus} />}
                 {map.lines && <path className="map-lines" d={map.lines} />}
               </g>
             </g>

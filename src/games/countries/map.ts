@@ -98,7 +98,7 @@ function boxOutline([[w, s], [e, n]]: Frame['bounds']): MultiPoint {
   return { type: 'MultiPoint', coordinates: points }
 }
 
-function regionProjection(frame: Frame): GeoProjection {
+export function regionProjection(frame: Frame): GeoProjection {
   const [[w, s], [e, n]] = frame.bounds
   return geoAzimuthalEqualArea()
     .rotate([-(w + e) / 2, -(s + n) / 2])

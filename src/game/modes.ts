@@ -26,7 +26,8 @@ export const isTyped = (mode: Mode) => mode === 'type' || mode === 'recall' || m
  * also offer No map, a pure recall test, and Blank map, where shapes only
  * appear once named.
  */
-export function modesFor(board: { kind: string; outlines?: unknown }): Mode[] {
+export function modesFor(board: { kind: string; outlines?: unknown; modes?: Mode[] }): Mode[] {
+  if (board.modes) return board.modes
   const countries = board.kind === 'map' && !!board.outlines
   return playableModes.filter(
     (m) =>

@@ -9,6 +9,7 @@ import { boneGames } from './bones'
 import { canadaGames } from './canada'
 import { brainGames } from './brain'
 import { brain3dGames } from './brain3d'
+import { borderGames } from './borders'
 import { capitalGames } from './capitals'
 import { cellGames } from './cell'
 import { cloudGames } from './clouds'
@@ -47,6 +48,7 @@ export const games: GameDefinition[] = [
   ...islandGames,
   ...languageGames,
   ...currencyGames,
+  ...borderGames,
   ...capitalGames,
   ...flagGames,
   ...seaGames,

@@ -15,10 +15,11 @@ export default function App() {
   }, [page])
   const game = route.name === 'play' ? findGame(route.gameId) : undefined
   if (!game || route.name !== 'play') return <Hub />
-  // A bare game link opens in the mode and level last played, or Type on Easy.
+  // A bare game link opens in the mode and level last played, or the game's first mode (usually Type) on Easy.
   const last = lastPlayed(game.id, game.places.length)
-  const wanted = route.mode ?? last?.mode ?? 'type'
-  const mode = modesFor(game.board).includes(wanted) ? wanted : 'type'
+  const offered = modesFor(game.board)
+  const wanted = route.mode ?? last?.mode ?? offered[0]
+  const mode = offered.includes(wanted) ? wanted : offered[0]
   const level = route.level ?? last?.level ?? 'easy'
   // Keyed so switching game, mode or level starts a fresh run.
   return <GameScreen key={`${game.id}/${mode}/${level}`} game={game} mode={mode} level={level} />
