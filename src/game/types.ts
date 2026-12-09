@@ -1,5 +1,6 @@
 import type { Feature, FeatureCollection, Geometry } from 'geojson'
 import type { Camera, ModelPart } from '../model3d/renderer'
+import type { Mode } from './modes'
 
 /** One thing the player has to name: a state, a country, a flag. */
 export interface Place {
@@ -105,6 +106,8 @@ export type Board =
   | {
       kind: 'map'
       load: () => Promise<MapData>
+      /** The modes offered, first as the default; otherwise worked out from the board. */
+      modes?: Mode[]
       /** Offer a globe view beside the flat map. */
       globe?: () => Promise<GlobeData>
       /**
