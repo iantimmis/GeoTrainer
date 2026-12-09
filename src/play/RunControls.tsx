@@ -140,11 +140,12 @@ function SentenceControls(props: Props) {
   const { game, mode, level } = props
   const { go, family, pictures, medals, regionOptions, modeOptions, levelOptions } = useChoices(props)
   const region =
-    game.region?.label === 'World'
+    game.region?.phrase ??
+    (game.region?.label === 'World'
       ? 'the world'
       : game.region?.label === 'All'
         ? 'all of them'
-        : spelled(game.region?.label ?? '')
+        : spelled(game.region?.label ?? ''))
   return (
     <div className="run-controls">
       <div className="choice-sentence">

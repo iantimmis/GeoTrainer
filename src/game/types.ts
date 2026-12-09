@@ -85,6 +85,8 @@ export interface GameDefinition {
     whole?: boolean
     /** What one part of the family is called: "continent" unless given. */
     unit?: string
+    /** How the game page names one part in a sentence, e.g. "the neighbours of France"; the label alone unless given. */
+    phrase?: string
   }
   /** What the input asks for, e.g. "state" → "Type a state". */
   noun: string
