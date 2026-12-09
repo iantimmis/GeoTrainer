@@ -39,6 +39,12 @@ const KEYS: { medal: Medal; name: string; how: string }[] = [
 /** "N. America" reads as "North America" in a sentence. */
 const spelled = (label: string) => label.replace(/^N\. /, 'North ').replace(/^S\. /, 'South ')
 
+/** What the region picker is headed: Region for continents, else the family's own unit, e.g. Country. */
+const pickerLabel = (game: GameDefinition) => {
+  const unit = unitOf(game)
+  return unit === 'continent' ? 'Region' : unit[0].toUpperCase() + unit.slice(1)
+}
+
 function useChoices({ game, mode, level }: Props) {
   const go = (next: { gameId?: string; mode?: Mode; level?: Level }) =>
     window.location.replace(
@@ -152,7 +158,7 @@ function SentenceControls(props: Props) {
         Name{' '}
         {family ? (
           <Dropdown
-            name="Region"
+            name={pickerLabel(game)}
             value={region}
             options={regionOptions}
             selected={game.id}
@@ -203,10 +209,10 @@ function PickerControls(props: Props) {
         {family && (
           <div className="choice-picker">
             <span className="choice-picker-label" aria-hidden="true">
-              Region
+              {pickerLabel(game)}
             </span>
             <Dropdown
-              name="Region"
+              name={pickerLabel(game)}
               value={<span className="choice-value">{game.region?.label}</span>}
               options={regionOptions}
               selected={game.id}
