@@ -27,6 +27,8 @@ export interface MapData {
   insets?: Inset[]
   /** Land that is drawn for context but is not part of the set. */
   context?: string
+  /** The one place the set is about, drawn highlighted over the context, e.g. the country whose neighbours you name. */
+  focus?: string
   /** Draw the context over the findable shapes, e.g. land over seas so coasts stay crisp. */
   contextOnTop?: boolean
   /** Draw open shapes brighter, for thin areas (e.g. mountain ranges) that must stand out from the land around them. */

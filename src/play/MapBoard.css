@@ -105,6 +105,13 @@
   fill: var(--context-land);
 }
 
+/* The country a set is about, lit up among the land around it. */
+.shape.is-focus {
+  fill: color-mix(in oklab, var(--text), var(--land) 20%);
+  stroke: var(--sea);
+  pointer-events: none;
+}
+
 .shape.is-found {
   fill: var(--ahead-deep);
 }
