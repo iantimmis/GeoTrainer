@@ -20,6 +20,7 @@ import { cloudGames } from './clouds'
 import { constellationGames } from './constellations'
 import { countryGames } from './countries'
 import { dinosaurGames } from './dinosaurs'
+import { earGames } from './ear'
 import { elementGames } from './elements'
 import { flagGames } from './flags'
 import { mathGames } from './math'
@@ -80,6 +81,7 @@ export const games: GameDefinition[] = [
   ...seaCreatureGames,
   ...constellationGames,
   ...mathGames,
+  ...earGames,
 ]
 
 export function findGame(id: string): GameDefinition | undefined {
