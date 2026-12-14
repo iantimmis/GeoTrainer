@@ -96,6 +96,17 @@ export interface GameDefinition {
   board: Board
 }
 
+/** One thing to put in order, e.g. a city sorted by latitude. */
+export interface SortItem {
+  id: string
+  name: string
+  /** Shown beside the name, e.g. a country's flag. */
+  flag?: string
+  value: number
+  /** Where it is, [longitude, latitude], to mark it on a map after the round. */
+  at?: [number, number]
+}
+
 /** A 3D model to turn around, made of named parts. */
 export interface ModelData {
   parts: ModelPart[]
@@ -148,6 +159,19 @@ export type Board =
       spacerAfter?: number
       /** A place's 1-based grid position, the short label shown before it is named, and its number. */
       cell: (id: string) => { row: number; col: number; label: string; number: string }
+    }
+  | {
+      kind: 'sort'
+      /** How many items a round deals. */
+      count: number
+      /** What the top and bottom of the order are called, e.g. North and South. */
+      ends: [string, string]
+      /** Everything a round can deal, each with the value it sorts by (highest first). */
+      items: SortItem[]
+      /** Items in one round must differ by at least this much, so no pair is a coin toss. */
+      minGap: number
+      /** Show each value after a round, e.g. a latitude as "41.9° N". */
+      format: (value: number) => string
     }
   | {
       kind: 'model'
