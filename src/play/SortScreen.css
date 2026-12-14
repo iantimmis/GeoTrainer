@@ -1,0 +1,197 @@
+.game-board.is-sort {
+  place-items: center;
+  overflow-y: auto;
+}
+
+.sort-stage {
+  display: grid;
+  gap: var(--space-5);
+  width: min(100%, 36rem);
+}
+
+.sort-game.is-done .sort-stage {
+  width: min(100%, 52rem);
+  grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
+  align-items: center;
+}
+
+.sort-ladder {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* North and South, the two ends of the ladder. */
+.sort-end {
+  font-family: var(--font-clock);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  text-align: center;
+}
+
+.sort-slot {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  min-height: 3.25rem;
+  background: var(--panel);
+  border: 1px solid var(--rule-strong);
+  border-radius: 3px;
+  transition:
+    border-color 200ms var(--ease-out),
+    background-color 200ms var(--ease-out);
+}
+
+.sort-number {
+  font-family: var(--font-clock);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-faint);
+  text-align: center;
+}
+
+.sort-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--text);
+  animation: lock-in 260ms var(--ease-out);
+}
+
+@keyframes lock-in {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+}
+
+.sort-flag {
+  width: 1.5rem;
+  height: auto;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12);
+}
+
+.sort-flag.is-large {
+  width: 2.5rem;
+}
+
+/* An open slot is one big target: the whole row places the city. */
+.sort-place {
+  align-self: stretch;
+  grid-column: 2 / -1;
+  padding: 0 var(--space-3);
+  font: inherit;
+  font-size: 0.95rem;
+  color: transparent;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  transition: color 160ms var(--ease-out);
+}
+
+.sort-slot:has(.sort-place:not(:disabled)):hover {
+  border-color: var(--text-dim);
+  background: color-mix(in oklab, var(--panel), var(--text) 6%);
+}
+
+.sort-place:not(:disabled):hover,
+.sort-place:focus-visible {
+  color: var(--text-dim);
+}
+
+.sort-slot.is-right {
+  border-color: var(--ahead-deep);
+  background: color-mix(in oklab, var(--panel), var(--ahead) 12%);
+}
+
+.sort-slot.is-wrong {
+  border-color: var(--behind-deep);
+  background: color-mix(in oklab, var(--panel), var(--behind) 10%);
+}
+
+/* After the round: what belongs in each slot, and its latitude. */
+.sort-answer {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding-right: var(--space-3);
+  font-size: 0.9rem;
+  color: var(--text-dim);
+}
+
+.sort-answer-name {
+  color: var(--ahead);
+  font-weight: 600;
+}
+
+.sort-answer-value {
+  font-family: var(--font-clock);
+  color: var(--text-faint);
+}
+
+.sort-current-name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-1);
+  font-family: var(--font-clock);
+  font-size: 2.75rem;
+  font-weight: 700;
+  line-height: 1.05;
+  text-transform: uppercase;
+  color: var(--text-strong);
+}
+
+.sort-score {
+  font-family: var(--font-clock);
+  font-size: 5rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--text);
+  flex-basis: 100%;
+}
+
+.sort-score-of {
+  font-size: 2.5rem;
+  color: var(--text-faint);
+}
+
+.sort-map {
+  width: 100%;
+  height: auto;
+}
+
+.sort-map-land {
+  fill: var(--context-land);
+  stroke: var(--rule-strong);
+  stroke-width: 0.5;
+}
+
+.sort-map-pin circle {
+  fill: var(--text);
+  stroke: var(--sea);
+  stroke-width: 2;
+}
+
+.sort-map-pin text {
+  font-family: var(--font-clock);
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--ground);
+  text-anchor: middle;
+}
+
+@media (max-width: 64rem) {
+  .sort-game.is-done .sort-stage {
+    grid-template-columns: 1fr;
+  }
+}
