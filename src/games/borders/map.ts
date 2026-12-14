@@ -27,7 +27,7 @@ export function mainland(f: Feature): Feature {
 }
 
 /** A feature's lon/lat box, with east past 180 when it crosses the antimeridian. */
-function boundsOf(f: Feature): Box {
+export function boundsOf(f: Feature): Box {
   const [[w, s], [e, n]] = geoBounds(f)
   return [
     [w, s],
@@ -74,7 +74,7 @@ export function frameFor(target: Feature, neighbours: Feature[]): Box {
 }
 
 /** A frame about as tall as the box is, on the ground, for its width. */
-function frameOf(bounds: Box): Frame {
+export function frameOf(bounds: Box): Frame {
   const [[w, s], [e, n]] = bounds
   const mid = (((s + n) / 2) * Math.PI) / 180
   const ratio = (n - s) / Math.max(1, (e - w) * Math.cos(mid))
