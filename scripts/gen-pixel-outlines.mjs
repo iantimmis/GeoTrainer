@@ -1,21 +1,10 @@
 // Builds src/data/pixel-outlines.json: every country's outline as a coarse grid
 // of pixels, for the pixelated outlines game. Run with: node scripts/gen-pixel-outlines.mjs
 import { writeFileSync } from 'node:fs'
-import { createRequire } from 'node:module'
-import { readFileSync } from 'node:fs'
 import { geoArea, geoAzimuthalEqualArea, geoCentroid, geoDistance } from 'd3-geo'
-import { feature } from 'topojson-client'
+import { countryFeatures, countryIds, polygonsOf } from './lib/country-shapes.mjs'
 
-const require = createRequire(import.meta.url)
-const atlas = require('world-atlas/countries-50m.json')
-// countries.ts is TypeScript; read each entry's id and numeric code straight from its text.
-const text = readFileSync(new URL('../src/data/countries.ts', import.meta.url), 'utf8')
-const rows = text
-  .split(/\{\s*id: /)
-  .slice(1)
-  .map((entry) => ({ id: entry.match(/^'(\w+)'/)[1], numeric: entry.match(/numeric: '(\d+)'/)?.[1] }))
-const byNumeric = new Map(rows.filter((r) => r.numeric).map((r) => [r.numeric, r.id]))
-const UNNUMBERED = { Kosovo: 'UNK', Somaliland: 'SOM', 'N. Cyprus': 'CYP' }
+const rows = countryIds()
 
 /** Samples across each cell, to measure how much of it is land. */
 const SAMPLES = 4
@@ -27,17 +16,7 @@ const SIZE = 18
 /** A country with fewer filled cells than this is too scattered to read as pixels. */
 const MIN_CELLS = 10
 
-const features = feature(atlas, atlas.objects.countries).features
-const groups = new Map()
-for (const f of features) {
-  const id = f.id === undefined ? UNNUMBERED[f.properties.name] : byNumeric.get(String(f.id))
-  if (!id) continue
-  if (!groups.has(id)) groups.set(id, [])
-  groups.get(id).push(f)
-}
-
-/** Polygons of a feature as rings of [lon, lat]. */
-const polygonsOf = (g) => (g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [])
+const groups = countryFeatures()
 
 /** Even-odd point in polygon over every ring, so holes stay empty. */
 function inside([x, y], rings) {
