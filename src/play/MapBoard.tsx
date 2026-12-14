@@ -50,10 +50,11 @@ export function MapBoard({
     `shape ${stateOf(id)}${id === latest ? ' is-latest' : ''}${id === wrong ? ' is-wrong' : ''}${id === highlight ? ' is-highlight' : ''}`
   const pick = (id: string) => (onPick && stateOf(id) === 'is-open' ? () => onPick(id) : undefined)
 
-  /** Context land, then findable shapes, then dots in their own top layer so nothing paints over them. */
-  const layer = (shapes: MapData['shapes'], context?: string, onTop = false) => (
+  /** Context land, the place the set is about, then findable shapes, then dots in their own top layer so nothing paints over them. */
+  const layer = (shapes: MapData['shapes'], context?: string, onTop = false, focus?: string) => (
     <>
       {context && !onTop && <path className="shape is-context" d={context} />}
+      {focus && <path className="shape is-focus" d={focus} />}
       {shapes.map(({ id, d }, i) =>
         d ? (
           <path key={`${id}-${i}`} d={d} className={classFor(id)} data-place={id} onClick={pick(id)}>
@@ -170,8 +171,7 @@ export function MapBoard({
           ) : (
             <g mask="url(#map-fade-x)">
               <g mask="url(#map-fade-y)">
-                {layer(map.shapes, map.context, map.contextOnTop)}
-                {map.focus && <path className="shape is-focus" d={map.focus} />}
+                {layer(map.shapes, map.context, map.contextOnTop, map.focus)}
                 {map.lines && <path className="map-lines" d={map.lines} />}
               </g>
             </g>
