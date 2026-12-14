@@ -2,6 +2,7 @@ import type { GameDefinition } from '../game/types'
 import { australiaGames } from './australia'
 import { ukGames } from './uk'
 import { islandGames } from './islands'
+import { islandShapeGames } from './island-shapes'
 import { currencyGames } from './currencies'
 import { caribbeanGames } from './caribbean'
 import { seaCreatureGames } from './sea-creatures'
@@ -50,6 +51,7 @@ export const games: GameDefinition[] = [
   ...ukGames,
   ...caribbeanGames,
   ...islandGames,
+  ...islandShapeGames,
   ...languageGames,
   ...currencyGames,
   ...borderGames,
