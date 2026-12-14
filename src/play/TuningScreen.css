@@ -1,0 +1,195 @@
+.game-board.is-tuning {
+  place-items: center;
+  overflow-y: auto;
+}
+
+.tuning-card {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: center;
+  width: min(100%, 32rem);
+  text-align: center;
+}
+
+.tuning-ask {
+  font-size: 1.25rem;
+  font-weight: 500;
+  color: var(--text-dim);
+}
+
+.tuning-which {
+  font-family: var(--font-clock);
+  font-size: 3rem;
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--text-strong);
+}
+
+.tuning-detail {
+  min-height: 1.5em;
+  color: var(--text-faint);
+}
+
+.tuning-dots {
+  display: flex;
+  gap: var(--space-2);
+  margin: var(--space-2) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tuning-dots li {
+  width: 0.6rem;
+  height: 0.6rem;
+  border: 1.5px solid var(--text-faint);
+  border-radius: 50%;
+}
+
+.tuning-dots .is-past {
+  background: var(--text-faint);
+}
+
+.tuning-dots .is-now {
+  background: var(--text);
+  border-color: var(--text);
+}
+
+.tuning-players {
+  display: grid;
+  gap: var(--space-2);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tuning-player {
+  display: grid;
+  grid-template-columns: 3.25rem 1fr 2.75rem;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2);
+  background: var(--panel);
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  transition:
+    border-color 200ms var(--ease-out),
+    background-color 200ms var(--ease-out);
+}
+
+.tuning-player.is-playing {
+  border-color: var(--text-dim);
+  background: color-mix(in oklab, var(--panel), var(--text) 7%);
+}
+
+.tuning-player.is-odd {
+  border-color: var(--ahead-deep);
+  background: color-mix(in oklab, var(--panel), var(--ahead) 12%);
+}
+
+.tuning-player.is-wrong {
+  border-color: var(--behind-deep);
+  background: color-mix(in oklab, var(--panel), var(--behind) 10%);
+}
+
+.tuning-player.is-fine {
+  opacity: 0.55;
+}
+
+.tuning-pick {
+  height: 3rem;
+  font-family: var(--font-clock);
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--rule-strong);
+  border-radius: 3px;
+  cursor: pointer;
+  transition:
+    border-color 160ms var(--ease-out),
+    background-color 160ms var(--ease-out);
+}
+
+.tuning-pick:hover:not(:disabled) {
+  border-color: var(--text);
+  background: color-mix(in oklab, transparent, var(--text) 8%);
+}
+
+.tuning-pick:disabled {
+  cursor: default;
+}
+
+.tuning-solo {
+  display: grid;
+  place-items: center;
+  height: 2.5rem;
+  color: var(--text-dim);
+  background: transparent;
+  border: 1px solid var(--rule-strong);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.tuning-solo:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.tuning-solo svg {
+  width: 1rem;
+  height: 1rem;
+  fill: currentColor;
+}
+
+.tuning-wave {
+  width: 100%;
+  height: 1.75rem;
+  overflow: visible;
+}
+
+.tuning-wave path {
+  fill: none;
+  stroke: var(--text-faint);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.tuning-wave.is-live path {
+  stroke: var(--text);
+  animation: wave-run 400ms linear infinite;
+}
+
+.is-odd .tuning-wave path {
+  stroke: var(--ahead);
+}
+
+@keyframes wave-run {
+  to {
+    transform: translateX(-22px);
+  }
+}
+
+.tuning-actions {
+  margin-top: var(--space-2);
+}
+
+.tuning-levels {
+  display: flex;
+  margin-top: var(--space-3);
+}
+
+.tuning-levels .map-view-button:not(:first-child) {
+  border-left: 0;
+}
+
+.tuning-levels .map-view-button:not(:first-child, :last-child) {
+  border-radius: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tuning-wave.is-live path {
+    animation: none;
+  }
+}

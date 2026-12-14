@@ -20,6 +20,7 @@ import { cloudGames } from './clouds'
 import { constellationGames } from './constellations'
 import { countryGames } from './countries'
 import { dinosaurGames } from './dinosaurs'
+import { earGames } from './ear'
 import { elementGames } from './elements'
 import { flagGames } from './flags'
 import { mathGames } from './math'
@@ -39,7 +40,7 @@ import { teethGames } from './teeth'
 import { usStatesGame } from './us-states'
 
 /** Genres, the shelves on the hub, in display order. */
-export const groups = ['Geography', 'History', 'Science', 'Math', 'Human body', 'Pop culture'] as const
+export const groups = ['Geography', 'History', 'Science', 'Math', 'Music', 'Human body', 'Pop culture'] as const
 
 export const games: GameDefinition[] = [
   usStatesGame,
@@ -80,6 +81,7 @@ export const games: GameDefinition[] = [
   ...seaCreatureGames,
   ...constellationGames,
   ...mathGames,
+  ...earGames,
 ]
 
 export function findGame(id: string): GameDefinition | undefined {

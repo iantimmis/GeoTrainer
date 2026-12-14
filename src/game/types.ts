@@ -202,6 +202,11 @@ export type Board =
       format: (value: number) => string
     }
   | {
+      kind: 'tuning'
+      /** How many groups a round plays. */
+      count: number
+    }
+  | {
       kind: 'puzzles'
       /** How many puzzles a round deals. */
       count: number

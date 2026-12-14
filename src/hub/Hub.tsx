@@ -63,9 +63,11 @@ function rows(): Row[] {
       group: game.group,
       // A family with no whole (one game per country) is sized by how many games it holds.
       size:
-        family && !regions.some(isWhole)
-          ? `${regions.length} ${plural(unitOf(world))}`
-          : `${world.places.length} ${world.board.kind === 'flags' ? plural(world.board.item ?? 'flag') : plural(world.noun)}`,
+        world.board.kind === 'tuning'
+          ? `${world.board.count} ${plural(world.noun)} a round`
+          : family && !regions.some(isWhole)
+            ? `${regions.length} ${plural(unitOf(world))}`
+            : `${world.places.length} ${world.board.kind === 'flags' ? plural(world.board.item ?? 'flag') : plural(world.noun)}`,
       medals: medalsFor(world),
       best: last && { record: last, region: family ? opens.region?.label : undefined },
     })

@@ -18,10 +18,20 @@ function roundMedals(g: GameDefinition, count: number): Set<Medal> {
   return medals
 }
 
+/** Ear training has levels: a medal for 70% right on each, and a star for a perfect round on Hard. */
+function tuningMedals(g: GameDefinition, count: number): Set<Medal> {
+  const medals = new Set<Medal>()
+  for (const { id } of levels) if (sortRecord(`${g.id}-${id}`).best >= Math.ceil(count * 0.7)) medals.add(id)
+  if (sortRecord(`${g.id}-hard`).perfect > 0) medals.add('star')
+  return medals
+}
+
 const own = (g: GameDefinition) =>
   g.board.kind === 'sort' || g.board.kind === 'puzzles'
     ? roundMedals(g, g.board.count)
-    : medalsOf(g.id, g.places.length)
+    : g.board.kind === 'tuning'
+      ? tuningMedals(g, g.board.count)
+      : medalsOf(g.id, g.places.length)
 
 /** A family's World game and its continents, or nothing for a game on its own. */
 function familyOf(game: GameDefinition) {
