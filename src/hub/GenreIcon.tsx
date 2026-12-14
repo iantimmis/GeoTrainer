@@ -26,6 +26,13 @@ export function GenreIcon({ group }: { group: string }) {
         </>
       )}
       {group === 'Math' && <path d="M4 20V6l14 14zM8 16v-3l3 3zM15 4v6M12 7h6" {...common} />}
+      {group === 'Music' && (
+        <>
+          <path d="M9 18V5l10-2v13" {...common} />
+          <circle cx="6.5" cy="18" r="2.5" {...common} />
+          <circle cx="16.5" cy="16" r="2.5" {...common} />
+        </>
+      )}
       {group === 'Human body' && (
         <path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z" {...common} />
       )}
