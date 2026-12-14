@@ -18,6 +18,8 @@ interface Props {
   /** Click mode: the click is an answer, not a choice of which flag to name. */
   picking: boolean
   onSelect: (id: string) => void
+  /** What each picture is called: "flag" unless given. */
+  item?: string
 }
 
 /** Every flag in the set, in a random order; the player names the highlighted one. */
@@ -33,6 +35,7 @@ export function FlagBoard({
   highlight,
   picking,
   onSelect,
+  item = 'flag',
 }: Props) {
   useEffect(() => {
     if (current) document.getElementById(`flag-${current}`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
@@ -43,11 +46,14 @@ export function FlagBoard({
     <div className="flag-stage">
       {asked && (
         <figure className="flag-asked" aria-live="polite">
-          <img key={asked.id} className="flag-asked-image" src={flagUrl(asked.id)} alt="The flag to name" />
-          <figcaption className="flag-asked-caption">Name this flag</figcaption>
+          <img key={asked.id} className="flag-asked-image" src={flagUrl(asked.id)} alt={`The ${item} to name`} />
+          <figcaption className="flag-asked-caption">Name this {item}</figcaption>
         </figure>
       )}
-      <ul className="flag-board" aria-label={`Flags: ${found.size} of ${order.length} named`}>
+      <ul
+        className="flag-board"
+        aria-label={`${item[0].toUpperCase()}${item.slice(1)}s: ${found.size} of ${order.length} named`}
+      >
         {order.map((p) => {
           const state = found.has(p.id)
             ? 'is-found'
@@ -74,7 +80,13 @@ export function FlagBoard({
                 disabled={state !== 'is-open'}
                 aria-current={isCurrent || undefined}
                 data-place={p.id}
-                aria-label={state === 'is-open' ? (picking ? 'Pick this flag' : 'Name this flag') : `Flag of ${p.name}`}
+                aria-label={
+                  state === 'is-open'
+                    ? picking
+                      ? `Pick this ${item}`
+                      : `Name this ${item}`
+                    : `${item[0].toUpperCase()}${item.slice(1)} of ${p.name}`
+                }
               >
                 <img className="flag-image" src={flagUrl(p.id)} alt="" loading="lazy" decoding="async" />
               </button>

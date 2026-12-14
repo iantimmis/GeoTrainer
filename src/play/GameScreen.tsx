@@ -43,6 +43,8 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
     if (game.region) rememberRegion(game.region.family, game.id)
   }, [game])
   const isFlags = game.board.kind === 'flags'
+  // What each picture on a flag wall is called: a flag, or an outline.
+  const flagItem = (game.board.kind === 'flags' && game.board.item) || 'flag'
   const isClick = mode === 'click'
   const isDrag = mode === 'drag'
   const isOutline = mode === 'outline'
@@ -217,6 +219,7 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
           <FlagBoard
             order={order}
             flagUrl={game.board.flagUrl}
+            item={flagItem}
             found={found}
             current={isClick || isDrag ? undefined : target}
             latest={latest}
@@ -318,7 +321,7 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
 
           {!finished && isClick ? (
             <div className="run-prompt">
-              <p className="run-prompt-label">{isFlags ? 'Click the flag of' : 'Click'}</p>
+              <p className="run-prompt-label">{isFlags ? `Click the ${flagItem} of` : 'Click'}</p>
               <p className="run-prompt-name" aria-live="polite">
                 {target ? names.get(target) : ''}
               </p>
@@ -402,7 +405,7 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
                 className="run-input"
                 value={typed}
                 onChange={(e) => type(e.target.value)}
-                placeholder={isFlags ? 'Name this flag' : `Type ${article(game.noun)} ${game.noun}`}
+                placeholder={isFlags ? `Name this ${flagItem}` : `Type ${article(game.noun)} ${game.noun}`}
                 autoComplete="off"
                 autoCorrect="off"
                 autoCapitalize="off"
