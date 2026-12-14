@@ -108,6 +108,10 @@ export function SortScreen({ game }: { game: GameDefinition }) {
             Each {game.noun} comes up on its own. Lock it into a slot from {board.ends[0].toLowerCase()} to{' '}
             {board.ends[1].toLowerCase()} before you see the next. Number keys work too.
           </p>
+          <p className="choice-rules">
+            Medals: bronze for a round, silver for {Math.ceil(board.count * 0.7)} right, gold for a perfect round, and a
+            star for three.
+          </p>
         </header>
         <div className="run-live">
           {done ? (

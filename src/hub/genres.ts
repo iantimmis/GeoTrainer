@@ -5,6 +5,7 @@ const GENRE_ACCENT: Record<string, string> = {
   Geography: '#4cc3d9',
   History: '#e6a45e',
   Science: '#a08cff',
+  Math: '#8fd16a',
   'Human body': '#ff7d8a',
   'Pop culture': '#f58ae0',
 }

@@ -1,9 +1,27 @@
 import { levels, type Level } from '../game/modes'
 import { medalsOf, type Medal } from '../game/records'
+import { sortRecord } from '../game/sort'
 import type { GameDefinition } from '../game/types'
 import { isWhole, regionsOf } from '.'
 
-const own = (g: GameDefinition) => medalsOf(g.id, g.places.length)
+/**
+ * Round-based games (sorting, puzzles) have no levels, so their medals come from rounds:
+ * bronze for finishing one, silver for 70% right, gold for a perfect round, star for three.
+ */
+function roundMedals(g: GameDefinition, count: number): Set<Medal> {
+  const { rounds, best, perfect } = sortRecord(g.id)
+  const medals = new Set<Medal>()
+  if (rounds > 0) medals.add('easy')
+  if (best >= Math.ceil(count * 0.7)) medals.add('normal')
+  if (perfect > 0) medals.add('hard')
+  if (perfect >= 3) medals.add('star')
+  return medals
+}
+
+const own = (g: GameDefinition) =>
+  g.board.kind === 'sort' || g.board.kind === 'puzzles'
+    ? roundMedals(g, g.board.count)
+    : medalsOf(g.id, g.places.length)
 
 /** A family's World game and its continents, or nothing for a game on its own. */
 function familyOf(game: GameDefinition) {

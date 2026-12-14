@@ -1,0 +1,117 @@
+.game-board.is-puzzles {
+  place-items: center;
+  overflow-y: auto;
+}
+
+.puzzle-card {
+  display: grid;
+  gap: var(--space-4);
+  width: min(100%, 34rem);
+  padding: var(--space-6);
+  background: var(--panel);
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  transition: border-color 200ms var(--ease-out);
+}
+
+.puzzle-card.is-right {
+  border-color: var(--ahead-deep);
+}
+
+.puzzle-card.is-shown {
+  border-color: var(--behind-deep);
+}
+
+.puzzle-prompt {
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--text-strong);
+  text-wrap: pretty;
+}
+
+.puzzle-figure {
+  width: 100%;
+  max-width: 24rem;
+  height: auto;
+  justify-self: center;
+  overflow: visible;
+}
+
+.puzzle-figure polygon,
+.puzzle-figure circle,
+.puzzle-figure line,
+.puzzle-right-angle {
+  fill: none;
+  stroke: var(--text-dim);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.puzzle-figure polygon {
+  fill: color-mix(in oklab, var(--land), transparent 55%);
+}
+
+.puzzle-figure .puzzle-dot {
+  fill: var(--text-dim);
+  stroke: none;
+}
+
+.puzzle-figure text {
+  font-family: var(--font-clock);
+  font-size: 15px;
+  font-weight: 600;
+  fill: var(--text);
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+
+.puzzle-figure text.is-unknown {
+  fill: var(--gold);
+  font-size: 17px;
+}
+
+.puzzle-answer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.puzzle-answer .run-input {
+  flex: 1 1 10rem;
+}
+
+.puzzle-tries {
+  flex-basis: 100%;
+  font-size: 0.9rem;
+  color: var(--text-faint);
+}
+
+.puzzle-reveal {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+
+.puzzle-verdict {
+  font-family: var(--font-clock);
+  font-size: 1.6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--ahead);
+}
+
+.is-shown .puzzle-verdict {
+  color: var(--behind);
+}
+
+.puzzle-why {
+  font-size: 1.05rem;
+  line-height: 1.5;
+  color: var(--text-dim);
+}
+
+.puzzle-summary {
+  justify-items: start;
+}
