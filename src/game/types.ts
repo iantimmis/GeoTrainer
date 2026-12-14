@@ -135,6 +135,8 @@ export type Board =
   | {
       kind: 'flags'
       flagUrl: (id: string) => string
+      /** What each picture is called, e.g. "outline"; "flag" unless given. */
+      item?: string
       /** Which region a flag belongs to; multiple choice prefers wrong answers from the same one. */
       region?: (id: string) => string
     }

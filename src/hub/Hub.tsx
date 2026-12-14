@@ -65,7 +65,7 @@ function rows(): Row[] {
       size:
         family && !regions.some(isWhole)
           ? `${regions.length} ${plural(unitOf(world))}`
-          : `${world.places.length} ${world.board.kind === 'flags' ? 'flags' : plural(world.noun)}`,
+          : `${world.places.length} ${world.board.kind === 'flags' ? plural(world.board.item ?? 'flag') : plural(world.noun)}`,
       medals: medalsFor(world),
       best: last && { record: last, region: family ? opens.region?.label : undefined },
     })
