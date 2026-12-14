@@ -96,6 +96,32 @@ export interface GameDefinition {
   board: Board
 }
 
+/** A simple line drawing for a puzzle, in a box `size` units across: shapes, then labels on top. */
+export interface Figure {
+  size: [number, number]
+  /** Closed shapes, as their corners. */
+  polygons?: [number, number][][]
+  lines?: [number, number, number, number][]
+  circles?: [number, number, number][]
+  /** Dots, e.g. a circle's centre. */
+  dots?: [number, number][]
+  /** Right-angle marks at a corner, given as the corner and the two points it turns between. */
+  rightAngles?: [[number, number], [number, number], [number, number]][]
+  labels?: [number, number, string][]
+}
+
+/** One worked problem with a single answer. */
+export interface Puzzle {
+  id: string
+  /** The question, in a sentence or two. */
+  prompt: string
+  figure?: Figure
+  /** Every answer that counts, e.g. ["70"]; units and spaces are ignored when checking. */
+  answers: string[]
+  /** How to get there, shown after answering. */
+  why: string
+}
+
 /** One thing to put in order, e.g. a city sorted by latitude. */
 export interface SortItem {
   id: string
@@ -174,6 +200,12 @@ export type Board =
       minGap: number
       /** Show each value after a round, e.g. a latitude as "41.9° N". */
       format: (value: number) => string
+    }
+  | {
+      kind: 'puzzles'
+      /** How many puzzles a round deals. */
+      count: number
+      puzzles: Puzzle[]
     }
   | {
       kind: 'model'
