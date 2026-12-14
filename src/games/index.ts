@@ -20,6 +20,7 @@ import { countryGames } from './countries'
 import { dinosaurGames } from './dinosaurs'
 import { elementGames } from './elements'
 import { flagGames } from './flags'
+import { pixelOutlineGames } from './pixel-outlines'
 import { languageGames } from './languages'
 import { mexicoGames } from './mexico'
 import { mountainGames } from './mountains'
@@ -55,6 +56,7 @@ export const games: GameDefinition[] = [
   ...citySortGames,
   ...capitalGames,
   ...flagGames,
+  ...pixelOutlineGames,
   ...seaGames,
   ...mountainGames,
   ...pokemonGames,
