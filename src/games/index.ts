@@ -38,7 +38,7 @@ import { teethGames } from './teeth'
 import { usStatesGame } from './us-states'
 
 /** Genres, the shelves on the hub, in display order. */
-export const groups = ['Geography', 'History', 'Science', 'Human body', 'Pop culture'] as const
+export const groups = ['Geography', 'History', 'Science', 'Math', 'Human body', 'Pop culture'] as const
 
 export const games: GameDefinition[] = [
   usStatesGame,
