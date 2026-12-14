@@ -11,6 +11,7 @@ import { brainGames } from './brain'
 import { brain3dGames } from './brain3d'
 import { borderGames } from './borders'
 import { capitalGames } from './capitals'
+import { combinedGames } from './combined'
 import { cellGames } from './cell'
 import { cloudGames } from './clouds'
 import { constellationGames } from './constellations'
@@ -49,6 +50,7 @@ export const games: GameDefinition[] = [
   ...languageGames,
   ...currencyGames,
   ...borderGames,
+  ...combinedGames,
   ...capitalGames,
   ...flagGames,
   ...seaGames,
