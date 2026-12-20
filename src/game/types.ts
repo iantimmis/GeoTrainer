@@ -28,6 +28,8 @@ export interface MapData {
   insets?: Inset[]
   /** Land that is drawn for context but is not part of the set. */
   context?: string
+  /** Keep the context land on a blank map, so named places light up on the world rather than nothing. */
+  keepContext?: boolean
   /** The one place the set is about, drawn highlighted over the context, e.g. the country whose neighbours you name. */
   focus?: string
   /** Draw the context over the findable shapes, e.g. land over seas so coasts stay crisp. */
@@ -93,8 +95,13 @@ export interface GameDefinition {
   /** What the input asks for, e.g. "state" → "Type a state". */
   noun: string
   places: Place[]
+  /** Name this many of the places, any of them, rather than all; e.g. 5 countries starting with B. */
+  goal?: number
   board: Board
 }
+
+/** How many names finish a run: the game's goal, or every place. */
+export const goalOf = (game: GameDefinition) => Math.min(game.goal ?? game.places.length, game.places.length)
 
 /** A simple line drawing for a puzzle, in a box `size` units across: shapes, then labels on top. */
 export interface Figure {

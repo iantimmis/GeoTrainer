@@ -2,7 +2,7 @@ import { controlsStyle } from '../app/flags'
 import { hrefFor } from '../app/router'
 import { describeLevel, levels, modes, modesFor, type Level, type Mode } from '../game/modes'
 import { getRecord, type Medal } from '../game/records'
-import type { GameDefinition } from '../game/types'
+import { goalOf, type GameDefinition } from '../game/types'
 import { isWhole, regionsOf, unitOf } from '../games'
 import { coverageFor, medalsFor } from '../games/medals'
 import { Dropdown, type DropdownOption } from './Dropdown'
@@ -88,7 +88,7 @@ function useChoices({ game, mode, level }: Props) {
     ),
   }))
   const levelOptions: DropdownOption[] = levels.map((l) => {
-    const record = getRecord(game.id, mode, l.id, game.places.length)
+    const record = getRecord(game.id, mode, l.id, goalOf(game))
     return {
       id: l.id,
       label: `${l.label}: ${describeLevel(l.id, mode, pictures)} ${medalStatus(l.id)}`,

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { formatTime } from '../game/time'
 import type { Level, Mode } from '../game/modes'
-import type { GameDefinition } from '../game/types'
+import { goalOf, type GameDefinition } from '../game/types'
 import { useClock, useRun } from '../game/useRun'
 import { BackLink } from './BackLink'
 import { choicesFor } from './choices'
@@ -312,7 +312,7 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
 
           <div className="run-meta">
             <span className="tabular">
-              <strong>{found.size}</strong> / {game.places.length}
+              <strong>{found.size}</strong> / {goalOf(game)}
             </span>
             <span className={`run-best tabular${best === undefined ? ' is-empty' : ''}${newBest ? ' is-new' : ''}`}>
               {best === undefined ? 'No best yet' : <RecordBadge record={best} />}
@@ -424,7 +424,7 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
             <div className="run-result" role="status">
               <p className="run-verdict">
                 {run.status === 'timeUp' && 'Time’s up. '}
-                {missed.length === 0 ? 'Complete.' : `${found.size} of ${game.places.length} named.`}
+                {run.status === 'complete' ? 'Complete.' : `${found.size} of ${goalOf(game)} named.`}
               </p>
               {(newBest || newMedals.length > 0) && (
                 <div className="run-moment">
@@ -455,7 +455,8 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
         {finished && missed.length > 0 && (
           <section className="run-missed" aria-labelledby="missed-title">
             <h2 id="missed-title" className="run-section-title">
-              Missed
+              {/* With a goal, a finished run missed nothing: these are the others that also count. */}
+              {game.goal && run.status === 'complete' ? 'Also counts' : 'Missed'}
             </h2>
             <ul className="missed-list">
               {/* Wrong answers first, in red, then the ones never reached, in gray. */}

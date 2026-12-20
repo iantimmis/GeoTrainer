@@ -18,6 +18,8 @@ interface Props {
   /** The place under a dragged name. */
   highlight?: string
   /** Hard mode hides the lines between places. */
+  /** Draw places not yet named as ordinary land, so a blank map gives nothing away. */
+  conceal?: boolean
   borders: boolean
   /** When set, open places can be clicked. */
   onPick?: (id: string) => void
@@ -35,6 +37,7 @@ export function MapBoard({
   wrong,
   highlight,
   borders,
+  conceal = false,
   onPick,
   controls,
 }: Props) {
@@ -46,8 +49,12 @@ export function MapBoard({
   const sky = map.sky
   const stateOf = (id: string) =>
     found.has(id) ? 'is-found' : missed.has(id) ? 'is-missed' : skipped?.has(id) ? 'is-skipped' : 'is-open'
+  /** A concealed place: drawn as land, with no ring or dot to point it out. */
+  const hidden = (id: string) => conceal && stateOf(id) === 'is-open'
   const classFor = (id: string) =>
-    `shape ${stateOf(id)}${id === latest ? ' is-latest' : ''}${id === wrong ? ' is-wrong' : ''}${id === highlight ? ' is-highlight' : ''}`
+    hidden(id)
+      ? 'shape is-context'
+      : `shape ${stateOf(id)}${id === latest ? ' is-latest' : ''}${id === wrong ? ' is-wrong' : ''}${id === highlight ? ' is-highlight' : ''}`
   const pick = (id: string) => (onPick && stateOf(id) === 'is-open' ? () => onPick(id) : undefined)
 
   /** Context land, the place the set is about, then findable shapes, then dots in their own top layer so nothing paints over them. */
@@ -65,7 +72,7 @@ export function MapBoard({
       {context && onTop && <path className="shape is-context" d={context} />}
       <g>
         {shapes.map(({ id, ring }, i) =>
-          ring ? (
+          ring && !hidden(id) ? (
             <circle
               key={`ring-${id}-${i}`}
               cx={ring[0]}
@@ -80,7 +87,7 @@ export function MapBoard({
           ) : null,
         )}
         {shapes.map(({ id, marker }, i) =>
-          marker ? (
+          marker && !hidden(id) ? (
             <circle
               key={`${id}-${i}`}
               cx={marker[0]}
