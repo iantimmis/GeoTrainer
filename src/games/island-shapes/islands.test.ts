@@ -1,6 +1,8 @@
-import { expect, it } from 'vitest'
+import { beforeAll, expect, it } from 'vitest'
 import shapes from '../../data/island-shapes.json'
-import { islandShapeGames, islandSvg } from '.'
+import { ISLANDS, islandShapeGames, islandSvg, loadIslandShapes } from '.'
+
+beforeAll(loadIslandShapes)
 
 const drawings = shapes as Record<string, { w: number; h: number; d: string }>
 
@@ -13,6 +15,10 @@ it('draws the island countries people know', () => {
 it('turns a shape into an SVG picture', () => {
   expect(islandSvg('JPN')).toMatch(/^<svg[^>]*viewBox="[^"]+"[^>]*><path d="M/)
   expect(islandSvg('FRA')).toBe('')
+})
+
+it('lists exactly the island countries the data draws', () => {
+  expect([...ISLANDS].sort()).toEqual(Object.keys(drawings).sort())
 })
 
 it('asks for every drawn island country', () => {

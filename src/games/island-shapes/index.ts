@@ -1,8 +1,62 @@
 import { countries } from '../../data/countries'
-import shapes from '../../data/island-shapes.json'
 import type { GameDefinition } from '../../game/types'
 
-const drawings = shapes as Record<string, { w: number; h: number; d: string }>
+type Shapes = Record<string, { w: number; h: number; d: string }>
+
+/** The shapes load when the game opens, not with the home page. */
+let drawings: Shapes = {}
+let loading: Promise<void> | undefined
+export function loadIslandShapes(): Promise<void> {
+  loading ??= import('../../data/island-shapes.json').then(({ default: data }) => {
+    drawings = data as Shapes
+  })
+  return loading
+}
+
+/** The island countries with a drawn shape (a test checks this matches the data). */
+export const ISLANDS = [
+  'ATG',
+  'BHS',
+  'BHR',
+  'BRB',
+  'CPV',
+  'COM',
+  'CUB',
+  'CYP',
+  'DMA',
+  'DOM',
+  'FJI',
+  'GRD',
+  'HTI',
+  'ISL',
+  'IDN',
+  'IRL',
+  'JAM',
+  'JPN',
+  'MDG',
+  'MDV',
+  'MLT',
+  'MUS',
+  'FSM',
+  'NRU',
+  'NZL',
+  'PLW',
+  'PNG',
+  'PHL',
+  'KNA',
+  'LCA',
+  'VCT',
+  'WSM',
+  'STP',
+  'SGP',
+  'SLB',
+  'LKA',
+  'TWN',
+  'TLS',
+  'TTO',
+  'GBR',
+  'VUT',
+]
 
 const INK = '#5b8cff'
 
@@ -26,7 +80,7 @@ const shapeUrl = (id: string) => {
 const continentOf = new Map(countries.map((c) => [c.id, c.continent]))
 
 /** Island countries whose shape can be told apart; scattered ones (Kiribati, Seychelles) are left out. */
-const islands = countries.filter((c) => drawings[c.id])
+const islands = countries.filter((c) => ISLANDS.includes(c.id))
 
 export const islandShapeGames: GameDefinition[] = [
   {
@@ -35,6 +89,12 @@ export const islandShapeGames: GameDefinition[] = [
     group: 'Geography',
     noun: 'country',
     places: islands,
-    board: { kind: 'flags', item: 'shape', flagUrl: shapeUrl, region: (id) => continentOf.get(id) ?? '' },
+    board: {
+      kind: 'flags',
+      item: 'shape',
+      flagUrl: shapeUrl,
+      ready: loadIslandShapes,
+      region: (id) => continentOf.get(id) ?? '',
+    },
   },
 ]
