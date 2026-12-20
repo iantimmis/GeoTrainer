@@ -32,13 +32,6 @@
   color: var(--text-dim);
 }
 
-.hub-rank strong {
-  font-family: var(--font-clock);
-  font-size: 1.75rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--gold);
-}
 
 /* Trophy road */
 .road {
@@ -90,6 +83,18 @@
   color: var(--text-dim);
 }
 
+/* The end labels sit inside the road's ends instead of hanging past them. */
+.road-rank.is-first :is(.road-rank-name, .road-rank-at) {
+  left: 0;
+  transform: none;
+}
+
+.road-rank.is-last :is(.road-rank-name, .road-rank-at) {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+
 .road-rank.is-reached .road-rank-name {
   color: var(--gold);
 }
@@ -119,6 +124,11 @@
   gap: var(--space-7);
   padding: var(--space-5) 0 var(--space-6);
   border-bottom: 1px solid var(--rule-strong);
+}
+
+/* Before the first medal there's no Latest medals column; the intro takes the width. */
+.hub-intro.is-solo {
+  grid-template-columns: 1fr;
 }
 
 .intro-main {
@@ -182,11 +192,6 @@
 .latest-title {
   padding-bottom: var(--space-2);
   border-bottom: 1px solid var(--rule-strong);
-}
-
-.latest-empty {
-  padding-top: var(--space-3);
-  color: var(--text-faint);
 }
 
 .latest-list {
@@ -362,18 +367,20 @@
     padding: var(--space-5) var(--space-4) var(--space-7);
   }
 
-  .hub-rank span {
-    display: none;
+  .hub-rank {
+    font-size: 0.875rem;
   }
 
-  /* The road keeps only the first and last rank names on a phone. */
+  /*
+   * On a phone the road names only the rank you're at (the header names the next),
+   * and numbers only yours and the next, so nothing runs together.
+   */
   .road {
     margin: var(--space-6) var(--space-3);
   }
 
-  .road-rank:nth-child(3) .road-rank-name,
-  .road-rank:nth-child(4) .road-rank-name,
-  .road-rank:nth-child(5) .road-rank-name {
+  .road-rank:not(.is-current) .road-rank-name,
+  .road-rank:not(.is-current, .is-next) .road-rank-at {
     display: none;
   }
 

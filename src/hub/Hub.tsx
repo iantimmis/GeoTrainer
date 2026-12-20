@@ -113,11 +113,26 @@ function MedalBar({ medals }: { medals: ReadonlySet<Medal> }) {
 function TrophyRoad({ won, total }: { won: number; total: number }) {
   const ranks = ranksFor(total)
   const at = (n: number) => `${(n / total) * 100}%`
+  const current = [...ranks].reverse().find((r) => won >= r.at)
+  const next = ranks.find((r) => r.at > won)
   return (
     <div className="road" role="img" aria-label={`${won} of ${total} medals`}>
       <span className="road-fill" style={{ width: at(won) }} />
-      {ranks.map((r) => (
-        <span key={r.name} className={`road-rank${won >= r.at ? ' is-reached' : ''}`} style={{ left: at(r.at) }}>
+      {ranks.map((r, i) => (
+        <span
+          key={r.name}
+          className={[
+            'road-rank',
+            won >= r.at && 'is-reached',
+            r === current && 'is-current',
+            r === next && 'is-next',
+            i === 0 && 'is-first',
+            i === ranks.length - 1 && 'is-last',
+          ]
+            .filter(Boolean)
+            .join(' ')}
+          style={{ left: at(r.at) }}
+        >
           <span className="road-rank-name">{r.name}</span>
           <span className="road-rank-at tabular">{r.at}</span>
         </span>
@@ -129,26 +144,22 @@ function TrophyRoad({ won, total }: { won: number; total: number }) {
   )
 }
 
-function LatestMedals() {
-  const wins = recentWins(5)
+/** Your most recent medals; nothing at all until you've won one. */
+function LatestMedals({ wins }: { wins: ReturnType<typeof recentWins> }) {
   return (
     <aside className="latest">
       <h2 className="latest-title">Latest medals</h2>
-      {wins.length === 0 ? (
-        <p className="latest-empty">Medals you win show up here. Finish any game on Easy for your first bronze.</p>
-      ) : (
-        <ol className="latest-list">
-          {wins.map((w, i) => (
-            <li key={i}>
-              <MedalIcon medal={w.medal} won />
-              <span className="latest-what">
-                <strong>{MEDAL_NAME[w.medal]}</strong> {findGame(w.gameId)?.title ?? w.gameId}
-              </span>
-              <span className="latest-when">{when(w.at)}</span>
-            </li>
-          ))}
-        </ol>
-      )}
+      <ol className="latest-list">
+        {wins.map((w, i) => (
+          <li key={i}>
+            <MedalIcon medal={w.medal} won />
+            <span className="latest-what">
+              <strong>{MEDAL_NAME[w.medal]}</strong> {findGame(w.gameId)?.title ?? w.gameId}
+            </span>
+            <span className="latest-when">{when(w.at)}</span>
+          </li>
+        ))}
+      </ol>
     </aside>
   )
 }
@@ -175,6 +186,7 @@ function RandomGame() {
 /** The home page: an intro, your rank on the trophy road, your latest medals, and every game by genre. */
 export function Hub() {
   const list = rows()
+  const wins = recentWins(5)
   const total = list.length * MEDALS.length
   const won = list.reduce((n, r) => n + r.medals.size, 0)
   const ranks = ranksFor(total)
@@ -188,25 +200,23 @@ export function Hub() {
     <div className="hub">
       <header className="hub-top">
         <h1 className="wordmark">{SITE_NAME}</h1>
+        {/* The rank itself is named on the road below; the header says what's next. */}
         <p className="hub-rank">
-          <strong>{rank.name}</strong>
-          {next && (
-            <span>
-              {next.at - won} {next.at - won === 1 ? 'medal' : 'medals'} to {next.name}
-            </span>
-          )}
+          {next
+            ? `${next.at - won} ${next.at - won === 1 ? 'medal' : 'medals'} to ${next.name}`
+            : `${rank.name}, the top rank`}
         </p>
       </header>
 
       <TrophyRoad won={won} total={total} />
 
-      <section className="hub-intro">
+      <section className={`hub-intro${wins.length ? '' : ' is-solo'}`}>
         <div className="intro-main">
           <h2 className="intro-title">Train your memory.</h2>
           <p className="intro-sub">Trivia night starts here.</p>
           <RandomGame />
         </div>
-        <LatestMedals />
+        {wins.length > 0 && <LatestMedals wins={wins} />}
       </section>
 
       <main className="genres" id="games">
