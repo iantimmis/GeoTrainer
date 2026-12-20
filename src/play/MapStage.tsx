@@ -61,7 +61,7 @@ export function MapStage({ load, globe, blank = false, ...board }: Props) {
   const shown = (id: string) => found.has(id) || missed.has(id) || !!skipped?.has(id)
   const mapData = useMemo(
     () =>
-      map.value && blank
+      map.value && blank && !map.value.keepContext
         ? {
             ...map.value,
             context: undefined,
@@ -113,5 +113,7 @@ export function MapStage({ load, globe, blank = false, ...board }: Props) {
   if (showGlobe ? sphere.failed : map.failed)
     return <p className="map-status">The map didn’t load. Check your connection and reload the page.</p>
   if (showGlobe) return globeData ? <GlobeBoard globe={globeData} controls={controls} {...board} /> : null
-  return mapData ? <MapBoard map={mapData} controls={controls} {...board} /> : null
+  // A blank map that keeps its land hides unnamed places as plain land instead of leaving holes.
+  const conceal = blank && !!mapData?.keepContext
+  return mapData ? <MapBoard map={mapData} controls={controls} conceal={conceal} {...board} /> : null
 }
