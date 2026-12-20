@@ -238,6 +238,52 @@
 }
 
 /* Medals */
+/* Medals, folded: icons and progress in one line, the legend behind "How medals work". */
+.medal-details {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--rule);
+}
+
+.medal-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: 0.875rem;
+  color: var(--text-dim);
+  list-style: none;
+  cursor: pointer;
+}
+
+.medal-summary::-webkit-details-marker {
+  display: none;
+}
+
+.medal-summary-icons {
+  display: inline-flex;
+  gap: var(--space-1);
+}
+
+.medal-summary-how {
+  margin-left: auto;
+  color: var(--text-faint);
+  text-decoration: underline;
+  text-decoration-color: var(--rule-strong);
+  text-underline-offset: 3px;
+}
+
+.medal-summary:hover .medal-summary-how {
+  color: var(--text-dim);
+}
+
+.medal-details[open] .medal-summary-how {
+  text-decoration: none;
+}
+
+.medal-details .medal-legend {
+  border-top: 0;
+}
+
 .medal-legend {
   display: grid;
   grid-template-columns: repeat(4, 1fr);

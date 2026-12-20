@@ -109,6 +109,28 @@ function useChoices({ game, mode, level }: Props) {
   return { go, regions, family, pictures, offered, medals, medalStatus, regionOptions, modeOptions, levelOptions }
 }
 
+/**
+ * The medals in one line, your progress and a "How medals work" link that opens
+ * the full legend, so the rules don't push the game down the page.
+ */
+function MedalDetails({ game, medals, family }: { game: GameDefinition; medals: ReadonlySet<Medal>; family: boolean }) {
+  return (
+    <details className="medal-details">
+      <summary className="medal-summary">
+        <span className="medal-summary-icons" aria-hidden="true">
+          {KEYS.map(({ medal }) => (
+            <MedalIcon key={medal} medal={medal} won={medals.has(medal)} size="sm" />
+          ))}
+        </span>
+        <span className="medal-summary-count tabular">{medals.size} of 4 medals</span>
+        <span className="medal-summary-how">How medals work</span>
+      </summary>
+      <MedalLegend game={game} medals={medals} />
+      <WorldNote game={game} show={family} />
+    </details>
+  )
+}
+
 /** Each medal named, with how it is won or that it is. */
 function MedalLegend({ game, medals }: { game: GameDefinition; medals: ReadonlySet<Medal> }) {
   return (
@@ -195,8 +217,7 @@ function SentenceControls(props: Props) {
       <p className="choice-rules">
         {modes.find((m) => m.id === mode)?.blurb} {describeLevel(level, mode, pictures)}
       </p>
-      <MedalLegend game={game} medals={medals} />
-      <WorldNote game={game} show={family} />
+      <MedalDetails game={game} medals={medals} family={family} />
     </div>
   )
 }
