@@ -573,23 +573,24 @@
 
 @media (max-width: 52rem) {
   /*
-   * On a phone the panel stacks above the board: a compact header, then a
-   * live strip (clock, prompt, input) that sticks to the top while the board
-   * scrolls under it, so the prompt stays in view above the keyboard.
+   * On a phone: a compact header, then the board, with the live strip (clock,
+   * count, prompt, input) pinned to the bottom of the screen and riding up above
+   * the keyboard when it opens, so the board and the input are both in view.
    */
   .game {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       'head'
-      'live'
       'map'
       'missed'
       'splits';
     /* Spare height goes to the splits at the bottom, never as empty space around the board. */
-    grid-template-rows: auto auto auto auto 1fr;
+    grid-template-rows: auto auto auto 1fr;
     height: auto;
     min-height: 100dvh;
+    /* Room below everything for the pinned strip, so it never covers the last split. */
+    padding-bottom: var(--live-height, 8rem);
   }
 
   .run-panel {
@@ -608,26 +609,34 @@
   }
 
   .run-live {
-    grid-area: live;
-    position: sticky;
-    top: 0;
-    z-index: 2;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    transform: translateY(calc(-1 * var(--keyboard, 0px)));
+    z-index: 5;
+    max-height: 60svh;
+    overflow-y: auto;
+    border-top: 1px solid var(--rule-strong);
+    border-bottom: 0;
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
     column-gap: var(--space-4);
     padding: var(--space-3) var(--space-4);
-    box-shadow: 0 8px 16px -8px rgb(0 0 0 / 0.6);
+    /* Clear the home bar on phones that have one. */
+    padding-bottom: max(var(--space-3), env(safe-area-inset-bottom));
+    box-shadow: 0 -8px 16px -8px rgb(0 0 0 / 0.6);
   }
 
   .run-live > * {
     grid-column: 1 / -1;
   }
 
-  /* Clock and score share one row. */
+  /* Clock and score share one slim row. */
   .run-live > .run-clock {
     grid-column: 1;
-    font-size: 2.5rem;
+    font-size: 2rem;
   }
 
   .run-live > .run-meta {
