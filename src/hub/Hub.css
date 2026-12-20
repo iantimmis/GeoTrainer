@@ -126,6 +126,11 @@
   border-bottom: 1px solid var(--rule-strong);
 }
 
+/* Before the first medal there's no Latest medals column; the intro takes the width. */
+.hub-intro.is-solo {
+  grid-template-columns: 1fr;
+}
+
 .intro-main {
   display: flex;
   flex-direction: column;
@@ -187,11 +192,6 @@
 .latest-title {
   padding-bottom: var(--space-2);
   border-bottom: 1px solid var(--rule-strong);
-}
-
-.latest-empty {
-  padding-top: var(--space-3);
-  color: var(--text-faint);
 }
 
 .latest-list {

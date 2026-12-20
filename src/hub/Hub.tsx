@@ -144,26 +144,22 @@ function TrophyRoad({ won, total }: { won: number; total: number }) {
   )
 }
 
-function LatestMedals() {
-  const wins = recentWins(5)
+/** Your most recent medals; nothing at all until you've won one. */
+function LatestMedals({ wins }: { wins: ReturnType<typeof recentWins> }) {
   return (
     <aside className="latest">
       <h2 className="latest-title">Latest medals</h2>
-      {wins.length === 0 ? (
-        <p className="latest-empty">Medals you win show up here. Finish any game on Easy for your first bronze.</p>
-      ) : (
-        <ol className="latest-list">
-          {wins.map((w, i) => (
-            <li key={i}>
-              <MedalIcon medal={w.medal} won />
-              <span className="latest-what">
-                <strong>{MEDAL_NAME[w.medal]}</strong> {findGame(w.gameId)?.title ?? w.gameId}
-              </span>
-              <span className="latest-when">{when(w.at)}</span>
-            </li>
-          ))}
-        </ol>
-      )}
+      <ol className="latest-list">
+        {wins.map((w, i) => (
+          <li key={i}>
+            <MedalIcon medal={w.medal} won />
+            <span className="latest-what">
+              <strong>{MEDAL_NAME[w.medal]}</strong> {findGame(w.gameId)?.title ?? w.gameId}
+            </span>
+            <span className="latest-when">{when(w.at)}</span>
+          </li>
+        ))}
+      </ol>
     </aside>
   )
 }
@@ -190,6 +186,7 @@ function RandomGame() {
 /** The home page: an intro, your rank on the trophy road, your latest medals, and every game by genre. */
 export function Hub() {
   const list = rows()
+  const wins = recentWins(5)
   const total = list.length * MEDALS.length
   const won = list.reduce((n, r) => n + r.medals.size, 0)
   const ranks = ranksFor(total)
@@ -213,13 +210,13 @@ export function Hub() {
 
       <TrophyRoad won={won} total={total} />
 
-      <section className="hub-intro">
+      <section className={`hub-intro${wins.length ? '' : ' is-solo'}`}>
         <div className="intro-main">
           <h2 className="intro-title">Train your memory.</h2>
           <p className="intro-sub">Trivia night starts here.</p>
           <RandomGame />
         </div>
-        <LatestMedals />
+        {wins.length > 0 && <LatestMedals wins={wins} />}
       </section>
 
       <main className="genres" id="games">
