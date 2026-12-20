@@ -741,3 +741,9 @@
   display: flex;
   gap: var(--space-2);
 }
+
+/* Round games show a score in the clock's place: "7/10", the out-of part quieter. */
+.run-clock-of {
+  font-size: 0.5em;
+  color: var(--text-faint);
+}

@@ -4,7 +4,7 @@ import { describeLevel, levels, modes, modesFor, type Level, type Mode } from '.
 import { getRecord, type Medal } from '../game/records'
 import { goalOf, type GameDefinition } from '../game/types'
 import { isWhole, regionsOf, unitOf } from '../games'
-import { coverageFor, medalsFor } from '../games/medals'
+import { coverageFor, medalsFor, roundMedalHows } from '../games/medals'
 import { Dropdown, type DropdownOption } from './Dropdown'
 import { MedalIcon } from './MedalIcon'
 import './RunControls.css'
@@ -113,7 +113,15 @@ function useChoices({ game, mode, level }: Props) {
  * The medals in one line, your progress and a "How medals work" link that opens
  * the full legend, so the rules don't push the game down the page.
  */
-function MedalDetails({ game, medals, family }: { game: GameDefinition; medals: ReadonlySet<Medal>; family: boolean }) {
+export function MedalDetails({
+  game,
+  medals,
+  family = false,
+}: {
+  game: GameDefinition
+  medals: ReadonlySet<Medal>
+  family?: boolean
+}) {
   return (
     <details className="medal-details">
       <summary className="medal-summary">
@@ -133,9 +141,11 @@ function MedalDetails({ game, medals, family }: { game: GameDefinition; medals: 
 
 /** Each medal named, with how it is won or that it is. */
 function MedalLegend({ game, medals }: { game: GameDefinition; medals: ReadonlySet<Medal> }) {
+  const hows = roundMedalHows(game)
   return (
     <ul className="medal-legend" aria-label="Medals">
-      {KEYS.map(({ medal, name, how }) => {
+      {KEYS.map(({ medal, name, how: levelHow }) => {
+        const how = hows?.[medal] ?? levelHow
         const won = medals.has(medal)
         const cover = medal === 'star' ? undefined : coverageFor(game, medal)
         return (

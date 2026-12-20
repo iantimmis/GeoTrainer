@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { deal, marks, saveRound, sorted, sortRecord } from '../game/sort'
 import type { GameDefinition, SortItem } from '../game/types'
-import { BackLink } from './BackLink'
+import { RoundPanel } from './RoundPanel'
 import { SortMap } from './SortMap'
 import './GameScreen.css'
 import './RunControls.css'
@@ -100,53 +100,22 @@ export function SortScreen({ game }: { game: GameDefinition }) {
         </div>
       </section>
 
-      <aside className="run-panel">
-        <header className="run-head">
-          <BackLink />
-          <h1 className="run-title">{game.region?.family ?? game.title}</h1>
-          <p className="choice-rules">
-            Each {game.noun} comes up on its own. Lock it into a slot from {board.ends[0].toLowerCase()} to{' '}
-            {board.ends[1].toLowerCase()} before you see the next. Number keys work too.
-          </p>
-          <p className="choice-rules">
-            Medals: bronze for a round, silver for {Math.ceil(board.count * 0.7)} right, gold for a perfect round, and a
-            star for three.
-          </p>
-        </header>
-        <div className="run-live">
-          {done ? (
-            <div className="run-result" role="status">
-              <p className="sort-score tabular">
-                {score}
-                <span className="sort-score-of">/{hand.length}</span>
-              </p>
-              <p className="run-verdict">
-                {score === hand.length ? 'Perfect order.' : `${score} of ${hand.length} in the right place.`}
-              </p>
-              {newBest && <p className="run-moment-best">New best</p>}
-              <button type="button" className="run-button is-primary" onClick={again} autoFocus>
-                New round
-              </button>
-            </div>
-          ) : (
-            <div className="sort-current" aria-live="polite">
-              <p className="run-prompt-label">
-                Place {placed + 1} of {hand.length}
-              </p>
-              <p className="sort-current-name">
-                {current?.flag && <img className="sort-flag is-large" src={current.flag} alt="" />}
-                {current?.name}
-              </p>
-            </div>
-          )}
-          <div className="run-meta">
-            <span className="tabular">
-              {record.rounds === 0 ? 'No rounds yet' : `Best ${record.best}/${board.count}`}
-            </span>
-            <span className="tabular">{record.perfect > 0 && `${record.perfect} perfect`}</span>
-          </div>
-        </div>
-      </aside>
+      <RoundPanel
+        game={game}
+        rules={`Each ${game.noun} comes up on its own. Lock it into a slot from ${board.ends[0].toLowerCase()} to ${board.ends[1].toLowerCase()} before you see the next. Number keys work too.`}
+        score={score}
+        count={hand.length}
+        best={record}
+        result={
+          done
+            ? {
+                verdict: score === hand.length ? 'Perfect order.' : `${score} of ${hand.length} in the right place.`,
+                newBest,
+                again,
+              }
+            : undefined
+        }
+      />
     </div>
   )
 }

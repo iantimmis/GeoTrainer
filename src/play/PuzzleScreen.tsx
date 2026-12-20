@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { dealPuzzles, isRight } from '../game/puzzles'
 import { saveRound, sortRecord } from '../game/sort'
 import type { GameDefinition } from '../game/types'
-import { BackLink } from './BackLink'
+import { RoundPanel } from './RoundPanel'
 import { PuzzleFigure } from './PuzzleFigure'
 import './GameScreen.css'
 import './RunControls.css'
@@ -84,10 +84,6 @@ export function PuzzleScreen({ game }: { game: GameDefinition }) {
             <p className="run-verdict">
               {score === deck.length ? 'Every one right.' : `${score} of ${deck.length} right.`}
             </p>
-            {before !== undefined && score > before.best && <p className="run-moment-best">New best</p>}
-            <button type="button" className="run-button is-primary" onClick={again} autoFocus>
-              New round
-            </button>
           </div>
         ) : (
           <div className={`puzzle-card is-${state}`}>
@@ -126,31 +122,22 @@ export function PuzzleScreen({ game }: { game: GameDefinition }) {
         )}
       </section>
 
-      <aside className="run-panel">
-        <header className="run-head">
-          <BackLink />
-          <h1 className="run-title">{game.region?.family ?? game.title}</h1>
-          <p className="choice-rules">
-            {board.count} puzzles a round, from a bank of {board.puzzles.length}. Two tries each, then the working.
-          </p>
-          <p className="choice-rules">
-            Medals: bronze for a round, silver for {Math.ceil(board.count * 0.7)} right, gold for a perfect round, and a
-            star for three.
-          </p>
-        </header>
-        <div className="run-live">
-          <p className="sort-score tabular">
-            {score}
-            <span className="sort-score-of">/{deck.length}</span>
-          </p>
-          <div className="run-meta">
-            <span className="tabular">
-              {record.rounds === 0 ? 'No rounds yet' : `Best ${record.best}/${board.count}`}
-            </span>
-            <span className="tabular">{record.perfect > 0 && `${record.perfect} perfect`}</span>
-          </div>
-        </div>
-      </aside>
+      <RoundPanel
+        game={game}
+        rules={`${board.count} puzzles a round, from a bank of ${board.puzzles.length}. Type an answer and you get two tries, then the working.`}
+        score={score}
+        count={deck.length}
+        best={record}
+        result={
+          done
+            ? {
+                verdict: score === deck.length ? 'Every one right.' : `${score} of ${deck.length} right.`,
+                newBest: before !== undefined && score > before.best,
+                again,
+              }
+            : undefined
+        }
+      />
     </div>
   )
 }
