@@ -20,9 +20,9 @@ interface Props {
 const MEDAL_OF: Record<Level, string> = { easy: 'Bronze', normal: 'Silver', hard: 'Gold' }
 
 const MODE_VERB: Record<Mode, string> = {
-  type: 'typing names',
-  click: 'clicking places',
-  drag: 'dragging names',
+  type: 'typing',
+  click: 'clicking',
+  drag: 'dragging',
   choice: 'picking from four',
   outline: 'naming outlines',
   recall: 'memory alone',
