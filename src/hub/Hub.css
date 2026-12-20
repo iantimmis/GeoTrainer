@@ -371,12 +371,16 @@
     font-size: 0.875rem;
   }
 
-  /* On a phone the road names only the rank you're at and the next one. */
+  /*
+   * On a phone the road names only the rank you're at (the header names the next),
+   * and numbers only yours and the next, so nothing runs together.
+   */
   .road {
     margin: var(--space-6) var(--space-3);
   }
 
-  .road-rank:not(.is-current, .is-next) :is(.road-rank-name, .road-rank-at) {
+  .road-rank:not(.is-current) .road-rank-name,
+  .road-rank:not(.is-current, .is-next) .road-rank-at {
     display: none;
   }
 
