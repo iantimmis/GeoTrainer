@@ -150,9 +150,9 @@ function SentenceControls(props: Props) {
   const region =
     game.region?.phrase ??
     (game.region?.label === 'World'
-      ? 'the world'
+      ? `every ${game.noun} in the world`
       : game.region?.label === 'All'
-        ? 'all of them'
+        ? `every ${game.noun}`
         : spelled(game.region?.label ?? ''))
   return (
     <div className="run-controls">
