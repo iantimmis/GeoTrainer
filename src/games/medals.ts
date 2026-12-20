@@ -33,6 +33,31 @@ const own = (g: GameDefinition) =>
       ? tuningMedals(g, g.board.count)
       : medalsOf(g.id, g.places.length)
 
+/**
+ * How each medal is won in a round-based game, which has its own rules; undefined
+ * for ordinary games, whose medals are for finishing each level.
+ */
+export function roundMedalHows(game: GameDefinition): Record<Medal, string> | undefined {
+  const b = game.board
+  if (b.kind === 'tuning') {
+    const need = Math.ceil(b.count * 0.7)
+    return {
+      easy: `${need} right on Easy`,
+      normal: `${need} right on Normal`,
+      hard: `${need} right on Hard`,
+      star: 'A perfect round on Hard',
+    }
+  }
+  if (b.kind === 'sort' || b.kind === 'puzzles')
+    return {
+      easy: 'Finish a round',
+      normal: `${Math.ceil(b.count * 0.7)} right in a round`,
+      hard: 'A perfect round',
+      star: 'Three perfect rounds',
+    }
+  return undefined
+}
+
 /** A family's World game and its continents, or nothing for a game on its own. */
 function familyOf(game: GameDefinition) {
   const regions = regionsOf(game)
