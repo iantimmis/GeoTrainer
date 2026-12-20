@@ -188,13 +188,11 @@ export function Hub() {
     <div className="hub">
       <header className="hub-top">
         <h1 className="wordmark">{SITE_NAME}</h1>
+        {/* The rank itself is named on the road below; the header says what's next. */}
         <p className="hub-rank">
-          <strong>{rank.name}</strong>
-          {next && (
-            <span>
-              {next.at - won} {next.at - won === 1 ? 'medal' : 'medals'} to {next.name}
-            </span>
-          )}
+          {next
+            ? `${next.at - won} ${next.at - won === 1 ? 'medal' : 'medals'} to ${next.name}`
+            : `${rank.name}, the top rank`}
         </p>
       </header>
 

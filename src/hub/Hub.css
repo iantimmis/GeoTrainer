@@ -32,13 +32,6 @@
   color: var(--text-dim);
 }
 
-.hub-rank strong {
-  font-family: var(--font-clock);
-  font-size: 1.75rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--gold);
-}
 
 /* Trophy road */
 .road {
@@ -362,8 +355,8 @@
     padding: var(--space-5) var(--space-4) var(--space-7);
   }
 
-  .hub-rank span {
-    display: none;
+  .hub-rank {
+    font-size: 0.875rem;
   }
 
   /* The road keeps only the first and last rank names on a phone. */
