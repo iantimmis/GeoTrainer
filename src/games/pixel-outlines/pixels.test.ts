@@ -1,7 +1,9 @@
-import { expect, it } from 'vitest'
+import { beforeAll, expect, it } from 'vitest'
 import { countries } from '../../data/countries'
 import pixels from '../../data/pixel-outlines.json'
-import { pixelOutlineGames, pixelSvg } from '.'
+import { loadPixels, NO_PIXELS, pixelOutlineGames, pixelSvg } from '.'
+
+beforeAll(loadPixels)
 
 const grids = pixels as Record<string, { w: number; h: number; rows: string[] }>
 
@@ -18,6 +20,15 @@ it('turns a grid into an SVG of runs of pixels', () => {
   expect(svg).toMatch(/^<svg[^>]*viewBox=/)
   expect(svg.match(/<rect/g)?.length).toBeGreaterThan(5)
   expect(pixelSvg('nowhere')).toBe('')
+})
+
+it('lists exactly the countries the data leaves out', () => {
+  expect(
+    countries
+      .filter((c) => !grids[c.id])
+      .map((c) => c.id)
+      .sort(),
+  ).toEqual([...NO_PIXELS].sort())
 })
 
 it('asks only for countries that have an outline', () => {
