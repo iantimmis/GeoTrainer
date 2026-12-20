@@ -296,7 +296,7 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
       <aside className="run-panel">
         <header className="run-head">
           <BackLink />
-          <h1 className="run-title">{game.title}</h1>
+          <h1 className="run-title">{game.region?.family ?? game.title}</h1>
           {position && (
             <p className="run-tour tabular">
               {capitalized(game.region?.unit ?? game.noun)} {position.at} of {position.of}

@@ -206,10 +206,10 @@ export function TuningScreen({ game }: { game: GameDefinition }) {
       <aside className="run-panel">
         <header className="run-head">
           <BackLink />
-          <h1 className="run-title">{game.title}</h1>
+          <h1 className="run-title">{game.region?.family ?? game.title}</h1>
           <p className="choice-rules">
-            Four players, one note, one of them {CENTS[level]} cents off. {count} groups a round. Space plays, A to D
-            picks.
+            Four players play the same note, and one of them is {CENTS[level]} cents out of tune. Listen, then pick the
+            odd one out. A round has {count} groups. Press Space to play, and A to D to pick.
           </p>
           <div className="tuning-levels" role="group" aria-label="Difficulty">
             {levels.map((l) => (

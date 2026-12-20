@@ -20,9 +20,9 @@ interface Props {
 const MEDAL_OF: Record<Level, string> = { easy: 'Bronze', normal: 'Silver', hard: 'Gold' }
 
 const MODE_VERB: Record<Mode, string> = {
-  type: 'typing names',
-  click: 'clicking places',
-  drag: 'dragging names',
+  type: 'typing',
+  click: 'clicking',
+  drag: 'dragging',
   choice: 'picking from four',
   outline: 'naming outlines',
   recall: 'memory alone',
@@ -33,7 +33,7 @@ const KEYS: { medal: Medal; name: string; how: string }[] = [
   { medal: 'easy', name: 'Bronze', how: 'Finish on Easy' },
   { medal: 'normal', name: 'Silver', how: 'Finish on Normal' },
   { medal: 'hard', name: 'Gold', how: 'Finish on Hard' },
-  { medal: 'star', name: 'Star', how: 'No wrong picks' },
+  { medal: 'star', name: 'Star', how: 'No misses' },
 ]
 
 /** "N. America" reads as "North America" in a sentence. */
@@ -150,9 +150,9 @@ function SentenceControls(props: Props) {
   const region =
     game.region?.phrase ??
     (game.region?.label === 'World'
-      ? 'the world'
+      ? `every ${game.noun} in the world`
       : game.region?.label === 'All'
-        ? 'all of them'
+        ? `every ${game.noun}`
         : spelled(game.region?.label ?? ''))
   return (
     <div className="run-controls">

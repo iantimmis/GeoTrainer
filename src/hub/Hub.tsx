@@ -24,7 +24,7 @@ const MEDAL_KEYS: { medal: Medal; name: string; how: string }[] = [
   { medal: 'easy', name: 'Bronze', how: 'Finish on Easy' },
   { medal: 'normal', name: 'Silver', how: 'Finish on Normal' },
   { medal: 'hard', name: 'Gold', how: 'Finish on Hard' },
-  { medal: 'star', name: 'Star', how: 'Finish with no wrong picks' },
+  { medal: 'star', name: 'Star', how: 'Finish with no misses' },
 ]
 const MEDAL_NAME = Object.fromEntries(MEDAL_KEYS.map((k) => [k.medal, k.name])) as Record<Medal, string>
 

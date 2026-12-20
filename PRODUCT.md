@@ -18,7 +18,7 @@ People who want to learn world geography by recall: name every US state, every c
 
 ## Product Purpose
 
-MemTrainer (formerly GeoTrainer) is a collection of recall games, shelved by genre: Geography, History, Science, Human body and Pop culture. Each game gives a fixed set (the 50 states, the countries of Africa, the periodic table) and the player proves they know all of it. Success is the player going from partial recall to a clean, fast, complete run.
+MemTrainer is a collection of recall games, shelved by genre: Geography, History, Science, Math, Music, Human body and Pop culture. Each game gives a fixed set (the 50 states, the countries of Africa, the periodic table) and the player proves they know all of it. Success is the player going from partial recall to a clean, fast, complete run.
 
 ## Positioning
 
