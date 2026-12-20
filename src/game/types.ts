@@ -93,8 +93,13 @@ export interface GameDefinition {
   /** What the input asks for, e.g. "state" → "Type a state". */
   noun: string
   places: Place[]
+  /** Name this many of the places, any of them, rather than all; e.g. 5 countries starting with B. */
+  goal?: number
   board: Board
 }
+
+/** How many names finish a run: the game's goal, or every place. */
+export const goalOf = (game: GameDefinition) => Math.min(game.goal ?? game.places.length, game.places.length)
 
 /** A simple line drawing for a puzzle, in a box `size` units across: shapes, then labels on top. */
 export interface Figure {

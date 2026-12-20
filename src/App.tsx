@@ -3,6 +3,7 @@ import { useRoute } from './app/router'
 import { modesFor } from './game/modes'
 import { lastPlayed } from './game/records'
 import { findGame } from './games'
+import { goalOf } from './game/types'
 import { Hub } from './hub/Hub'
 import { GameScreen } from './play/GameScreen'
 import { SortScreen } from './play/SortScreen'
@@ -23,7 +24,7 @@ export default function App() {
   if (game.board.kind === 'puzzles') return <PuzzleScreen key={game.id} game={game} />
   if (game.board.kind === 'tuning') return <TuningScreen key={game.id} game={game} />
   // A bare game link opens in the mode and level last played, or the game's first mode (usually Type) on Easy.
-  const last = lastPlayed(game.id, game.places.length)
+  const last = lastPlayed(game.id, goalOf(game))
   const offered = modesFor(game.board)
   const wanted = route.mode ?? last?.mode ?? offered[0]
   const mode = offered.includes(wanted) ? wanted : offered[0]

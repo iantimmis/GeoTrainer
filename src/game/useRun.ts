@@ -4,7 +4,7 @@ import type { Level, Mode } from './modes'
 import { rulesFor } from './modes'
 import { awardMedals, getRecord, isBetter, recordRun, type Medal, type RunRecord } from './records'
 import { elapsed, initialRun, isOver, runReducer, type RunState } from './run'
-import type { GameDefinition } from './types'
+import { goalOf, type GameDefinition } from './types'
 
 /** How long an answer that begins a longer name waits before it locks in. */
 const PREFIX_HOLD_MS = 700
@@ -18,7 +18,7 @@ interface Options {
 
 /** Drives one run of a game: answers, wrong tries, the clock and records. */
 export function useRun(game: GameDefinition, { mode, level, pickTarget }: Options) {
-  const total = game.places.length
+  const total = goalOf(game)
   const rules = useMemo(() => rulesFor(level, total, mode), [level, total, mode])
   const index = useMemo(() => buildAnswerIndex(game.places), [game])
   const [run, dispatch] = useReducer(runReducer, total, initialRun)
