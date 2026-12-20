@@ -114,8 +114,10 @@ export function useRun(game: GameDefinition, { mode, level, pickTarget }: Option
   useEffect(() => clearHold, [])
 
   const result: RunRecord | undefined = finished ? { correct: found.size, total, ms: elapsed(run, 0) } : undefined
-  const newBest = result !== undefined && result.correct > 0 && isBetter(result, bestBefore)
-  const best = newBest ? result : bestBefore
+  const better = result !== undefined && result.correct > 0 && isBetter(result, bestBefore)
+  const best = better ? result : bestBefore
+  // A first run cut short (given up or out of time) still sets the record, but isn't cheered as a best.
+  const newBest = better && (run.status === 'complete' || bestBefore !== undefined)
 
   const correct = result?.correct
   const ms = result?.ms
