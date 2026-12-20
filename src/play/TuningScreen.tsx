@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
-import { levels, type Level } from '../game/modes'
+import type { Level } from '../game/modes'
 import { saveRound, sortRecord } from '../game/sort'
 import { CENTS, describeOff, makeQuestion, PLAYERS, pitchOf, type TuningQuestion } from '../game/tuning'
 import type { GameDefinition } from '../game/types'
-import { BackLink } from './BackLink'
+import { RoundPanel } from './RoundPanel'
 import { audio, playNote } from './violin'
 import './GameScreen.css'
 import './RunControls.css'
 import './SortScreen.css'
-import './MapBoard.css'
 import './PuzzleScreen.css'
 import './TuningScreen.css'
 
@@ -137,10 +136,6 @@ export function TuningScreen({ game }: { game: GameDefinition }) {
               <span className="sort-score-of">/{count}</span>
             </p>
             <p className="run-verdict">{score === count ? 'A perfect ear.' : `${score} of ${count} found.`}</p>
-            {before !== undefined && score > before.best && <p className="run-moment-best">New best</p>}
-            <button type="button" className="run-button is-primary" onClick={() => restart()} autoFocus>
-              New round
-            </button>
           </div>
         ) : (
           <div className="tuning-card">
@@ -203,42 +198,27 @@ export function TuningScreen({ game }: { game: GameDefinition }) {
         )}
       </section>
 
-      <aside className="run-panel">
-        <header className="run-head">
-          <BackLink />
-          <h1 className="run-title">{game.region?.family ?? game.title}</h1>
-          <p className="choice-rules">
-            Four players play the same note, and one of them is {CENTS[level]} cents out of tune. Listen, then pick the
-            odd one out. A round has {count} groups. Press Space to play, and A to D to pick.
-          </p>
-          <div className="tuning-levels" role="group" aria-label="Difficulty">
-            {levels.map((l) => (
-              <button
-                key={l.id}
-                type="button"
-                className="map-view-button"
-                aria-pressed={level === l.id}
-                onClick={() => restart(l.id)}
-              >
-                {l.label} {CENTS[l.id]}¢
-              </button>
-            ))}
-          </div>
-          <p className="choice-rules">
-            Medals: {Math.ceil(count * 0.7)} right on Easy, Normal and Hard, and a star for a perfect round on Hard.
-          </p>
-        </header>
-        <div className="run-live">
-          <p className="sort-score tabular">
-            {score}
-            <span className="sort-score-of">/{count}</span>
-          </p>
-          <div className="run-meta">
-            <span className="tabular">{record.rounds === 0 ? 'No rounds yet' : `Best ${record.best}/${count}`}</span>
-            <span className="tabular">{record.perfect > 0 && `${record.perfect} perfect`}</span>
-          </div>
-        </div>
-      </aside>
+      <RoundPanel
+        game={game}
+        level={{
+          value: level,
+          describe: (l) => `One player is ${CENTS[l]} cents out of tune.`,
+          onChange: (l) => restart(l),
+        }}
+        rules={`Four players play the same note, and one of them is out of tune. Listen, then pick the odd one out. A round has ${count} groups. Press Space to play, and A to D to pick.`}
+        score={score}
+        count={count}
+        best={record}
+        result={
+          done
+            ? {
+                verdict: score === count ? 'A perfect ear.' : `${score} of ${count} found.`,
+                newBest: before !== undefined && score > before.best,
+                again: () => restart(),
+              }
+            : undefined
+        }
+      />
     </div>
   )
 }
