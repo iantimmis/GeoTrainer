@@ -33,7 +33,7 @@ const KEYS: { medal: Medal; name: string; how: string }[] = [
   { medal: 'easy', name: 'Bronze', how: 'Finish on Easy' },
   { medal: 'normal', name: 'Silver', how: 'Finish on Normal' },
   { medal: 'hard', name: 'Gold', how: 'Finish on Hard' },
-  { medal: 'star', name: 'Star', how: 'No wrong picks' },
+  { medal: 'star', name: 'Star', how: 'No misses' },
 ]
 
 /** "N. America" reads as "North America" in a sentence. */
