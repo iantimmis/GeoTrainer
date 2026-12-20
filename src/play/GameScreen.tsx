@@ -44,6 +44,17 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
     if (game.region) rememberRegion(game.region.family, game.id)
   }, [game])
   const isFlags = game.board.kind === 'flags'
+  // Some picture walls draw from data that loads on demand; the page waits for it.
+  const prepare = game.board.kind === 'flags' ? game.board.ready : undefined
+  const [prepared, setPrepared] = useState(!prepare)
+  useEffect(() => {
+    if (!prepare) return
+    let live = true
+    prepare().then(() => live && setPrepared(true))
+    return () => {
+      live = false
+    }
+  }, [prepare])
   // What each picture on a flag wall is called: a flag, or an outline.
   const flagItem = (game.board.kind === 'flags' && game.board.item) || 'flag'
   const isClick = mode === 'click'
@@ -192,6 +203,8 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
 
   // Drag mode offers a handful of names at a time, refilling as they are placed.
   const chips = isDrag ? order.filter((p) => !found.has(p.id) && !run.forfeited.includes(p.id)).slice(0, 6) : []
+
+  if (!prepared) return null
 
   return (
     <div
