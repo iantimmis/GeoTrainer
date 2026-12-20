@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { formatTime } from '../game/time'
 import type { Level, Mode } from '../game/modes'
 import { goalOf, type GameDefinition } from '../game/types'
@@ -19,6 +19,7 @@ import { RecallBoard } from './RecallBoard'
 import { useOutlines } from './useOutlines'
 import { SplitName } from './SplitName'
 import { TableBoard } from './TableBoard'
+import { useKeyboardInset } from './useKeyboardInset'
 import { advanceTour, tourPosition } from '../game/tour'
 import { hrefFor } from '../app/router'
 import { regionsOf } from '../games'
@@ -87,6 +88,17 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
   const clock = useClock(run, rules.timeLimitMs, timeUp)
   const remaining = rules.timeLimitMs === undefined ? undefined : Math.max(0, rules.timeLimitMs - clock)
   const input = useRef<HTMLInputElement>(null)
+  // On a phone the live strip is pinned over the bottom of the page: the page keeps room for it below the board.
+  const live = useRef<HTMLDivElement>(null)
+  const [liveHeight, setLiveHeight] = useState(0)
+  useEffect(() => {
+    const el = live.current
+    if (!el) return
+    const observer = new ResizeObserver(() => setLiveHeight(el.offsetHeight))
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+  useKeyboardInset()
 
   // Multiple choice: four names for the flag on screen, and the ones already ruled out for it.
   const region =
@@ -182,7 +194,10 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
   const chips = isDrag ? order.filter((p) => !found.has(p.id) && !run.forfeited.includes(p.id)).slice(0, 6) : []
 
   return (
-    <div className={`game game-${run.status} game-mode-${mode}`}>
+    <div
+      className={`game game-${run.status} game-mode-${mode}`}
+      style={{ '--live-height': `${liveHeight}px` } as CSSProperties}
+    >
       <section className={`game-board is-${isRecall ? 'recall' : game.board.kind}`} aria-label="Board">
         {isOutline && !finished && (
           <div className="outline-stage">
@@ -305,7 +320,7 @@ export function GameScreen({ game, mode, level }: { game: GameDefinition; mode: 
           <RunControls key={newMedals.join()} game={game} mode={mode} level={level} locked={run.status === 'running'} />
         </header>
 
-        <div className="run-live">
+        <div className="run-live" ref={live}>
           <p className={`run-clock tabular${remaining !== undefined ? ' is-countdown' : ''}`} aria-live="off">
             {formatTime(remaining ?? clock)}
           </p>
