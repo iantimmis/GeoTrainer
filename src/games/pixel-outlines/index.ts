@@ -1,10 +1,21 @@
 import { countries } from '../../data/countries'
-import pixels from '../../data/pixel-outlines.json'
 import type { Continent } from '../../data/types'
 import type { GameDefinition } from '../../game/types'
 
 type Pixels = Record<string, { w: number; h: number; rows: string[] }>
-const grids = pixels as Pixels
+
+/** The grids load when a pixel game opens, not with the home page. */
+let grids: Pixels = {}
+let loading: Promise<void> | undefined
+export function loadPixels(): Promise<void> {
+  loading ??= import('../../data/pixel-outlines.json').then(({ default: data }) => {
+    grids = data as Pixels
+  })
+  return loading
+}
+
+/** Countries too scattered to draw in pixels; every other country has a grid (a test checks this). */
+export const NO_PIXELS = ['KIR', 'MHL', 'TUV']
 
 /** One colour, bright enough to read on the dark board, like the blocky maps of old games. */
 const INK = '#5b8cff'
@@ -35,11 +46,12 @@ const board = {
   kind: 'flags' as const,
   item: 'outline',
   flagUrl: pixelUrl,
+  ready: loadPixels,
   region: (id: string) => continentOf.get(id) ?? '',
 }
 
 /** Countries with a readable pixel outline; scattered atolls (Tuvalu, Kiribati) have none. */
-const drawn = countries.filter((c) => grids[c.id])
+const drawn = countries.filter((c) => !NO_PIXELS.includes(c.id))
 
 const continents: { id: string; continent: Continent; label: string }[] = [
   { id: 'africa', continent: 'Africa', label: 'Africa' },

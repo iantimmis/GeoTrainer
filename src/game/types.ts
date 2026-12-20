@@ -168,6 +168,8 @@ export type Board =
   | {
       kind: 'flags'
       flagUrl: (id: string) => string
+      /** Loads what flagUrl draws from, for pictures built from data too big for the first page load. */
+      ready?: () => Promise<void>
       /** What each picture is called, e.g. "outline"; "flag" unless given. */
       item?: string
       /** Which region a flag belongs to; multiple choice prefers wrong answers from the same one. */
