@@ -1,5 +1,4 @@
 import type { GameDefinition, ModelData, Place } from '../../game/types'
-import { buildBrain, SHELL } from './anatomy'
 
 export const brainPlaces: Place[] = [
   { id: 'frontal-lobe', name: 'Frontal lobe' },
@@ -30,20 +29,14 @@ export const brainPlaces: Place[] = [
 
 let built: Promise<ModelData> | undefined
 
-/** Builds the model the first time it is asked for, after the screen has had a chance to draw. */
+/** Loads the modelling code and builds the model the first time it is asked for. */
 export function loadBrainModel(): Promise<ModelData> {
-  built ??= new Promise((resolve) =>
-    setTimeout(
-      () =>
-        resolve({
-          parts: buildBrain(),
-          shell: SHELL,
-          // From the front left and a little above, the way anatomy books show it.
-          camera: { yaw: -0.95, pitch: 0.28, distance: 3.9, target: [0, -0.16, -0.03] },
-        }),
-      0,
-    ),
-  )
+  built ??= import('./anatomy').then(({ buildBrain, SHELL }) => ({
+    parts: buildBrain(),
+    shell: SHELL,
+    // From the front left and a little above, the way anatomy books show it.
+    camera: { yaw: -0.95, pitch: 0.28, distance: 3.9, target: [0, -0.16, -0.03] },
+  }))
   return built
 }
 
