@@ -218,27 +218,53 @@
   color: var(--text-faint);
 }
 
-/* Genre columns */
+/* Genres: one full-width row each, games in a grid. */
 .genres {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  align-items: start;
   gap: var(--space-5);
   margin-top: var(--space-6);
   scroll-margin-top: var(--space-5);
 }
 
-.genre-column {
-  display: grid;
-  gap: var(--space-3);
-  min-width: 0;
+.hub-search-input {
+  width: min(100%, 24rem);
+  min-height: 2.75rem;
+  padding: 0 var(--space-4);
+  font: inherit;
+  /* 16px or more stops iOS zooming the page when the field takes focus. */
+  font-size: 1rem;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+}
+
+.hub-search-input::placeholder {
+  color: var(--text-faint);
+}
+
+.hub-search-input:focus {
+  outline: none;
+  border-color: var(--focus);
+}
+
+.hub-search-empty {
+  color: var(--text-dim);
 }
 
 .genre {
-  padding: var(--space-4) var(--space-3) var(--space-2);
+  padding: var(--space-4) var(--space-4) var(--space-5);
   background: color-mix(in oklab, var(--genre) 7%, var(--panel));
   border: 1px solid color-mix(in oklab, var(--genre), transparent 70%);
   border-radius: 8px;
+}
+
+.genre-head {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: var(--space-4);
+  margin-bottom: var(--space-3);
 }
 
 .genre-title {
@@ -260,7 +286,16 @@
   border-radius: 6px;
 }
 
+.genre-meta {
+  justify-self: end;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--text-faint);
+}
+
 .genre-bar {
+  grid-column: 1 / -1;
   height: 6px;
   margin-top: var(--space-2);
   background: var(--rule);
@@ -274,32 +309,52 @@
   border-radius: 1px;
 }
 
-.genre-meta {
-  margin: var(--space-1) 0 var(--space-3);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  text-transform: none;
-  color: var(--text-faint);
+.shelf + .shelf {
+  margin-top: var(--space-4);
 }
 
-.genre-list {
+.shelf-title {
+  margin-bottom: var(--space-2);
+  font-family: var(--font-clock);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--genre);
+}
+
+.genre-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: var(--space-2);
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
 .genre-game {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 2px;
-  margin: 0 calc(-1 * var(--space-2));
-  padding: var(--space-3) var(--space-2);
-  border-top: 1px solid color-mix(in oklab, var(--genre), transparent 82%);
-  transition: background-color 180ms var(--ease-out);
+  height: 100%;
+  padding: var(--space-3);
+  background: color-mix(in oklab, var(--panel), transparent 30%);
+  border: 1px solid color-mix(in oklab, var(--genre), transparent 82%);
+  border-radius: 5px;
+  transition:
+    background-color 180ms var(--ease-out),
+    border-color 180ms var(--ease-out);
 }
 
 .genre-game:hover {
   background: color-mix(in oklab, var(--genre), transparent 88%);
+  border-color: color-mix(in oklab, var(--genre), transparent 50%);
+}
+
+/* The medal bar sits at the foot of every card, so a row of cards lines up. */
+.genre-game .medal-bar {
+  margin-top: auto;
+  padding-top: var(--space-2);
 }
 
 .genre-name {
@@ -357,9 +412,6 @@
     gap: var(--space-5);
   }
 
-  .genres {
-    grid-template-columns: repeat(3, 1fr);
-  }
 }
 
 @media (max-width: 40rem) {
@@ -384,8 +436,20 @@
     display: none;
   }
 
-  .genres {
-    grid-template-columns: 1fr;
-    gap: var(--space-6);
+  /* On a phone two games sit side by side, so a genre isn't one long list. */
+  .genre {
+    padding: var(--space-3) var(--space-3) var(--space-4);
+  }
+
+  .genre-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .genre-game {
+    padding: var(--space-2);
+  }
+
+  .genre-name {
+    font-size: 1rem;
   }
 }

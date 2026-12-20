@@ -1,6 +1,8 @@
+import { useState } from 'react'
 import { SITE_NAME } from '../app/brand'
 import { hrefFor } from '../app/router'
 import { lastPlayed, lastRegion, MEDALS, recentWins, type Medal } from '../game/records'
+import { normalize } from '../game/normalize'
 import { goalOf, type GameDefinition } from '../game/types'
 import { currentInTour } from '../game/tour'
 import { findGame, games, groups, isWhole, regionsOf, unitOf } from '../games'
@@ -9,7 +11,7 @@ import { MedalIcon } from '../play/MedalIcon'
 import { RecordBadge } from '../play/RecordBadge'
 import { GenreIcon } from './GenreIcon'
 import { genreAccent } from './genres'
-import { useColumnCount } from './useColumnCount'
+import { subShelves } from './shelves'
 import './Hub.css'
 
 /** Nouns whose plural isn't just an added s. */
@@ -29,6 +31,8 @@ const MEDAL_KEYS: { medal: Medal; name: string; how: string }[] = [
 const MEDAL_NAME = Object.fromEntries(MEDAL_KEYS.map((k) => [k.medal, k.name])) as Record<Medal, string>
 
 interface Row {
+  /** The family name, or the game id for a game on its own: what sub-shelves list. */
+  key: string
   /** The game the row opens: a family opens the region last played, or the World. */
   game: GameDefinition
   title: string
@@ -58,6 +62,7 @@ function rows(): Row[] {
     const opens = family ? (regions.find((g) => g.id === (tour ?? lastRegion(family))) ?? world) : game
     const last = lastPlayed(opens.id, goalOf(opens))?.record
     out.push({
+      key: family ?? game.id,
       game: opens,
       title: family ?? game.title,
       group: game.group,
@@ -192,8 +197,13 @@ export function Hub() {
   const ranks = ranksFor(total)
   const rank = [...ranks].reverse().find((r) => won >= r.at)!
   const next = ranks.find((r) => r.at > won)
+  const [query, setQuery] = useState('')
+  const wanted = normalize(query)
   const shelves = groups
-    .map((group) => ({ group, list: list.filter((r) => r.group === group) }))
+    .map((group) => ({
+      group,
+      list: list.filter((r) => r.group === group && (!wanted || normalize(`${r.title} ${r.group}`).includes(wanted))),
+    }))
     .filter((s) => s.list.length)
 
   return (
@@ -220,67 +230,71 @@ export function Hub() {
       </section>
 
       <main className="genres" id="games">
-        <GenreColumns shelves={shelves} />
+        <div className="hub-search">
+          <input
+            type="search"
+            className="hub-search-input"
+            placeholder={`Search ${list.length} games`}
+            aria-label="Search games"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </div>
+        {shelves.length === 0 && <p className="hub-search-empty">No game matches “{query}”.</p>}
+        {shelves.map((shelf) => (
+          <GenreRow key={shelf.group} {...shelf} />
+        ))}
       </main>
     </div>
   )
 }
 
-/** One genre: its name, its medal progress and every game in it. */
-function GenrePanel({ group, list }: { group: string; list: Row[] }) {
+/** One game's card: its name, size, best run and medals. */
+function GameCard({ row }: { row: Row }) {
+  return (
+    <li>
+      <a className="genre-game" href={hrefFor({ name: 'play', gameId: row.game.id })}>
+        <span className="genre-name">{row.title}</span>
+        <span className="genre-sub">{row.size}</span>
+        {row.best && (
+          <span className="genre-best">
+            <RecordBadge record={row.best.record} region={row.best.region} />
+          </span>
+        )}
+        <MedalBar medals={row.medals} />
+      </a>
+    </li>
+  )
+}
+
+/** One genre as a full-width row: its name and medal progress, then its games in a grid, split into sub-shelves where it has them. */
+function GenreRow({ group, list }: { group: string; list: Row[] }) {
   const got = list.reduce((n, r) => n + r.medals.size, 0)
   const of = list.length * MEDALS.length
   return (
     <section className="genre" style={genreAccent(group)} aria-labelledby={`genre-${group}`}>
-      <h2 id={`genre-${group}`} className="genre-title">
-        <GenreIcon group={group} />
-        <span>{group}</span>
-      </h2>
-      <div className="genre-bar" role="img" aria-label={`${got} of ${of} medals`}>
-        <span style={{ width: `${(got / of) * 100}%` }} />
-      </div>
-      <p className="genre-meta tabular">
-        {got} of {of} medals
-      </p>
-      <ul className="genre-list">
-        {list.map((r) => (
-          <li key={r.title}>
-            <a className="genre-game" href={hrefFor({ name: 'play', gameId: r.game.id })}>
-              <span className="genre-name">{r.title}</span>
-              <span className="genre-sub">{r.size}</span>
-              {r.best && (
-                <span className="genre-best">
-                  <RecordBadge record={r.best.record} region={r.best.region} />
-                </span>
-              )}
-              <MedalBar medals={r.medals} />
-            </a>
-          </li>
-        ))}
-      </ul>
+      <header className="genre-head">
+        <h2 id={`genre-${group}`} className="genre-title">
+          <GenreIcon group={group} />
+          <span>{group}</span>
+        </h2>
+        <p className="genre-meta tabular">
+          {list.length} {list.length === 1 ? 'game' : 'games'}, {got} of {of} medals
+        </p>
+        <div className="genre-bar" role="img" aria-label={`${got} of ${of} medals`}>
+          <span style={{ width: `${(got / of) * 100}%` }} />
+        </div>
+      </header>
+      {subShelves(group, list, (r) => r.key).map((shelf) => (
+        <div key={shelf.name ?? group} className="shelf">
+          {shelf.name && <h3 className="shelf-title">{shelf.name}</h3>}
+          <ul className="genre-grid">
+            {shelf.rows.map((r) => (
+              <GameCard key={r.key} row={r} />
+            ))}
+          </ul>
+        </div>
+      ))}
     </section>
   )
-}
-
-/**
- * The genres in columns, each dropped into the shortest column so far, so a
- * genre takes only the height it needs and the next starts right under it.
- */
-function GenreColumns({ shelves }: { shelves: { group: string; list: Row[] }[] }) {
-  const count = useColumnCount()
-  const columns: (typeof shelves)[] = Array.from({ length: count }, () => [])
-  const heights: number[] = Array(count).fill(0)
-  for (const shelf of shelves) {
-    const i = heights.indexOf(Math.min(...heights))
-    columns[i].push(shelf)
-    // A genre's heading is about as tall as two games.
-    heights[i] += 2 + shelf.list.length
-  }
-  return columns.map((column, i) => (
-    <div key={i} className="genre-column">
-      {column.map((shelf) => (
-        <GenrePanel key={shelf.group} {...shelf} />
-      ))}
-    </div>
-  ))
 }
