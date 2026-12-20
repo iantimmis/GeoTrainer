@@ -129,7 +129,7 @@ export function PuzzleScreen({ game }: { game: GameDefinition }) {
       <aside className="run-panel">
         <header className="run-head">
           <BackLink />
-          <h1 className="run-title">{game.title}</h1>
+          <h1 className="run-title">{game.region?.family ?? game.title}</h1>
           <p className="choice-rules">
             {board.count} puzzles a round, from a bank of {board.puzzles.length}. Two tries each, then the working.
           </p>

@@ -103,7 +103,7 @@ export function SortScreen({ game }: { game: GameDefinition }) {
       <aside className="run-panel">
         <header className="run-head">
           <BackLink />
-          <h1 className="run-title">{game.title}</h1>
+          <h1 className="run-title">{game.region?.family ?? game.title}</h1>
           <p className="choice-rules">
             Each {game.noun} comes up on its own. Lock it into a slot from {board.ends[0].toLowerCase()} to{' '}
             {board.ends[1].toLowerCase()} before you see the next. Number keys work too.

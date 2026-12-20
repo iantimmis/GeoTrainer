@@ -206,7 +206,7 @@ export function TuningScreen({ game }: { game: GameDefinition }) {
       <aside className="run-panel">
         <header className="run-head">
           <BackLink />
-          <h1 className="run-title">{game.title}</h1>
+          <h1 className="run-title">{game.region?.family ?? game.title}</h1>
           <p className="choice-rules">
             Four players, one note, one of them {CENTS[level]} cents off. {count} groups a round. Space plays, A to D
             picks.
