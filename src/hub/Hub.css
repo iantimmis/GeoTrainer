@@ -83,6 +83,18 @@
   color: var(--text-dim);
 }
 
+/* The end labels sit inside the road's ends instead of hanging past them. */
+.road-rank.is-first :is(.road-rank-name, .road-rank-at) {
+  left: 0;
+  transform: none;
+}
+
+.road-rank.is-last :is(.road-rank-name, .road-rank-at) {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+
 .road-rank.is-reached .road-rank-name {
   color: var(--gold);
 }
@@ -359,14 +371,12 @@
     font-size: 0.875rem;
   }
 
-  /* The road keeps only the first and last rank names on a phone. */
+  /* On a phone the road names only the rank you're at and the next one. */
   .road {
     margin: var(--space-6) var(--space-3);
   }
 
-  .road-rank:nth-child(3) .road-rank-name,
-  .road-rank:nth-child(4) .road-rank-name,
-  .road-rank:nth-child(5) .road-rank-name {
+  .road-rank:not(.is-current, .is-next) :is(.road-rank-name, .road-rank-at) {
     display: none;
   }
 

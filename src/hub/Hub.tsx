@@ -113,11 +113,26 @@ function MedalBar({ medals }: { medals: ReadonlySet<Medal> }) {
 function TrophyRoad({ won, total }: { won: number; total: number }) {
   const ranks = ranksFor(total)
   const at = (n: number) => `${(n / total) * 100}%`
+  const current = [...ranks].reverse().find((r) => won >= r.at)
+  const next = ranks.find((r) => r.at > won)
   return (
     <div className="road" role="img" aria-label={`${won} of ${total} medals`}>
       <span className="road-fill" style={{ width: at(won) }} />
-      {ranks.map((r) => (
-        <span key={r.name} className={`road-rank${won >= r.at ? ' is-reached' : ''}`} style={{ left: at(r.at) }}>
+      {ranks.map((r, i) => (
+        <span
+          key={r.name}
+          className={[
+            'road-rank',
+            won >= r.at && 'is-reached',
+            r === current && 'is-current',
+            r === next && 'is-next',
+            i === 0 && 'is-first',
+            i === ranks.length - 1 && 'is-last',
+          ]
+            .filter(Boolean)
+            .join(' ')}
+          style={{ left: at(r.at) }}
+        >
           <span className="road-rank-name">{r.name}</span>
           <span className="road-rank-at tabular">{r.at}</span>
         </span>
