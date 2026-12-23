@@ -4,6 +4,7 @@ import { describeLevel, levels, modes, modesFor, type Level, type Mode } from '.
 import { getRecord, type Medal } from '../game/records'
 import { goalOf, type GameDefinition } from '../game/types'
 import { isWhole, regionsOf, unitOf } from '../games'
+import { metaOf } from '../games/catalog'
 import { coverageFor, medalsFor, roundMedalHows } from '../games/medals'
 import { Dropdown, type DropdownOption } from './Dropdown'
 import { MedalIcon } from './MedalIcon'
@@ -52,7 +53,7 @@ function useChoices({ game, mode, level }: Props) {
     )
   const regions = regionsOf(game)
   const offered = modes.filter((m) => modesFor(game.board).includes(m.id))
-  const medals = medalsFor(game)
+  const medals = medalsFor(metaOf(game))
   // A tour moves through its games by itself, so it has no region picker.
   const family = regions.length > 1 && !game.region?.tour
   const pictures =
@@ -62,7 +63,7 @@ function useChoices({ game, mode, level }: Props) {
   /** What a level's medal needs, or that it is won. */
   const medalStatus = (l: Level) => {
     if (medals.has(l)) return `${MEDAL_OF[l]} won.`
-    const cover = coverageFor(game, l)
+    const cover = coverageFor(metaOf(game), l)
     if (cover && cover.done > 0) return `${cover.done} of ${cover.of} ${units} have ${MEDAL_OF[l].toLowerCase()}.`
     return `Finish it for ${MEDAL_OF[l].toLowerCase()}.`
   }
@@ -141,13 +142,13 @@ export function MedalDetails({
 
 /** Each medal named, with how it is won or that it is. */
 function MedalLegend({ game, medals }: { game: GameDefinition; medals: ReadonlySet<Medal> }) {
-  const hows = roundMedalHows(game)
+  const hows = roundMedalHows(metaOf(game))
   return (
     <ul className="medal-legend" aria-label="Medals">
       {KEYS.map(({ medal, name, how: levelHow }) => {
         const how = hows?.[medal] ?? levelHow
         const won = medals.has(medal)
-        const cover = medal === 'star' ? undefined : coverageFor(game, medal)
+        const cover = medal === 'star' ? undefined : coverageFor(metaOf(game), medal)
         return (
           <li key={medal} className={`medal-key${won ? ' is-won' : ''}`}>
             <MedalIcon medal={medal} won={won} />
@@ -317,7 +318,7 @@ export function RunControls(props: Props) {
         {region && <li className="run-chip">{region}</li>}
         <li className="run-chip">{modes.find((m) => m.id === props.mode)?.label}</li>
         <li className="run-chip">
-          <MedalIcon medal={props.level} won={medalsFor(props.game).has(props.level)} size="sm" />
+          <MedalIcon medal={props.level} won={medalsFor(metaOf(props.game)).has(props.level)} size="sm" />
           {levels.find((l) => l.id === props.level)?.label}
         </li>
       </ul>

@@ -1,8 +1,7 @@
-import { lazy, Suspense, useEffect, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { useRoute } from './app/router'
 import { modesFor } from './game/modes'
 import { lastPlayed } from './game/records'
-import { findGame } from './games'
 import { goalOf } from './game/types'
 import { Hub } from './hub/Hub'
 
@@ -22,8 +21,16 @@ export default function App() {
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [page])
-  const game = route.name === 'play' ? findGame(route.gameId) : undefined
-  if (!game || route.name !== 'play') return <Hub />
+  // The full game definitions (places, drawings, puzzles) load once a game is opened.
+  const [games, setGames] = useState<typeof import('./games')>()
+  const playing = route.name === 'play'
+  useEffect(() => {
+    if (playing && !games) void import('./games').then(setGames)
+  }, [playing, games])
+  if (route.name !== 'play') return <Hub />
+  if (!games) return null
+  const game = games.findGame(route.gameId)
+  if (!game) return <Hub />
   // Sorting, puzzle and ear-training games have screens of their own, with no modes or levels.
   if (game.board.kind === 'sort') return loading(<SortScreen key={game.id} game={game} />)
   if (game.board.kind === 'puzzles') return loading(<PuzzleScreen key={game.id} game={game} />)

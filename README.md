@@ -28,7 +28,7 @@ pnpm lint       # oxlint
 pnpm build      # static site in dist/
 ```
 
-Each game lives in its own folder under `src/games` and is registered in `src/games/index.ts`. The site's name is set in `src/app/brand.ts`.
+Each game lives in its own folder under `src/games` and is registered in `src/games/index.ts`. The home page reads a light list of games, `src/games/catalog.json`, so the games' places and drawings load only when one is opened: after adding or changing a game, run `pnpm catalog` to rewrite it (a test fails until you do). The site's name is set in `src/app/brand.ts`.
 
 The sea creature photos in `src/data/sea-creatures.json` come from `node scripts/gen-sea-creatures.mjs`.
 

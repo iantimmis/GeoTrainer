@@ -3,9 +3,8 @@ import { SITE_NAME } from '../app/brand'
 import { hrefFor } from '../app/router'
 import { lastPlayed, lastRegion, MEDALS, recentWins, type Medal } from '../game/records'
 import { normalize } from '../game/normalize'
-import { goalOf, type GameDefinition } from '../game/types'
 import { currentInTour } from '../game/tour'
-import { findGame, games, groups, isWhole, regionsOf, unitOf } from '../games'
+import { catalog, findMeta, groups, isWhole, regionsOfMeta, unitOfMeta, type GameMeta } from '../games/catalog'
 import { medalsFor } from '../games/medals'
 import { MedalIcon } from '../play/MedalIcon'
 import { RecordBadge } from '../play/RecordBadge'
@@ -34,7 +33,7 @@ interface Row {
   /** The family name, or the game id for a game on its own: what sub-shelves list. */
   key: string
   /** The game the row opens: a family opens the region last played, or the World. */
-  game: GameDefinition
+  game: GameMeta
   title: string
   group: string
   size: string
@@ -46,11 +45,11 @@ interface Row {
 function rows(): Row[] {
   const seen = new Set<string>()
   const out: Row[] = []
-  for (const game of games) {
+  for (const game of catalog) {
     const family = game.region?.family
     if (family && seen.has(family)) continue
     if (family) seen.add(family)
-    const regions = regionsOf(game)
+    const regions = regionsOfMeta(game)
     const world = regions[0]
     const tour =
       family && game.region?.tour
@@ -60,7 +59,7 @@ function rows(): Row[] {
           )
         : undefined
     const opens = family ? (regions.find((g) => g.id === (tour ?? lastRegion(family))) ?? world) : game
-    const last = lastPlayed(opens.id, goalOf(opens))?.record
+    const last = lastPlayed(opens.id, opens.goal)?.record
     out.push({
       key: family ?? game.id,
       game: opens,
@@ -69,10 +68,10 @@ function rows(): Row[] {
       // A family with no whole (one game per country) is sized by how many games it holds.
       size:
         world.board.kind === 'tuning'
-          ? `${world.board.count} ${plural(world.noun)} a round`
+          ? `${world.board.rounds} ${plural(world.noun)} a round`
           : family && !regions.some(isWhole)
-            ? `${regions.length} ${plural(unitOf(world))}`
-            : `${world.places.length} ${world.board.kind === 'flags' ? plural(world.board.item ?? 'flag') : plural(world.noun)}`,
+            ? `${regions.length} ${plural(unitOfMeta(world))}`
+            : `${world.count} ${world.board.kind === 'flags' ? plural(world.board.item ?? 'flag') : plural(world.noun)}`,
       medals: medalsFor(world),
       best: last && { record: last, region: family ? opens.region?.label : undefined },
     })
@@ -159,7 +158,7 @@ function LatestMedals({ wins }: { wins: ReturnType<typeof recentWins> }) {
           <li key={i}>
             <MedalIcon medal={w.medal} won />
             <span className="latest-what">
-              <strong>{MEDAL_NAME[w.medal]}</strong> {findGame(w.gameId)?.title ?? w.gameId}
+              <strong>{MEDAL_NAME[w.medal]}</strong> {findMeta(w.gameId)?.title ?? w.gameId}
             </span>
             <span className="latest-when">{when(w.at)}</span>
           </li>
@@ -172,7 +171,7 @@ function LatestMedals({ wins }: { wins: ReturnType<typeof recentWins> }) {
 /** Drops you straight into any game. */
 function RandomGame() {
   const go = () => {
-    const game = games[Math.floor(Math.random() * games.length)]
+    const game = catalog[Math.floor(Math.random() * catalog.length)]
     window.location.assign(hrefFor({ name: 'play', gameId: game.id }))
   }
   return (

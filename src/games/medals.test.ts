@@ -1,7 +1,13 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { recordRun } from '../game/records'
 import { findGame, regionsOf } from '.'
-import { coverageFor, medalsFor } from './medals'
+import { metaOf } from './catalog'
+import { coverageFor as coverage, medalsFor as medals } from './medals'
+import type { GameDefinition } from '../game/types'
+import type { Level } from '../game/modes'
+
+const medalsFor = (g: GameDefinition) => medals(metaOf(g))
+const coverageFor = (g: GameDefinition, l: Level) => coverage(metaOf(g), l)
 
 const memory = new Map<string, string>()
 beforeEach(() => {

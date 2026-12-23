@@ -1,4 +1,5 @@
 import type { GameDefinition } from '../game/types'
+import { regionsIn, unitIn } from './catalog'
 import { australiaGames } from './australia'
 import { ukGames } from './uk'
 import { islandGames } from './islands'
@@ -40,8 +41,7 @@ import { seaGames } from './seas'
 import { teethGames } from './teeth'
 import { usStatesGame } from './us-states'
 
-/** Genres, the shelves on the hub, in display order. */
-export const groups = ['Geography', 'History', 'Science', 'Math', 'Music', 'Human body', 'Pop culture'] as const
+export { groups, isWhole } from './catalog'
 
 export const games: GameDefinition[] = [
   usStatesGame,
@@ -90,15 +90,8 @@ export function findGame(id: string): GameDefinition | undefined {
   return games.find((g) => g.id === id)
 }
 
-/** Whether a game is the whole of its family: the World, or All. */
-export const isWhole = (game: GameDefinition) => !!game.region && (game.region.whole ?? game.region.label === 'World')
-
 /** What one part of a game's family is called, e.g. "continent" or "generation". */
-export const unitOf = (game: GameDefinition) => regionsOf(game).find((g) => g.region?.unit)?.region?.unit ?? 'continent'
+export const unitOf = (game: GameDefinition) => unitIn(games, game)
 
 /** The other regions of a game's family, the whole first, or just the game itself. */
-export function regionsOf(game: GameDefinition): GameDefinition[] {
-  if (!game.region) return [game]
-  const family = games.filter((g) => g.region?.family === game.region?.family)
-  return [...family.filter(isWhole), ...family.filter((g) => !isWhole(g))]
-}
+export const regionsOf = (game: GameDefinition): GameDefinition[] => regionsIn(games, game)
