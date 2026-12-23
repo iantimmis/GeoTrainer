@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { levels, type Level } from '../game/modes'
 import type { GameDefinition } from '../game/types'
+import { metaOf } from '../games/catalog'
 import { medalsFor } from '../games/medals'
 import { BackLink } from './BackLink'
 import { Dropdown } from './Dropdown'
@@ -28,7 +29,7 @@ interface Props {
  * medals, then the big number, the count and the result.
  */
 export function RoundPanel({ game, rules, level, score, count, best, result }: Props) {
-  const medals = medalsFor(game)
+  const medals = medalsFor(metaOf(game))
   return (
     <aside className="run-panel">
       <header className="run-head">
