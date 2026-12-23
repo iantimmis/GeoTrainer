@@ -1,5 +1,5 @@
 const files = import.meta.glob('../../../node_modules/flag-icons/flags/4x3/*.svg', {
-  query: '?url',
+  query: '?no-inline',
   import: 'default',
   eager: true,
 }) as Record<string, string>
